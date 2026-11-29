@@ -8,7 +8,7 @@ import { AppError } from "@noldg/api/errors";
 import type { SaveIndicatorStatus } from "@noldg/ui";
 import { ATTEMPT_BACKOFF_MAX_MS } from "../constants";
 
-export interface AttemptSessionData {
+interface AttemptSessionData {
   assessmentId: string;
   assessmentTitle: string;
   type: StudentAttemptDetail["type"];
@@ -71,7 +71,7 @@ export interface AttemptClockState {
 export type AttemptTerminalCode =
   "DEADLINE_PASSED" | "ATTEMPT_CLOSED" | "ATTEMPT_AUTO_SUBMITTED" | "SEQUENCE_CONFLICT";
 
-export type AttemptSaveStatus = SaveIndicatorStatus;
+type AttemptSaveStatus = SaveIndicatorStatus;
 
 /** Indexes an answer list by question ID for O(1) in-memory updates. */
 export function answersMapFromList(

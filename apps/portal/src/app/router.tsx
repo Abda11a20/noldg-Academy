@@ -138,15 +138,22 @@ const routes: RouteObject[] = [
         })),
         errorElement: <RouteErrorPage />,
       },
-      {
-        path: "lessons/:lessonId/quiz",
-        lazy: lazyWithNamespace("learning", async () => ({
-          Component: (await import("../features/learning")).LessonQuizStubPage,
+      lazyRoute(
+        "lessons/:lessonId/quiz",
+        lazyWithNamespace(["learning", "studentAssessments"], async () => ({
+          Component: (await import("./StudentAssessmentRouteDispatcher"))
+            .StudentAssessmentRouteDispatcher,
         })),
-        errorElement: <RouteErrorPage />,
-      },
+      ),
       lazyRoute(
         "assessments/:assessmentId?",
+        lazyWithNamespace("studentAssessments", async () => ({
+          Component: (await import("./StudentAssessmentRouteDispatcher"))
+            .StudentAssessmentRouteDispatcher,
+        })),
+      ),
+      lazyRoute(
+        "attempts/:attemptId/:view?",
         lazyWithNamespace("studentAssessments", async () => ({
           Component: (await import("./StudentAssessmentRouteDispatcher"))
             .StudentAssessmentRouteDispatcher,

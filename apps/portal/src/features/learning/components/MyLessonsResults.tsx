@@ -10,6 +10,10 @@ function isForbidden(error: unknown): boolean {
   return error instanceof Error && "status" in error && error.status === 403;
 }
 
+function isUnavailable(error: unknown): boolean {
+  return error instanceof Error && "status" in error && error.status === 501;
+}
+
 export interface MyLessonsResultsProps {
   page: number;
   pageSize: number;
@@ -32,6 +36,15 @@ export function MyLessonsResults({ page, pageSize, result, setPage }: MyLessonsR
     );
   }
   if (result.isError) {
+    if (isUnavailable(result.error)) {
+      return (
+        <EmptyState
+          icon="book"
+          title={t("myLessons.unavailableTitle")}
+          description={t("myLessons.unavailableDescription")}
+        />
+      );
+    }
     return (
       <section className="flex flex-col gap-3" role="alert">
         <Text>

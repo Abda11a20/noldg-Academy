@@ -11,6 +11,7 @@ import { tokenStore, setRefreshHandler } from "../auth/token-store";
 import { createAuthHeaders } from "../auth/header-strategy";
 import { AppError, normalizeAppError } from "../errors/app-error";
 import { capabilities } from "../config/capabilities";
+import { normalizeLegacyIds } from "./normalize-legacy-ids";
 
 const refreshResponseSchema = z.object({ accessToken: z.string().min(1) });
 let refreshFlight: Promise<string | null> | undefined;
@@ -38,7 +39,7 @@ function signalLogout(): void {
 
 async function readJson(response: Response): Promise<unknown> {
   try {
-    return await response.json();
+    return normalizeLegacyIds(await response.json());
   } catch {
     return undefined;
   }

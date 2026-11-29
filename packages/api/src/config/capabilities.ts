@@ -7,6 +7,7 @@ export interface AuthCapabilities {
   publicCatalog: boolean;
   deviceChangeRequest: boolean;
   adminAcademicAccess: boolean;
+  adminAcademicAdminWrites: boolean;
   teacherApplicationsApi: boolean;
   adminSearchAndPagination: boolean;
   bundleLessons: boolean;
@@ -76,7 +77,11 @@ export const capabilities: AuthCapabilities = {
     import.meta.env.VITE_AUTH_CAP_DEVICE_CHANGE_REQUEST,
     modeDefault,
   ),
-  adminAcademicAccess: resolveCapability(import.meta.env.VITE_ADMIN_ACADEMIC_ACCESS, modeDefault),
+  adminAcademicAccess: resolveCapability(import.meta.env.VITE_ADMIN_ACADEMIC_ACCESS, true),
+  adminAcademicAdminWrites: resolveCapability(
+    import.meta.env.VITE_ADMIN_ACADEMIC_ADMIN_WRITES,
+    modeDefault,
+  ),
   teacherApplicationsApi: resolveCapability(
     import.meta.env.VITE_TEACHER_APPLICATIONS_API,
     modeDefault,
@@ -110,7 +115,7 @@ export const capabilities: AuthCapabilities = {
   orderSenderRef: resolveCapability(import.meta.env.VITE_ORDER_CAP_SENDER_REF, modeDefault),
   singleStepOrder: resolveCapability(import.meta.env.VITE_ORDER_CAP_SINGLE_STEP, modeDefault),
   manualOrder: resolveCapability(import.meta.env.VITE_ORDER_CAP_MANUAL, modeDefault),
-  publicSettings: resolveCapability(import.meta.env.VITE_ORDER_CAP_PUBLIC_SETTINGS, modeDefault),
+  publicSettings: resolveCapability(import.meta.env.VITE_ORDER_CAP_PUBLIC_SETTINGS, true),
   idempotencyKey: resolveCapability(import.meta.env.VITE_ORDER_CAP_IDEMPOTENCY, modeDefault),
   orderAdminFilters: resolveCapability(import.meta.env.VITE_ORDER_CAP_ADMIN_FILTERS, modeDefault),
   orderCancellation: resolveCapability(import.meta.env.VITE_ORDER_CAP_CANCELLATION, modeDefault),

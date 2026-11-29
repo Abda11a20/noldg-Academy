@@ -16,6 +16,7 @@ export interface VideoPlayerLabels {
   fullscreen: string;
   speed: string;
   unsupported: string;
+  error?: string;
   timeValue: (currentSeconds: number, durationSeconds: number) => string;
   rateValue: (rate: number) => string;
 }
@@ -51,6 +52,8 @@ export function VideoPlayer(props: VideoPlayerProps) {
   const [position, setPosition] = useState(props.startPositionSeconds ?? 0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const hasMediaError = failedUrl === props.source.url;
 
   const seek = (next: number) => {
     const media = mediaRef.current as HTMLVideoElement;
@@ -127,11 +130,15 @@ export function VideoPlayer(props: VideoPlayerProps) {
           setPosition(media.currentTime);
         }}
         onDurationChange={(event) => setDuration(event.currentTarget.duration)}
+        onLoadedData={() => setFailedUrl(null)}
         onEnded={() => {
           setPlaying(false);
           props.onEnded?.();
         }}
-        onError={() => props.onError?.()}
+        onError={() => {
+          setFailedUrl(props.source.url);
+          props.onError?.();
+        }}
         onPause={() => {
           setPlaying(false);
           props.onPause?.();
@@ -152,6 +159,14 @@ export function VideoPlayer(props: VideoPlayerProps) {
       >
         <track kind="captions" label={props.labels.play} srcLang="en" />
       </video>
+      {hasMediaError ? (
+        <div
+          className="absolute inset-0 flex items-center justify-center bg-foreground/90 p-4 text-center"
+          role="alert"
+        >
+          <Text className="text-surface">{props.labels.error ?? props.labels.unsupported}</Text>
+        </div>
+      ) : null}
       <Watermark text={props.watermarkText ?? ""} />
       <PlayerControls
         duration={duration}

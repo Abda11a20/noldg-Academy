@@ -129,7 +129,7 @@ export function useStudentRegistration() {
     ...state,
     ...catalog,
     loadCatalog: loadStudentCatalog,
-    unavailable: !supportsStudentProfileFields || catalog.unavailable,
+    unavailable: supportsStudentProfileFields && catalog.unavailable,
     supportsStudentProfileFields,
   };
 }

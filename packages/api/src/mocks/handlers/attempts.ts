@@ -25,6 +25,7 @@ import {
   toOpenAttemptResponse,
   toSubmitResponse,
 } from "./attempts-engine";
+import { mockActiveStudentSession } from "../state";
 
 let seeds = structuredClone(MOCK_STUDENT_ASSESSMENTS);
 let attempts = structuredClone(MOCK_INITIAL_STUDENT_ATTEMPTS);
@@ -173,10 +174,12 @@ export const attemptHandlers = [
     const nowMs = Date.now();
     const page = Math.max(1, Number(url.searchParams.get("page") ?? 1));
     const pageSize = Math.max(1, Number(url.searchParams.get("pageSize") ?? 20));
-    const matching = seeds
-      .map((seed) => buildStudentAssessmentView(seed, attempts, nowMs))
-      .filter((item) => matchesAssessmentQuery(item, url))
-      .map(toAssessmentSummary);
+    const matching = mockActiveStudentSession.isNewlyRegistered
+      ? []
+      : seeds
+          .map((seed) => buildStudentAssessmentView(seed, attempts, nowMs))
+          .filter((item) => matchesAssessmentQuery(item, url))
+          .map(toAssessmentSummary);
     return HttpResponse.json(
       StudentAssessmentListSchema.parse({
         items: matching.slice((page - 1) * pageSize, page * pageSize),
@@ -252,11 +255,17 @@ export const attemptHandlers = [
     const type = url.searchParams.get("type");
     const courseId = url.searchParams.get("courseId");
     const search = url.searchParams.get("q")?.trim().toLocaleLowerCase("en");
-    const finalized = attempts
-      .filter((item) => item.status !== "in_progress")
-      .filter((item) => (!type || item.type === type) && (!courseId || item.course.id === courseId))
-      .filter((item) => !search || item.assessmentTitle.toLocaleLowerCase("en").includes(search))
-      .map((item) => toMyAttemptSummary(item, nowMs));
+    const finalized = mockActiveStudentSession.isNewlyRegistered
+      ? []
+      : attempts
+          .filter((item) => item.status !== "in_progress")
+          .filter(
+            (item) => (!type || item.type === type) && (!courseId || item.course.id === courseId),
+          )
+          .filter(
+            (item) => !search || item.assessmentTitle.toLocaleLowerCase("en").includes(search),
+          )
+          .map((item) => toMyAttemptSummary(item, nowMs));
     return HttpResponse.json(
       MyAttemptListSchema.parse({
         items: finalized.slice((page - 1) * pageSize, page * pageSize),

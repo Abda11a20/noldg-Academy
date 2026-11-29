@@ -69,6 +69,8 @@ test("student signup, email verification, and login", async ({ page }) => {
   await page.getByLabel("Parent or guardian mobile number").fill("+201000000001");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("combobox", { name: "Education stage" }).click();
+  await page.getByRole("option", { name: "Secondary" }).click();
   await page.getByRole("combobox", { name: "Education system" }).click();
   await page.getByRole("option", { name: "General education" }).click();
   await page.getByRole("combobox", { name: "Grade" }).click();
@@ -86,7 +88,7 @@ test("student signup, email verification, and login", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByRole("heading", { name: "Welcome, New Student" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome, Mona Ali" })).toBeVisible();
   await expectAccessible(page);
   await page.screenshot({ path: resolve(screenshots, "f2-student.png"), fullPage: true });
 });
@@ -106,6 +108,8 @@ test("teacher registration adds offerings and reaches pending review", async ({ 
     buffer: Buffer.from("teacher-image"),
   });
   await page.getByLabel("Teaching experience").fill("I teach mathematics.");
+  await page.getByRole("combobox", { name: "Education stage" }).click();
+  await page.getByRole("option", { name: "Secondary" }).click();
   await page.getByRole("combobox", { name: "Education system" }).click();
   await page.getByRole("option", { name: "General education" }).click();
   await page.getByLabel("First Secondary").check();

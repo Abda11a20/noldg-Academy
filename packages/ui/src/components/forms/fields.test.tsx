@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DateTimeField } from "./DateTimeField";
 import { MoneyField } from "./MoneyField";
+import { Textarea } from "./Textarea";
 import { FileRow } from "../data-display/FileRow";
 
 describe("time and money fields", () => {
@@ -189,5 +190,33 @@ describe("FileRow", () => {
       </div>,
     );
     expect(screen.getByText("notes.pdf").closest("[dir='rtl']")).not.toBeNull();
+  });
+});
+
+describe("Textarea live character count", () => {
+  it("updates character count live when uncontrolled and respects controlled values", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Textarea id="bio" label="Bio" maxLength={100} onChange={onChange} showCharacterCount />,
+    );
+    expect(screen.getByText("0 / 100")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Bio"), "Hello");
+    expect(onChange).toHaveBeenCalled();
+    expect(screen.getByText("5 / 100")).toBeInTheDocument();
+
+    rerender(
+      <Textarea
+        id="bio"
+        label="Bio"
+        maxLength={100}
+        onChange={onChange}
+        showCharacterCount
+        value="Controlled text"
+      />,
+    );
+    expect(screen.getByText("15 / 100")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Bio"), "!");
+    expect(screen.getByText("15 / 100")).toBeInTheDocument();
   });
 });

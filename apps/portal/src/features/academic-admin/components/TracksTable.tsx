@@ -13,6 +13,7 @@ export interface TracksTableProps {
   editLabel: string;
   disableLabel: string;
   enableLabel: string;
+  canMutate?: boolean;
   onEdit: (row: AcademicTrack) => void;
   onToggle: (row: AcademicTrack) => void;
 }
@@ -30,6 +31,7 @@ export function TracksTable({
   editLabel,
   disableLabel,
   enableLabel,
+  canMutate = true,
   onEdit,
   onToggle,
 }: TracksTableProps) {
@@ -44,16 +46,20 @@ export function TracksTable({
       loadingContent={<Skeleton className="h-32" />}
       emptyContent={<p>{emptyLabel}</p>}
       {...(error ? { errorContent: <ErrorState {...error} /> } : {})}
-      rowActions={(row) => (
-        <TrackRowActions
-          row={row}
-          editLabel={editLabel}
-          disableLabel={disableLabel}
-          enableLabel={enableLabel}
-          onEdit={() => onEdit(row)}
-          onToggle={() => onToggle(row)}
-        />
-      )}
+      {...(canMutate
+        ? {
+            rowActions: (row: AcademicTrack) => (
+              <TrackRowActions
+                row={row}
+                editLabel={editLabel}
+                disableLabel={disableLabel}
+                enableLabel={enableLabel}
+                onEdit={() => onEdit(row)}
+                onToggle={() => onToggle(row)}
+              />
+            ),
+          }
+        : {})}
     />
   );
 }

@@ -33,6 +33,7 @@ export function LessonVideo({
         watermarkText={session.watermark.text}
         labels={{
           ...t("player.controls", { returnObjects: true }),
+          error: t("player.failedTitle"),
           timeValue: (current, duration) => t("common:playerTime", { current, duration }),
           rateValue: (rate) => t("player.rateValue", { rate }),
         }}

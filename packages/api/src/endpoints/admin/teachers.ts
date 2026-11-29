@@ -162,37 +162,77 @@ export async function reviewTeacherApplication(
     : findLiveApplication(id, [status]);
 }
 
+function normalizeLiveUserRecord(item: Record<string, unknown>) {
+  return {
+    id: String(item.id),
+    name: String(item.name),
+    email: String(item.email),
+    role: "teacher" as const,
+    status: String(item.status).toLowerCase(),
+  };
+}
+
+function isLiveTeacherRecord(item: Record<string, unknown>): boolean {
+  const role = item.roles ?? item.role;
+  return role === undefined || String(role).toLowerCase() === "teacher";
+}
+
+function matchesSearch(item: { name: string; email: string }, search: string): boolean {
+  if (!search) return true;
+  const term = search.toLocaleLowerCase();
+  return (
+    item.name.toLocaleLowerCase().includes(term) || item.email.toLocaleLowerCase().includes(term)
+  );
+}
+
+function adaptLiveTeacherAccounts(
+  payload: unknown,
+  state: ListUrlState,
+  status: "active" | "suspended",
+  supportsServerFilters: boolean,
+) {
+  const record = payload as {
+    data?: Array<Record<string, unknown>>;
+    pagination?: { page?: number; limit?: number; total?: number };
+  };
+  const allTeachers = (record.data ?? []).filter(isLiveTeacherRecord).map(normalizeLiveUserRecord);
+  if (supportsServerFilters) {
+    return UserListSchema.parse({
+      items: allTeachers,
+      page: record.pagination?.page ?? state.page,
+      pageSize: record.pagination?.limit ?? state.pageSize,
+      total: record.pagination?.total ?? allTeachers.length,
+    });
+  }
+  const filtered = allTeachers.filter(
+    (item) => item.status === status && matchesSearch(item, state.search),
+  );
+  const start = (state.page - 1) * state.pageSize;
+  return UserListSchema.parse({
+    items: filtered.slice(start, start + state.pageSize),
+    page: state.page,
+    pageSize: state.pageSize,
+    total: filtered.length,
+  });
+}
+
 /** Lists user accounts using target list params and current page/limit response.
  * @param state Validated URL list state.
  * @param status Account status filter.
  * @returns Normalized user page.
  */
 export async function listTeacherAccounts(state: ListUrlState, status: "active" | "suspended") {
-  requireCapability(capabilities.adminSearchAndPagination);
+  const supportsServerFilters = apiMode === "mock" || capabilities.adminSearchAndPagination;
+  const queryState = supportsServerFilters
+    ? state
+    : { ...state, page: 1, pageSize: LIVE_APPLICATION_PAGE_SIZE };
+  const queryFilters = supportsServerFilters ? { status, role: "teacher" } : {};
   const payload = await request(
-    listPath("users", state, { status, role: "teacher" }, true, false),
+    listPath("users", queryState, queryFilters, true, false),
     dataSchema,
   );
   if (apiMode === "mock") return UserListSchema.parse(payload);
-  const record = payload as {
-    data?: Array<Record<string, unknown>>;
-    pagination?: { page?: number; limit?: number; total?: number };
-  };
-  const page = record.pagination?.page ?? state.page;
-  const pageSize = record.pagination?.limit ?? state.pageSize;
-  const items = (record.data ?? []).map((item) => ({
-    id: String(item.id),
-    name: String(item.name),
-    email: String(item.email),
-    role: "teacher",
-    status: String(item.status).toLowerCase(),
-  }));
-  return UserListSchema.parse({
-    items,
-    page,
-    pageSize,
-    total: record.pagination?.total ?? items.length,
-  });
+  return adaptLiveTeacherAccounts(payload, state, status, supportsServerFilters);
 }
 
 /** Changes a teacher account status; the legacy API does not accept a reason.

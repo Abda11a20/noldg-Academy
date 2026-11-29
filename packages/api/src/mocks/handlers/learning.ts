@@ -10,6 +10,7 @@ import {
   MOCK_LEARNING_SERVER_NOW,
   MOCK_STUDENT_LESSONS,
 } from "../fixtures/learning";
+import { mockActiveStudentSession } from "../state";
 
 let lessons = structuredClone(MOCK_STUDENT_LESSONS);
 let sessionCounter = 1;
@@ -88,7 +89,8 @@ export const learningHandlers = [
     if (scenario === "network") return HttpResponse.error();
     if (scenario === "forbidden")
       return HttpResponse.json({ error: { code: "FORBIDDEN" } }, { status: 403 });
-    return HttpResponse.json(pageLessons(matchingLessons(url), url));
+    const items = mockActiveStudentSession.isNewlyRegistered ? [] : matchingLessons(url);
+    return HttpResponse.json(pageLessons(items, url));
   }),
   http.get(`${API_BASE_URL}/me/lessons/:lessonId`, ({ params }) => {
     const lesson = findLesson(String(params.lessonId));
@@ -105,16 +107,20 @@ export const learningHandlers = [
     if (lesson.access !== "owned")
       return HttpResponse.json({ error: { code: "LESSON_NOT_OWNED" } }, { status: 403 });
     const sessionId = getSessionId(id);
+    const watermarkText =
+      mockActiveStudentSession.isNewlyRegistered && mockActiveStudentSession.name
+        ? `${mockActiveStudentSession.name} • ${mockActiveStudentSession.phone ?? "Student"}`
+        : "Student • 01012345678";
     return HttpResponse.json({
       sessionId,
       source: {
         method: "file",
         url: "https://media.example.test/lesson.mp4",
-        expiresAt: "2026-11-28T10:00:00.000Z",
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       },
       startPositionSeconds: lesson.progress.lastPositionSeconds,
       heartbeatIntervalSeconds: HEARTBEAT_INTERVAL_SECONDS,
-      watermark: { text: "Student • 01012345678" },
+      watermark: { text: watermarkText },
       serverNow: MOCK_LEARNING_SERVER_NOW,
     });
   }),

@@ -12,6 +12,7 @@ import {
   MOCK_ORDER_SETTINGS,
   MOCK_ORDERS,
 } from "../fixtures/orders";
+import { mockActiveStudentSession } from "../state";
 
 let orders = structuredClone(MOCK_ORDERS);
 let nextOrderNumber = 42;
@@ -111,12 +112,53 @@ function createCashOrder(studentId: string, productId: string): OrderSummary {
   });
 }
 
+function orderProductScenarioError(productId: string) {
+  const errors: Record<string, ReturnType<typeof HttpResponse.json>> = {
+    "product-owned": HttpResponse.json(
+      { error: { code: "PRODUCT_ALREADY_OWNED" } },
+      { status: 409 },
+    ),
+    "product-not-purchasable": HttpResponse.json(
+      { error: { code: "PRODUCT_NOT_PURCHASABLE" } },
+      { status: 409 },
+    ),
+    "product-too-many-open": HttpResponse.json(
+      { error: { code: "TOO_MANY_OPEN_ORDERS" } },
+      { status: 409 },
+    ),
+    "product-already-open": HttpResponse.json(
+      { error: { code: "ORDER_ALREADY_OPEN", details: { orderId: "order-awaiting-soon" } } },
+      { status: 409 },
+    ),
+    "product-server-failure": HttpResponse.json(
+      { error: { code: "SERVER_ERROR" } },
+      { status: 503 },
+    ),
+    "product-rate-limited": HttpResponse.json({ error: { code: "RATE_LIMITED" } }, { status: 429 }),
+  };
+  return productId === "product-network-failure" ? HttpResponse.error() : errors[productId];
+}
+
+function activeOrderStudent() {
+  if (!mockActiveStudentSession.isNewlyRegistered) {
+    return { id: "student-mona", name: "منى علي", phone: "+201011112222" };
+  }
+  return {
+    id: "registered-student-id",
+    name: mockActiveStudentSession.name ?? "New Student",
+    phone: mockActiveStudentSession.phone ?? "+201011112222",
+  };
+}
+
 export const orderHandlers = [
   http.get(`${API_BASE_URL}/settings`, () => HttpResponse.json(MOCK_ORDER_SETTINGS)),
   http.get(`${API_BASE_URL}/orders/my`, ({ request }) => {
     const url = new URL(request.url);
     const status = url.searchParams.get("status");
-    const filtered = status ? orders.filter((order) => order.status === status) : orders;
+    const owned = mockActiveStudentSession.isNewlyRegistered
+      ? orders.filter((order) => order.student?.id === "registered-student-id")
+      : orders;
+    const filtered = status ? owned.filter((order) => order.status === status) : owned;
     return HttpResponse.json(paged(filtered, url));
   }),
   http.get(`${API_BASE_URL}/admin/orders`, ({ request }) => {
@@ -136,22 +178,10 @@ export const orderHandlers = [
     if (!inputResult.success)
       return HttpResponse.json({ error: { code: "VALIDATION_ERROR" } }, { status: 400 });
     const { productId, paymentMethod, senderRef } = inputResult.data;
-    if (productId === "product-owned")
-      return HttpResponse.json({ error: { code: "PRODUCT_ALREADY_OWNED" } }, { status: 409 });
-    if (productId === "product-not-purchasable")
-      return HttpResponse.json({ error: { code: "PRODUCT_NOT_PURCHASABLE" } }, { status: 409 });
-    if (productId === "product-too-many-open")
-      return HttpResponse.json({ error: { code: "TOO_MANY_OPEN_ORDERS" } }, { status: 409 });
-    if (productId === "product-already-open")
-      return HttpResponse.json(
-        { error: { code: "ORDER_ALREADY_OPEN", details: { orderId: "order-awaiting-soon" } } },
-        { status: 409 },
-      );
-    if (productId === "product-network-failure") return HttpResponse.error();
-    if (productId === "product-server-failure")
-      return HttpResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 503 });
-    if (productId === "product-rate-limited")
-      return HttpResponse.json({ error: { code: "RATE_LIMITED" } }, { status: 429 });
+    const scenarioError = orderProductScenarioError(productId);
+    if (scenarioError) return scenarioError;
+    const createdAt = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + 48 * 3_600_000).toISOString();
     const order = OrderSummarySchema.parse({
       id: `order-${nextOrderNumber}`,
       orderNumber: `ORD-2026-${String(nextOrderNumber).padStart(5, "0")}`,
@@ -159,13 +189,13 @@ export const orderHandlers = [
       priceSnapshot: { fullPrice: 500, announcedCount: 4, remainingCount: 4, amount: 500 },
       paymentMethod,
       senderRef,
-      expiresAt: "2026-11-28T10:00:00.000Z",
-      createdAt: MOCK_ORDER_SERVER_NOW,
-      serverNow: MOCK_ORDER_SERVER_NOW,
+      expiresAt,
+      createdAt,
+      serverNow: createdAt,
       product: { id: productId, name: "Selected learning product", type: "package" },
       teacher: { id: "teacher-nour", name: "Nour Hassan" },
-      student: { id: "student-mona", name: "منى علي", phone: "+201011112222" },
-      payment: { status: "submitted", notes: null, createdAt: MOCK_ORDER_SERVER_NOW },
+      student: activeOrderStudent(),
+      payment: { status: "submitted", notes: null, createdAt },
     });
     nextOrderNumber += 1;
     orders = [order, ...orders];

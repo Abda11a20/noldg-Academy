@@ -18,7 +18,7 @@ export interface TracksToolbarProps {
   };
   onSearch: (value: string) => void;
   onFilter: (key: string, value: string) => void;
-  onCreate: () => void;
+  onCreate?: () => void;
 }
 
 /** Renders track search, filters, and create action.
@@ -68,7 +68,7 @@ export function TracksToolbar({
         placeholder={labels.all}
         onValueChange={(value) => onFilter("active", value)}
       />
-      <Button onClick={onCreate}>{labels.create}</Button>
+      {onCreate ? <Button onClick={onCreate}>{labels.create}</Button> : null}
     </div>
   );
 }

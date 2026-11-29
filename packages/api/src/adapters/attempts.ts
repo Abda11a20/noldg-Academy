@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 import {
   AutosaveAnswersResponseSchema,
   StudentAttemptDetailSchema,
@@ -80,7 +81,7 @@ function adaptQuestionsAndAnswers(rows: z.infer<typeof LegacyAttemptAnswerRowSch
  * @param fallbackNow ISO timestamp used only when the legacy backend omits serverNow.
  */
 export function adaptLegacyStartAttempt(payload: unknown, fallbackNow: string): StudentAttempt {
-  const legacy = LegacyStudentAttemptSchema.parse(payload);
+  const legacy = LegacyStudentAttemptSchema.parse(normalizeLegacyIds(payload));
   const { questions, answers } = adaptQuestionsAndAnswers(legacy.answers);
   return StudentAttemptSchema.parse({
     id: legacy.id,
@@ -114,7 +115,7 @@ export function adaptLegacyAttemptDetail(
   payload: unknown,
   fallbackNow: string,
 ): StudentAttemptDetail {
-  const legacy = LegacyStudentAttemptSchema.parse(payload);
+  const legacy = LegacyStudentAttemptSchema.parse(normalizeLegacyIds(payload));
   const { questions, answers } = adaptQuestionsAndAnswers(legacy.answers);
   const resultsVisible = legacy.status === "graded";
   return StudentAttemptDetailSchema.parse({
@@ -144,7 +145,7 @@ export function adaptLegacyAutosaveResponse(
   payload: unknown,
   fallbackNow: string,
 ): AutosaveAnswersResponse {
-  const legacy = LegacyStudentAttemptSchema.parse(payload);
+  const legacy = LegacyStudentAttemptSchema.parse(normalizeLegacyIds(payload));
   return AutosaveAnswersResponseSchema.parse({
     lastSequence: legacy.lastSequence,
     savedAt: fallbackNow,
@@ -162,7 +163,7 @@ export function adaptLegacySubmitResponse(
   payload: unknown,
   fallbackNow: string,
 ): SubmitAttemptResponse {
-  const legacy = LegacyStudentAttemptSchema.parse(payload);
+  const legacy = LegacyStudentAttemptSchema.parse(normalizeLegacyIds(payload));
   const resultsVisible = legacy.status === "graded";
   const finalizedStatus = legacy.status === "graded" ? "graded" : "submitted";
   return SubmitAttemptResponseSchema.parse({

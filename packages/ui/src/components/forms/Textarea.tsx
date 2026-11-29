@@ -1,4 +1,4 @@
-import { forwardRef, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useState, type ChangeEvent, type TextareaHTMLAttributes } from "react";
 import { Field } from "./Field";
 export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> {
   id: string;
@@ -19,13 +19,21 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     showCharacterCount = false,
     value,
     defaultValue,
+    onChange,
     maxLength,
     className = "",
     ...props
   },
   ref,
 ) {
-  const currentLength = String(value ?? defaultValue ?? "").length;
+  const [uncontrolledLength, setUncontrolledLength] = useState(
+    () => String(defaultValue ?? "").length,
+  );
+  const currentLength = value !== undefined ? String(value).length : uncontrolledLength;
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    if (value === undefined) setUncontrolledLength(event.currentTarget.value.length);
+    onChange?.(event);
+  };
   const describedBy =
     [hint ? `${id}-hint` : undefined, error ? `${id}-error` : undefined]
       .filter(Boolean)
@@ -38,6 +46,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         className={`min-h-24 rounded-md border border-border bg-surface p-3 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${className}`.trim()}
         id={id}
         maxLength={maxLength}
+        onChange={handleChange}
         ref={ref}
         required={required}
         value={value}

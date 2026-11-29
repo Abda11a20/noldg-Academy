@@ -7,6 +7,8 @@
     "loadError": "Lessons could not be loaded. Try again.",
     "retry": "Try again",
     "forbidden": "You do not have permission to view these lessons.",
+    "unavailableTitle": "Lesson list is unavailable on this server",
+    "unavailableDescription": "Your lessons will appear here once the student lesson list service is enabled.",
     "emptyTitle": "No lessons found",
     "emptyDescription": "Lessons assigned to your account will appear here.",
     "byTeacher": "With {{teacher}}",

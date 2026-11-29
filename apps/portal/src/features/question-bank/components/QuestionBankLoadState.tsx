@@ -1,5 +1,6 @@
 import { AppError } from "@noldg/api/errors";
 import { ErrorState, Heading, Skeleton } from "@noldg/ui";
+import { useTranslation } from "react-i18next";
 import type { QuestionBankLabels } from "../types";
 
 export interface QuestionBankLoadStateProps {
@@ -18,6 +19,7 @@ export function QuestionBankLoadState({
   labels,
   onRetry,
 }: QuestionBankLoadStateProps) {
+  const { t } = useTranslation("errors");
   if (pending)
     return (
       <section className="space-y-4">
@@ -32,7 +34,7 @@ export function QuestionBankLoadState({
       description={
         error instanceof AppError && error.status === 403
           ? labels.permissionDenied
-          : labels.loadError
+          : t("requestFailed")
       }
       retryLabel={labels.retry}
       onRetry={onRetry}

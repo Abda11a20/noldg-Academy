@@ -58,6 +58,7 @@ it("shows a localized empty state", async () => {
 it.each([
   [500, "SERVER_ERROR", "Lessons could not be loaded. Try again."],
   [403, "FORBIDDEN", "You do not have permission to view these lessons."],
+  [501, "CAPABILITY_UNAVAILABLE", "Lesson list is unavailable on this server"],
 ] as const)("shows a safe state for HTTP %s", async (status, code, expected) => {
   nodeServer.use(
     http.get(`${API_BASE_URL}/me/lessons`, () =>
@@ -66,6 +67,7 @@ it.each([
   );
   renderPage(<MyLessonsPage />);
   expect(await screen.findByText(expected)).toBeTruthy();
+  if (status === 501) expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 
 it("restores availability filters and page state from the URL", async () => {

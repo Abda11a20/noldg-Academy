@@ -1,6 +1,9 @@
 import { expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
 import { z } from "zod";
+import { API_BASE_URL } from "../constants/http";
 import { request } from "../http/client";
+import { nodeServer } from "../mocks/node";
 import { reviewTeacherApplication, resubmitTeacherApplication } from "./admin";
 
 it("preserves rejection history when a teacher resubmits", async () => {
@@ -69,6 +72,85 @@ it("returns forbidden when the live academic access capability is disabled", asy
       liveAdminApi.listTracks({ page: 1, pageSize: 10, search: "", filters: {} }),
     ).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
   } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
+
+it("maps legacy track filters and filters live teacher accounts locally when server filters are off", async () => {
+  vi.stubEnv("VITE_API_MODE", "live");
+  vi.stubEnv("VITE_ADMIN_SEARCH_PAGINATION", "false");
+  vi.resetModules();
+  let capturedTrackUrl: URL | undefined;
+  let capturedUsersUrl: URL | undefined;
+  nodeServer.use(
+    http.get(`${API_BASE_URL}/academic/tracks`, ({ request: req }) => {
+      capturedTrackUrl = new URL(req.url);
+      return HttpResponse.json({
+        data: [
+          {
+            _id: "track-azhar-1",
+            system: "al_azhar",
+            stage: "preparatory",
+            grade: 1,
+            name: "First Prep Azhar",
+            isActive: true,
+          },
+        ],
+      });
+    }),
+    http.get(`${API_BASE_URL}/users`, ({ request: req }) => {
+      capturedUsersUrl = new URL(req.url);
+      return HttpResponse.json({
+        data: [
+          { _id: "stu-1", name: "Student", email: "s@e.com", roles: "student", status: "active" },
+          {
+            _id: "t-1",
+            name: "Active Teacher",
+            email: "a@e.com",
+            roles: "teacher",
+            status: "active",
+          },
+          {
+            _id: "t-2",
+            name: "Suspended",
+            email: "x@e.com",
+            roles: "teacher",
+            status: "suspended",
+          },
+        ],
+        pagination: { page: 1, limit: 100, total: 3 },
+      });
+    }),
+  );
+  try {
+    const adminApi = await import("./admin");
+    const defaultState = { page: 1, pageSize: 10, search: "", filters: {} };
+    const tracks = await adminApi.listTracks(defaultState, {
+      system: "azhar",
+      stage: "prep",
+      grade: "1",
+      active: "true",
+      empty: "",
+    });
+    expect([
+      capturedTrackUrl?.searchParams.get("system"),
+      capturedTrackUrl?.searchParams.get("stage"),
+      tracks.items[0]?.id,
+    ]).toEqual(["al_azhar", "preparatory", "track-azhar-1"]);
+
+    const active = await adminApi.listTeacherAccounts(
+      { ...defaultState, search: "active" },
+      "active",
+    );
+    expect([capturedUsersUrl?.searchParams.get("role"), active.items[0]?.id]).toEqual([
+      null,
+      "t-1",
+    ]);
+    const suspended = await adminApi.listTeacherAccounts(defaultState, "suspended");
+    expect(suspended.items.map((item) => item.id)).toEqual(["t-2"]);
+  } finally {
+    nodeServer.resetHandlers();
     vi.unstubAllEnvs();
     vi.resetModules();
   }

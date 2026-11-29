@@ -1,5 +1,6 @@
 import { AppError } from "../errors/app-error";
 import { OrderSummarySchema, type OrderSummary } from "../contracts/orders";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 
 function invalidOrder(): AppError {
   return new AppError({
@@ -94,7 +95,7 @@ function readPaymentMetadata(notes: string | null) {
 }
 
 function adaptLegacyOrder(value: unknown): OrderSummary {
-  const source = asRecord(value);
+  const source = asRecord(normalizeLegacyIds(value));
   const payment = paymentDetails(source.payment);
   const paymentMetadata = readPaymentMetadata(payment?.notes ?? null);
   const student = nestedRecord(source.student);

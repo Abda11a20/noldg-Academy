@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Checkbox, Chip, Stack, Text } from "@noldg/ui";
+import { Button, Checkbox, Chip, Select, Stack, Text } from "@noldg/ui";
 import type { AcademicCatalog } from "@noldg/api/contracts/auth";
 import { CatalogSystemSelect } from "./CatalogSystemSelect";
 import type { TeacherOfferingSelection } from "../hooks/useRegistration";
@@ -33,7 +34,15 @@ export function OfferingsPicker({
   onRemove,
 }: OfferingsPickerProps) {
   const { t } = useTranslation("auth");
-  const tracks = catalog?.tracks.filter((track) => track.system === system) ?? [];
+  const [stage, setStage] = useState("");
+  const allTracks = catalog?.tracks ?? [];
+  const stages = [...new Set(allTracks.map((track) => track.stage))];
+  const systemsForStage = stage
+    ? [...new Set(allTracks.filter((track) => track.stage === stage).map((track) => track.system))]
+    : [];
+  const tracks = allTracks.filter(
+    (track) => (!stage || track.stage === stage) && track.system === system,
+  );
   const subjects = tracks
     .filter((track) => trackIds.includes(track.id))
     .flatMap((track) => track.subjects.map((subject) => ({ ...subject, trackId: track.id })));
@@ -45,13 +54,29 @@ export function OfferingsPicker({
       offering,
     ]);
   });
+  const handleStageChange = (nextStage: string) => {
+    setStage(nextStage);
+    onSystemChange("");
+  };
   return (
     <Stack className="gap-4">
+      <Select
+        id="teacher-stage"
+        label={t("teacher.stage")}
+        onValueChange={handleStageChange}
+        options={stages.map((value) => ({
+          value,
+          label: t(`stageNames.${value}`, { defaultValue: value }),
+        }))}
+        placeholder={t("selectPlaceholder")}
+        value={stage}
+      />
       <CatalogSystemSelect
+        disabled={!stage}
         id="teacher-system"
         label={t("teacher.system")}
         onChange={onSystemChange}
-        systems={catalog?.systems ?? []}
+        systems={systemsForStage}
         value={system}
       />
       {system ? (

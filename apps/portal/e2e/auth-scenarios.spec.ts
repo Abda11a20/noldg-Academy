@@ -25,6 +25,8 @@ async function fillStudentRegistration(
   await page.getByLabel("Parent or guardian mobile number").fill("+201111111112");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill(PASSWORD);
+  await page.getByRole("combobox", { name: "Education stage" }).click();
+  await page.getByRole("option", { name: "Secondary" }).click();
   await page.getByRole("combobox", { name: "Education system" }).click();
   await page.getByRole("option", { name: "General education" }).click();
   await page.getByRole("combobox", { name: "Grade" }).click();

@@ -7,6 +7,7 @@ export interface CatalogSystemSelectProps {
   onChange: (value: string) => void;
   label: string;
   id: string;
+  disabled?: boolean;
 }
 
 /** Renders catalog system choices using the shared Select. @param props Systems, current selection, and localized labels. */
@@ -16,6 +17,7 @@ export function CatalogSystemSelect({
   onChange,
   label,
   id,
+  disabled = false,
 }: CatalogSystemSelectProps) {
   const { t } = useTranslation("auth");
   const options: SelectOption[] = systems.map((system) => ({
@@ -24,12 +26,13 @@ export function CatalogSystemSelect({
   }));
   return (
     <Select
+      disabled={disabled}
       id={id}
       label={label}
       options={options}
       onValueChange={onChange}
       placeholder={t("selectPlaceholder")}
-      {...(value ? { value } : {})}
+      value={value}
     />
   );
 }

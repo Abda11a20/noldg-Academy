@@ -68,9 +68,7 @@ export function TeacherCoursesPage() {
           courses.isError ? (
             <ErrorState
               description={
-                isForbiddenError(courses.error)
-                  ? t("errors:forbidden")
-                  : t("catalog:coursesLoadError")
+                isForbiddenError(courses.error) ? t("errors:forbidden") : t("errors:requestFailed")
               }
               retryLabel={t("retry")}
               title={

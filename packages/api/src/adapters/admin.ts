@@ -8,6 +8,7 @@ import {
   type AcademicStage,
   type TeacherApplication,
 } from "../contracts/admin";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 
 const legacySystems: Record<string, AcademicSystem> = {
   al_azhar: "azhar",
@@ -29,7 +30,7 @@ function unwrapData(value: unknown): unknown {
  */
 export function adaptAcademicTrack(value: unknown, mode: "mock" | "live" = "mock"): AcademicTrack {
   if (mode === "mock") return AcademicTrackSchema.parse(value);
-  const record = value as Record<string, unknown>;
+  const record = normalizeLegacyIds(value) as Record<string, unknown>;
   return AcademicTrackSchema.parse({
     ...record,
     system: legacySystems[String(record.system)],
@@ -47,7 +48,7 @@ export function adaptAcademicSubject(
   mode: "mock" | "live" = "mock",
 ): AcademicSubject {
   if (mode === "mock") return AcademicSubjectSchema.parse(value);
-  const record = value as Record<string, unknown>;
+  const record = normalizeLegacyIds(value) as Record<string, unknown>;
   return AcademicSubjectSchema.parse({ ...record, active: record.isActive });
 }
 
@@ -85,7 +86,7 @@ function normalizeLegacyApplication(
   value: unknown,
   fallback?: { id: string; name: string; email: string },
 ) {
-  const profile = value as Record<string, unknown>;
+  const profile = normalizeLegacyIds(value) as Record<string, unknown>;
   const user = applicationOwner(profile, fallback);
   const profileImage = nestedRecord(profile.profileImage);
   const phone = typeof user.phone === "string" ? user.phone : "";

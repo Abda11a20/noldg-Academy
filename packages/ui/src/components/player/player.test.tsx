@@ -123,11 +123,27 @@ it("renders file controls, applies callbacks and keyboard shortcuts", async () =
   fireEvent.pause(media as HTMLVideoElement);
   fireEvent.ended(media as HTMLVideoElement);
   fireEvent.error(media as HTMLVideoElement);
+  expect(screen.getByRole("alert").textContent).toBe("Unsupported video");
+  fireEvent.loadedData(media as HTMLVideoElement);
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(onPause).toHaveBeenCalledOnce();
   expect(onEnded).toHaveBeenCalledOnce();
   expect(onError).toHaveBeenCalledOnce();
   expect(onTimeUpdate).toHaveBeenCalledOnce();
   expect((await axe(container)).violations).toHaveLength(0);
+});
+
+it("displays the custom error label when media loading fails", () => {
+  const { container } = render(
+    <VideoPlayer
+      id="video-error-player"
+      source={{ method: "file", url: "https://video.test/broken.mp4" }}
+      labels={{ ...labels, error: "Playback failed" }}
+    />,
+  );
+  const media = container.querySelector("video") as HTMLVideoElement;
+  fireEvent.error(media);
+  expect(screen.getByRole("alert").textContent).toBe("Playback failed");
 });
 
 it("handles missing callbacks, duration changes, and alternate keyboard play keys", () => {

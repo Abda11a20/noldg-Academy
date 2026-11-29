@@ -17,7 +17,7 @@ export function AdminLayout() {
         <PortalFrame
           userRole={user?.role ?? "admin"}
           {...(user?.name ? { userName: user.name } : {})}
-          roleLabel={t("roles.admin")}
+          roleLabel={t(`roles.${user?.role ?? "admin"}`)}
           logoutLabel={t("logout")}
           onLogout={() => void signOut()}
           loggingOut={loggingOut}

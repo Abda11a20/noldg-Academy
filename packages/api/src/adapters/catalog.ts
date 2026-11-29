@@ -7,6 +7,7 @@ import {
   UploadTicketSchema,
 } from "../contracts/catalog";
 import { adaptAcademicSubject, adaptAcademicTrack } from "./admin";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 
 function unwrapData(payload: unknown): unknown {
   if (typeof payload !== "object" || payload === null || !("data" in payload)) return payload;
@@ -51,7 +52,7 @@ export function adaptCourse(value: unknown, mode: "mock" | "live" = "mock") {
       status: 502,
       message_key: "errors:invalidResponse",
     });
-  const source = value as Record<string, unknown>;
+  const source = normalizeLegacyIds(value) as Record<string, unknown>;
   const track = adaptAcademicTrack(source.trackId, "live");
   const subject = adaptAcademicSubject(source.subjectId, "live");
   const parsed = CatalogCourseSchema.safeParse({
@@ -82,7 +83,7 @@ export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
       status: 502,
       message_key: "errors:invalidResponse",
     });
-  const source = value as Record<string, unknown>;
+  const source = normalizeLegacyIds(value) as Record<string, unknown>;
   const video = adaptLegacyVideo(source.video);
   const parsed = CatalogLessonSchema.safeParse({
     ...source,
@@ -123,7 +124,7 @@ export function adaptProduct(value: unknown, mode: "mock" | "live" = "mock") {
       status: 502,
       message_key: "errors:invalidResponse",
     });
-  const source = value as Record<string, unknown>;
+  const source = normalizeLegacyIds(value) as Record<string, unknown>;
   const courseId = nestedId(source.courseId);
   const parsed = CatalogProductSchema.safeParse({
     id: source.id,

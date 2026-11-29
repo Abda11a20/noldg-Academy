@@ -1,4 +1,6 @@
 import type { AcademicTrack } from "@noldg/api/contracts/admin";
+import { capabilities } from "@noldg/api/config/capabilities";
+import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { TrackPagination } from "./TrackPagination";
 import { TracksTable } from "./TracksTable";
 import { TracksToolbar } from "./TracksToolbar";
@@ -18,6 +20,8 @@ function openTrackDialog(
  * @returns Academic track management panel.
  */
 export function TracksPanel() {
+  const { user } = useAuthSnapshot();
+  const canMutate = capabilities.adminAcademicAdminWrites || user?.role === "super_admin";
   const state = useTracksPanel();
   const { t, list, tracks } = state;
   const rows = tracks.data?.items ?? [];
@@ -39,11 +43,14 @@ export function TracksPanel() {
       }}
       onSearch={list.setSearch}
       onFilter={(key, value) => list.setFilters({ ...list.state.filters, [key]: value })}
-      onCreate={() => openTrackDialog(state.setEditing, state.setDialogOpen)}
+      {...(canMutate
+        ? { onCreate: () => openTrackDialog(state.setEditing, state.setDialogOpen) }
+        : {})}
     />
   );
   const table = (
     <TracksTable
+      canMutate={canMutate}
       label={t("academic.tabs.tracks")}
       emptyLabel={t("academic.states.empty")}
       loading={tracks.isLoading}

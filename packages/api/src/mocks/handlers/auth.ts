@@ -9,10 +9,17 @@ import {
   AUTH_OTP_SCENARIOS,
   AUTH_SCENARIO_EMAILS,
 } from "../fixtures/auth";
-import { mockPendingTeacherState } from "../state";
+import {
+  mockActiveStudentSession,
+  mockPendingTeacherState,
+  resetMockActiveStudentSession,
+} from "../state";
 
 let activeUserEmail: string | undefined;
 let registrationEmail: string | undefined;
+let registrationName: string | undefined;
+let registrationPhone: string | undefined;
+let registrationTrackId: string | undefined;
 let registrationRole: "student" | "teacher" = "student";
 let deviceRequestCreated = false;
 let refreshShouldFail = false;
@@ -21,9 +28,13 @@ let refreshShouldFail = false;
 export function resetAuthMockState(): void {
   activeUserEmail = undefined;
   registrationEmail = undefined;
+  registrationName = undefined;
+  registrationPhone = undefined;
+  registrationTrackId = undefined;
   registrationRole = "student";
   deviceRequestCreated = false;
   refreshShouldFail = false;
+  resetMockActiveStudentSession();
 }
 
 function authError(code: string, status: number, details?: unknown, retryAfterSeconds?: number) {
@@ -36,11 +47,24 @@ function authError(code: string, status: number, details?: unknown, retryAfterSe
   );
 }
 
+function registeredStudentForEmail(email: string) {
+  const isRegistered = email === registrationEmail;
+  return {
+    id: "registered-student-id",
+    name: isRegistered && registrationName ? registrationName : "New Student",
+    role: "student" as const,
+    status: "active" as const,
+    email,
+    emailVerified: true,
+    ...(isRegistered && registrationTrackId ? { trackId: registrationTrackId } : {}),
+  };
+}
+
 function userForEmail(email: string) {
   if (email === registrationEmail && registrationRole === "teacher") {
     return {
       id: "registered-teacher-id",
-      name: "New Teacher",
+      name: registrationName || "New Teacher",
       role: "teacher" as const,
       status: "active" as const,
       email,
@@ -48,24 +72,29 @@ function userForEmail(email: string) {
       applicationStatus: "pending" as const,
     };
   }
-  const user = MOCK_AUTH_USERS[email] ?? {
-    id: "registered-student-id",
-    name: "New Student",
-    role: "student" as const,
-    status: "active" as const,
-    email,
-    emailVerified: true,
+  const user = MOCK_AUTH_USERS[email] ?? registeredStudentForEmail(email);
+  if (email !== AUTH_SCENARIO_EMAILS.teacher) return user;
+  return {
+    ...user,
+    applicationStatus: mockPendingTeacherState.status,
+    ...(mockPendingTeacherState.rejectionReason
+      ? { rejectionReason: mockPendingTeacherState.rejectionReason }
+      : {}),
   };
-  if (email === AUTH_SCENARIO_EMAILS.teacher) {
-    return {
-      ...user,
-      applicationStatus: mockPendingTeacherState.status,
-      ...(mockPendingTeacherState.rejectionReason
-        ? { rejectionReason: mockPendingTeacherState.rejectionReason }
-        : {}),
-    };
-  }
-  return user;
+}
+
+function syncActiveStudentSession(email: string): void {
+  const knownUser = MOCK_AUTH_USERS[email];
+  const isRegisteredStudent =
+    !knownUser && (email !== registrationEmail || registrationRole === "student");
+  const useRegistrationProfile = isRegisteredStudent && email === registrationEmail;
+  mockActiveStudentSession.email = email;
+  mockActiveStudentSession.name = useRegistrationProfile ? registrationName : knownUser?.name;
+  mockActiveStudentSession.phone = useRegistrationProfile ? registrationPhone : undefined;
+  mockActiveStudentSession.trackId = useRegistrationProfile
+    ? registrationTrackId
+    : knownUser?.trackId;
+  mockActiveStudentSession.isNewlyRegistered = isRegisteredStudent;
 }
 
 export const authHandlers = [
@@ -82,6 +111,7 @@ export const authHandlers = [
       return authError("INVALID_CREDENTIALS", 401);
     }
     activeUserEmail = email;
+    syncActiveStudentSession(email);
     return HttpResponse.json({
       accessToken:
         email === AUTH_SCENARIO_EMAILS.sessionExpired
@@ -92,7 +122,12 @@ export const authHandlers = [
     });
   }),
   http.post(`${API_BASE_URL}/auth/register/student`, async ({ request }) => {
-    const body = (await request.json()) as { email?: string; phone?: string; name?: string };
+    const body = (await request.json()) as {
+      email?: string;
+      phone?: string;
+      name?: string;
+      trackId?: string;
+    };
     if (body.email === AUTH_SCENARIO_EMAILS.emailTaken) return authError("EMAIL_TAKEN", 409);
     if (body.phone === AUTH_SCENARIO_EMAILS.phoneTaken) return authError("PHONE_TAKEN", 409);
     if (body.email === AUTH_SCENARIO_EMAILS.validationError) {
@@ -106,6 +141,10 @@ export const authHandlers = [
       });
     }
     registrationEmail = body.email;
+    registrationName = body.name;
+    registrationPhone = body.phone;
+    registrationTrackId = body.trackId;
+    registrationRole = "student";
     return HttpResponse.json({ emailVerificationRequired: true }, { status: 201 });
   }),
   http.post(`${API_BASE_URL}/auth/register/teacher`, async ({ request }) => {
@@ -113,6 +152,9 @@ export const authHandlers = [
     if (body.get("email") === AUTH_SCENARIO_EMAILS.emailTaken) return authError("EMAIL_TAKEN", 409);
     if (body.get("phone") === AUTH_SCENARIO_EMAILS.phoneTaken) return authError("PHONE_TAKEN", 409);
     registrationEmail = String(body.get("email") ?? "");
+    registrationName = String(body.get("name") ?? "");
+    registrationPhone = String(body.get("phone") ?? "");
+    registrationTrackId = undefined;
     registrationRole = "teacher";
     return HttpResponse.json(
       { applicationStatus: "pending", emailVerificationRequired: true },
@@ -148,6 +190,7 @@ export const authHandlers = [
   }),
   http.post(`${API_BASE_URL}/auth/logout`, () => {
     activeUserEmail = undefined;
+    resetMockActiveStudentSession();
     return new HttpResponse(null, { status: 204 });
   }),
   http.get(`${API_BASE_URL}/auth/me`, ({ request }) => {

@@ -11,6 +11,7 @@ import {
   type QuestionEntry,
 } from "../contracts/assessments";
 import { AppError } from "../errors/app-error";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 
 const LegacyQuestionSchema = z.object({
   id: z.string().min(1),
@@ -39,9 +40,10 @@ function unsupportedLegacyType(
  * @returns A supported single-answer MCQ or an explicit unsupported legacy item.
  */
 export function adaptLegacyQuestion(value: unknown): QuestionEntry {
-  const target = QuestionEntrySchema.safeParse(value);
+  const normalized = normalizeLegacyIds(value);
+  const target = QuestionEntrySchema.safeParse(normalized);
   if (target.success) return target.data;
-  const legacy = LegacyQuestionSchema.safeParse(value);
+  const legacy = LegacyQuestionSchema.safeParse(normalized);
   if (!legacy.success) throw invalidResponse();
   const source = legacy.data;
   const options = source.options ?? [];
@@ -87,10 +89,11 @@ export function adaptQuestionList(value: unknown) {
  * @returns Assessment with unsupported legacy fields represented by safe defaults.
  */
 export function adaptAssessment(value: unknown): Assessment {
-  const target = AssessmentSchema.safeParse(value);
+  const normalized = normalizeLegacyIds(value);
+  const target = AssessmentSchema.safeParse(normalized);
   if (target.success) return target.data;
-  if (!isRecord(value)) throw invalidResponse();
-  return normalizeLegacyAssessment(value);
+  if (!isRecord(normalized)) throw invalidResponse();
+  return normalizeLegacyAssessment(normalized);
 }
 
 function normalizeLegacyAssessment(value: Record<string, unknown>): Assessment {

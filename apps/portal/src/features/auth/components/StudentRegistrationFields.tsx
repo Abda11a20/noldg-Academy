@@ -7,24 +7,85 @@ import { fieldErrorProps } from "../utils/field-error-props";
 
 interface StudentRegistrationFieldsProps {
   registration: ReturnType<typeof useStudentRegistration>;
+  stage: string;
+  stages: readonly string[];
   system: string;
+  systems: readonly string[];
   tracks: AcademicTrack[];
+  onStageChange: (stage: string) => void;
   onSystemChange: (system: string) => void;
 }
 
-/** Renders all student registration fields and controlled catalog inputs. @param props Registration state and catalog selection events. */
-export function StudentRegistrationFields({
+function StudentAcademicProfileFields({
   registration,
+  stage,
+  stages,
   system,
+  systems,
   tracks,
+  onStageChange,
   onSystemChange,
 }: StudentRegistrationFieldsProps) {
   const { t } = useTranslation("auth");
-  const { form, pending, unavailable, loading, supportsStudentProfileFields } = registration;
+  const { form, unavailable, loading } = registration;
   const selectedTrack = form.watch("trackId");
+  const catalogDisabled = loading || unavailable;
+  return (
+    <>
+      <Select
+        disabled={catalogDisabled}
+        id="student-stage"
+        label={t("student.stage")}
+        onValueChange={onStageChange}
+        options={stages.map((value) => ({
+          value,
+          label: t(`stageNames.${value}`, { defaultValue: value }),
+        }))}
+        placeholder={t("selectPlaceholder")}
+        value={stage}
+      />
+      <CatalogSystemSelect
+        disabled={!stage || catalogDisabled}
+        id="student-system"
+        label={t("student.system")}
+        onChange={onSystemChange}
+        systems={systems}
+        value={system}
+      />
+      <Select
+        disabled={!stage || !system || catalogDisabled}
+        {...fieldErrorProps(form.formState.errors.trackId)}
+        id="student-track"
+        label={t("student.track")}
+        onValueChange={(value) => form.setValue("trackId", value, { shouldValidate: true })}
+        options={tracks.map((track) => ({ value: track.id, label: track.name }))}
+        placeholder={t("selectPlaceholder")}
+        value={selectedTrack}
+      />
+      {loading ? <Text tone="muted">{t("student.catalogLoading")}</Text> : null}
+      <Checkbox
+        checked={form.watch("acceptTerms") === true}
+        id="student-terms"
+        label={t("student.terms")}
+        onCheckedChange={(checked) => {
+          if (checked === true) form.setValue("acceptTerms", true, { shouldValidate: true });
+          else form.resetField("acceptTerms");
+        }}
+      />
+      {form.formState.errors.acceptTerms ? (
+        <Text tone="danger">{t("validation.terms")}</Text>
+      ) : null}
+    </>
+  );
+}
+
+/** Renders all student registration fields and controlled catalog inputs. @param props Registration state and catalog selection events. */
+export function StudentRegistrationFields(props: StudentRegistrationFieldsProps) {
+  const { t } = useTranslation("auth");
+  const { form, pending, unavailable, supportsStudentProfileFields } = props.registration;
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={registration.submit}>
+    <form className="flex flex-col gap-4" noValidate onSubmit={props.registration.submit}>
       <TextField
         autoComplete="name"
         {...fieldErrorProps(form.formState.errors.name)}
@@ -77,40 +138,7 @@ export function StudentRegistrationFields({
         showLabel={t("login.showPassword")}
         {...form.register("passwordConfirmation")}
       />
-      {supportsStudentProfileFields ? (
-        <>
-          <CatalogSystemSelect
-            id="student-system"
-            label={t("student.system")}
-            onChange={onSystemChange}
-            systems={registration.catalog?.systems ?? []}
-            value={system}
-          />
-          <Select
-            disabled={!system || loading || unavailable}
-            {...fieldErrorProps(form.formState.errors.trackId)}
-            id="student-track"
-            label={t("student.track")}
-            onValueChange={(value) => form.setValue("trackId", value, { shouldValidate: true })}
-            options={tracks.map((track) => ({ value: track.id, label: track.name }))}
-            placeholder={t("selectPlaceholder")}
-            value={selectedTrack}
-          />
-          {loading ? <Text tone="muted">{t("student.catalogLoading")}</Text> : null}
-          <Checkbox
-            checked={form.watch("acceptTerms") === true}
-            id="student-terms"
-            label={t("student.terms")}
-            onCheckedChange={(checked) => {
-              if (checked === true) form.setValue("acceptTerms", true, { shouldValidate: true });
-              else form.resetField("acceptTerms");
-            }}
-          />
-          {form.formState.errors.acceptTerms ? (
-            <Text tone="danger">{t("validation.terms")}</Text>
-          ) : null}
-        </>
-      ) : null}
+      {supportsStudentProfileFields ? <StudentAcademicProfileFields {...props} /> : null}
       <Button disabled={pending || unavailable} loading={pending} type="submit" fullWidth>
         {t("student.submit")}
       </Button>

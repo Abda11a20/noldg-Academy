@@ -1,4 +1,5 @@
 import { AppError } from "../errors/app-error";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 import {
   BrowseTeacherDetailSchema,
   BrowseTeacherListSchema,
@@ -29,7 +30,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function mapLiveTeacher(value: unknown): BrowseTeacher {
-  const source = record(value);
+  const source = record(normalizeLegacyIds(value));
   const user = record(source.userId);
   const photo =
     typeof source.profileImage === "object" && source.profileImage !== null

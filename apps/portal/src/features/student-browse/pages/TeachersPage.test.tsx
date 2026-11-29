@@ -18,7 +18,17 @@ const scenarios = [
   {
     name: "error",
     handler: () => HttpResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 500 }),
-    expected: "Teachers could not be loaded",
+    expected: "The request could not be completed. Try again.",
+  },
+  {
+    name: "invalid response",
+    handler: () => HttpResponse.json({ unexpected: true }),
+    expected: "We received an invalid response. Try again.",
+  },
+  {
+    name: "network error",
+    handler: () => HttpResponse.error(),
+    expected: "Check your connection and try again.",
   },
   {
     name: "forbidden",

@@ -12,6 +12,7 @@ interface TrackSubjectsBodyProps {
   isMappingLoading: boolean;
   mappings: readonly AcademicSubject[];
   addPending: boolean;
+  canMutate?: boolean;
   labels: {
     track: string;
     subject: string;
@@ -28,6 +29,40 @@ interface TrackSubjectsBodyProps {
   onRemove: (id: string) => void;
 }
 
+function MappingChip({
+  subject,
+  canMutate,
+  removeLabel,
+  onRemove,
+}: {
+  subject: AcademicSubject;
+  canMutate: boolean;
+  removeLabel: string;
+  onRemove: (id: string) => void;
+}) {
+  return (
+    <Chip {...(canMutate ? { removeLabel, onRemove: () => onRemove(subject.id) } : {})}>
+      {subject.name}
+    </Chip>
+  );
+}
+
+function MappingError({
+  error,
+  labels,
+}: {
+  error: unknown;
+  labels: TrackSubjectsBodyProps["labels"];
+}) {
+  const forbidden = error instanceof AppError && error.status === 403;
+  return (
+    <ErrorState
+      title={forbidden ? labels.forbiddenTitle : labels.unavailableTitle}
+      description={forbidden ? labels.forbiddenBody : labels.unavailableBody}
+    />
+  );
+}
+
 /** Displays mapping controls and loading, permission, and data states.
  * @param props Query status, selections, options, labels, and change handlers.
  */
@@ -41,6 +76,7 @@ export function TrackSubjectsBody({
   isMappingLoading,
   mappings,
   addPending,
+  canMutate = true,
   labels,
   onSelectTrack,
   onSelectSubject,
@@ -48,15 +84,7 @@ export function TrackSubjectsBody({
   onRemove,
 }: TrackSubjectsBodyProps) {
   if (isLoading) return <Skeleton className="h-32" />;
-  if (error) {
-    const forbidden = error instanceof AppError && error.status === 403;
-    return (
-      <ErrorState
-        title={forbidden ? labels.forbiddenTitle : labels.unavailableTitle}
-        description={forbidden ? labels.forbiddenBody : labels.unavailableBody}
-      />
-    );
-  }
+  if (error) return <MappingError error={error} labels={labels} />;
   return (
     <div className="space-y-4">
       <Select
@@ -67,7 +95,7 @@ export function TrackSubjectsBody({
         value={trackId}
         onValueChange={onSelectTrack}
       />
-      {trackId ? (
+      {trackId && canMutate ? (
         <div className="flex flex-wrap items-end gap-3">
           <Select
             id="mapping-subject"
@@ -87,13 +115,13 @@ export function TrackSubjectsBody({
       ) : (
         <div className="flex flex-wrap gap-2">
           {mappings.map((subject) => (
-            <Chip
+            <MappingChip
               key={subject.id}
+              subject={subject}
+              canMutate={canMutate}
               removeLabel={labels.removeSubject}
-              onRemove={() => onRemove(subject.id)}
-            >
-              {subject.name}
-            </Chip>
+              onRemove={onRemove}
+            />
           ))}
         </div>
       )}

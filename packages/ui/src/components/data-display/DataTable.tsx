@@ -45,7 +45,7 @@ export function DataTable<Row>({
   if (rows.length === 0) return <>{emptyContent}</>;
   return (
     <>
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <Table label={label}>
           <thead className="border-b border-border text-start">
             <tr>
@@ -92,7 +92,7 @@ export function DataTable<Row>({
           </tbody>
         </Table>
       </div>
-      <div className="flex flex-col gap-3 md:hidden">
+      <div className="flex flex-col gap-3 lg:hidden">
         {rows.map((row) => (
           <article
             aria-label={label}

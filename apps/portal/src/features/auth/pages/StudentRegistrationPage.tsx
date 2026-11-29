@@ -10,13 +10,24 @@ import { translateAuthMessage } from "../utils/translate-error";
 /** Renders the student signup flow and explains catalog availability safely. */
 export function StudentRegistrationPage() {
   const { t } = useTranslation("auth");
+  const [stage, setStage] = useState("");
   const [system, setSystem] = useState("");
   const registration = useStudentRegistration();
-  const tracks = registration.catalog?.tracks.filter((track) => track.system === system) ?? [];
+  const allTracks = registration.catalog?.tracks ?? [];
+  const stages = [...new Set(allTracks.map((track) => track.stage))];
+  const systemsForStage = stage
+    ? [...new Set(allTracks.filter((track) => track.stage === stage).map((track) => track.system))]
+    : [];
+  const tracks = allTracks.filter((track) => track.stage === stage && track.system === system);
   const serverError = registration.errorKey
     ? translateAuthMessage(registration.errorKey)
     : undefined;
   const loadCatalog = registration.loadCatalog;
+  const changeStage = (value: string) => {
+    setStage(value);
+    setSystem("");
+    registration.form.setValue("trackId", "", { shouldValidate: true });
+  };
   const changeSystem = (value: string) => {
     setSystem(value);
     registration.form.setValue("trackId", "", { shouldValidate: true });
@@ -42,9 +53,13 @@ export function StudentRegistrationPage() {
         </Alert>
       ) : null}
       <StudentRegistrationFields
+        onStageChange={changeStage}
         onSystemChange={changeSystem}
         registration={registration}
+        stage={stage}
+        stages={stages}
         system={system}
+        systems={systemsForStage}
         tracks={tracks}
       />
       <Stack className="gap-2">

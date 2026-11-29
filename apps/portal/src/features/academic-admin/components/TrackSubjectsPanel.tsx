@@ -1,3 +1,5 @@
+import { capabilities } from "@noldg/api/config/capabilities";
+import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { useTrackSubjectsPanel } from "../hooks/useTrackSubjectsPanel";
 import { TrackSubjectsBody } from "./TrackSubjectsBody";
 
@@ -5,10 +7,13 @@ import { TrackSubjectsBody } from "./TrackSubjectsBody";
  * @returns Track-subject mapping panel.
  */
 export function TrackSubjectsPanel() {
+  const { user } = useAuthSnapshot();
+  const canMutate = capabilities.adminAcademicAdminWrites || user?.role === "super_admin";
   const state = useTrackSubjectsPanel();
   return (
     <TrackSubjectsBody
       addSubject={state.addSubject}
+      canMutate={canMutate}
       error={
         state.queries.tracks.error ??
         state.queries.subjects.error ??

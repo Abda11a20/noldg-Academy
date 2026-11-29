@@ -1,9 +1,20 @@
 import { useTranslation } from "react-i18next";
 import type { BrowseTeacherList } from "@noldg/api/contracts/browse";
+import { AppError } from "@noldg/api/errors";
 import { EmptyState, ErrorState, Pagination, Skeleton } from "@noldg/ui";
 import { isForbiddenError } from "../../../shared/errors/isForbiddenError";
 import { TeacherCard } from "./TeacherCard";
 import { STUDENT_BROWSE_PAGE_SIZE_OPTIONS } from "../constants";
+
+function loadErrorDescriptionKey(
+  error: unknown,
+): "errors:invalidResponse" | "loadErrorDescription" | "errors:requestFailed" {
+  if (error instanceof AppError && error.code === "RESPONSE_VALIDATION_FAILED")
+    return "errors:invalidResponse";
+  if (error instanceof AppError && (error.code === "NETWORK_ERROR" || error.code === "TIMEOUT"))
+    return "loadErrorDescription";
+  return "errors:requestFailed";
+}
 
 interface TeacherListResultsProps {
   isPending: boolean;
@@ -18,7 +29,7 @@ interface TeacherListResultsProps {
 
 /** Renders the teacher list loading, error, empty, and paginated result states. */
 export function TeacherListResults(props: TeacherListResultsProps) {
-  const { t } = useTranslation(["browse", "common"]);
+  const { t } = useTranslation(["browse", "common", "errors"]);
   if (props.isPending) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={t("loadingTeachers")}>
@@ -34,7 +45,7 @@ export function TeacherListResults(props: TeacherListResultsProps) {
     return (
       <ErrorState
         title={t("loadErrorTitle")}
-        description={t("loadErrorDescription")}
+        description={t(loadErrorDescriptionKey(props.error))}
         retryLabel={t("common:retry")}
         onRetry={props.onRetry}
       />

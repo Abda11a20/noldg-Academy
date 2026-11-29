@@ -30,6 +30,18 @@ function requireAcademicAccess(): void {
   });
 }
 
+function mapLiveTrackFilters(filters: Record<string, string>): Record<string, string> {
+  if (apiMode === "mock") return filters;
+  const mapped: Record<string, string> = {};
+  for (const [key, value] of Object.entries(filters)) {
+    if (!value) continue;
+    if (key === "system") mapped.system = legacySystems[value] ?? value;
+    else if (key === "stage") mapped.stage = legacyStages[value] ?? value;
+    else mapped[key] = value;
+  }
+  return mapped;
+}
+
 /** Lists academic tracks with target pagination and legacy field adaptation.
  * @param state Validated URL list state.
  * @param filters Active system, stage, and status filters.
@@ -39,7 +51,7 @@ export async function listTracks(state: ListUrlState, filters: Record<string, st
   requireAcademicAccess();
   const { active, ...trackFilters } = filters;
   const baseFilters = {
-    ...trackFilters,
+    ...mapLiveTrackFilters(trackFilters),
     ...(active ? { [apiMode === "mock" ? "active" : "isActive"]: active } : {}),
   };
   if (apiMode === "live" && !active) {

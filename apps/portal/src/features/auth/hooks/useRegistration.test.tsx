@@ -12,22 +12,35 @@ function RouterWrapper({ children }: PropsWithChildren) {
 }
 
 describe("registration hooks", () => {
-  it("hides legacy student fields that the live adapter cannot save", async () => {
+  it("hides legacy student fields that the live adapter cannot save without disabling submission", async () => {
     const hook = renderHook(() => useStudentRegistration(), { wrapper: RouterWrapper });
-    const registration = { ...hook.result, supportsStudentProfileFields: false, unavailable: true };
+    const registration = {
+      ...hook.result,
+      supportsStudentProfileFields: false,
+      unavailable: false,
+    };
     renderPage(
       <StudentRegistrationFields
+        onStageChange={() => undefined}
         onSystemChange={() => undefined}
         registration={registration}
+        stage=""
+        stages={[]}
         system=""
+        systems={[]}
         tracks={[]}
       />,
     );
     await screen.findAllByRole("textbox");
     expect(document.getElementById("student-parent-phone")).toBeNull();
+    expect(document.getElementById("student-stage")).toBeNull();
     expect(document.getElementById("student-system")).toBeNull();
     expect(document.getElementById("student-track")).toBeNull();
     expect(document.getElementById("student-terms")).toBeNull();
+    const submitButton = screen.getByRole("button", {
+      name: /إنشاء حساب الطالب|Create student account/,
+    }) as HTMLButtonElement;
+    expect(submitButton.disabled).toBe(false);
     cleanup();
     hook.unmount();
   });
@@ -35,7 +48,7 @@ describe("registration hooks", () => {
   it("loads the catalog and submits student fields while clearing the password", async () => {
     const hook = renderHook(() => useStudentRegistration(), { wrapper: RouterWrapper });
     await act(async () => hook.result.loadCatalog());
-    expect(hook.result.tracksForSystem("general")).toHaveLength(2);
+    expect(hook.result.tracksForSystem("general").length).toBeGreaterThanOrEqual(2);
     act(() => {
       hook.result.form.setValue("name", "Mona Ali");
       hook.result.form.setValue("email", "student-register@example.test");

@@ -13,95 +13,61 @@ function lazyWithNamespace(
   };
 }
 
+function RouteHydrateFallback() {
+  return <div className="min-h-screen bg-surface" aria-busy="true" />;
+}
+
 function lazyRoute(path: string, lazy: NonNullable<RouteObject["lazy"]>): RouteObject {
-  return { path, lazy, errorElement: <RouteErrorPage /> };
+  return { path, lazy, HydrateFallback: RouteHydrateFallback, errorElement: <RouteErrorPage /> };
 }
 
 const routes: RouteObject[] = [
   {
     path: "/",
     lazy: async () => ({ Component: (await import("./layouts/AuthLayout")).AuthLayout }),
+    HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, loader: () => redirect(ROUTE_PATHS.login) },
-      {
-        path: "login",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/LoginPage")).LoginPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "register",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/RegisterChoicePage")).RegisterChoicePage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "register/student",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/StudentRegistrationPage"))
-            .StudentRegistrationPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "register/teacher",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/TeacherRegistrationPage"))
-            .TeacherRegistrationPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "verify-email",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/VerifyEmailPage")).VerifyEmailPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "forgot-password",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/ForgotPasswordPage")).ForgotPasswordPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "reset-password",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/ResetPasswordPage")).ResetPasswordPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "device-blocked",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/DeviceBlockedPage")).DeviceBlockedPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "teacher/pending",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/TeacherPendingPage")).TeacherPendingPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: "account-suspended",
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/AccountSuspendedPage"))
-            .AccountSuspendedPage,
-        }),
-        errorElement: <RouteErrorPage />,
-      },
+      lazyRoute("login", async () => ({
+        Component: (await import("../features/auth/pages/LoginPage")).LoginPage,
+      })),
+      lazyRoute("register", async () => ({
+        Component: (await import("../features/auth/pages/RegisterChoicePage")).RegisterChoicePage,
+      })),
+      lazyRoute("register/student", async () => ({
+        Component: (await import("../features/auth/pages/StudentRegistrationPage"))
+          .StudentRegistrationPage,
+      })),
+      lazyRoute("register/teacher", async () => ({
+        Component: (await import("../features/auth/pages/TeacherRegistrationPage"))
+          .TeacherRegistrationPage,
+      })),
+      lazyRoute("verify-email", async () => ({
+        Component: (await import("../features/auth/pages/VerifyEmailPage")).VerifyEmailPage,
+      })),
+      lazyRoute("forgot-password", async () => ({
+        Component: (await import("../features/auth/pages/ForgotPasswordPage")).ForgotPasswordPage,
+      })),
+      lazyRoute("reset-password", async () => ({
+        Component: (await import("../features/auth/pages/ResetPasswordPage")).ResetPasswordPage,
+      })),
+      lazyRoute("device-blocked", async () => ({
+        Component: (await import("../features/auth/pages/DeviceBlockedPage")).DeviceBlockedPage,
+      })),
+      lazyRoute("teacher/pending", async () => ({
+        Component: (await import("../features/auth/pages/TeacherPendingPage")).TeacherPendingPage,
+      })),
+      lazyRoute("account-suspended", async () => ({
+        Component: (await import("../features/auth/pages/AccountSuspendedPage"))
+          .AccountSuspendedPage,
+      })),
     ],
   },
   {
     path: ROUTE_PATHS.student,
     lazy: async () => ({ Component: (await import("./layouts/StudentLayout")).StudentLayout }),
+    HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
       {
@@ -192,6 +158,7 @@ const routes: RouteObject[] = [
   {
     path: ROUTE_PATHS.teacher,
     lazy: async () => ({ Component: (await import("./layouts/TeacherLayout")).TeacherLayout }),
+    HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
       {
@@ -235,6 +202,7 @@ const routes: RouteObject[] = [
   {
     path: ROUTE_PATHS.admin,
     lazy: async () => ({ Component: (await import("./layouts/AdminLayout")).AdminLayout }),
+    HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
       {

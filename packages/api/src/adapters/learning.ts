@@ -8,6 +8,7 @@ import {
 } from "../contracts/learning";
 import { AppError } from "../errors/app-error";
 import { LEGACY_HEARTBEAT_INTERVAL_SECONDS } from "../constants/learning";
+import { normalizeLegacyIds } from "../http/normalize-legacy-ids";
 
 function invalidLegacyResponse(): AppError {
   return new AppError({
@@ -22,8 +23,8 @@ function invalidLegacyResponse(): AppError {
  * @param access Current lesson access response data.
  */
 export function adaptLegacyPlaybackSession(started: unknown, access: unknown) {
-  const startedResult = LegacyPlaybackStartedSchema.safeParse(started);
-  const accessResult = LegacyPlaybackAccessSchema.safeParse(access);
+  const startedResult = LegacyPlaybackStartedSchema.safeParse(normalizeLegacyIds(started));
+  const accessResult = LegacyPlaybackAccessSchema.safeParse(normalizeLegacyIds(access));
   if (!startedResult.success || !accessResult.success) throw invalidLegacyResponse();
   const serverNow =
     startedResult.data.session.lastHeartbeatAt ?? startedResult.data.session.createdAt;

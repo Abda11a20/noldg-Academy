@@ -13,8 +13,8 @@ import "./shell.css";
 export async function startPortal(): Promise<void> {
   const mockWorkerEnabled = import.meta.env.DEV || import.meta.env.VITE_E2E_MOCKS === "true";
   if (mockWorkerEnabled && apiMode === "mock") {
-    const { browserWorker } = await import("@noldg/api/mocks/browser");
-    await browserWorker.start({ onUnhandledFrame: "error" });
+    const { startBrowserMockWorker } = await import("@noldg/api/mocks/browser");
+    await startBrowserMockWorker();
   }
   window.addEventListener(AUTH_LOGOUT_EVENT, () => {
     clearAuthSession();

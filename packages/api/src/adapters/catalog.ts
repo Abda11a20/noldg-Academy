@@ -74,6 +74,15 @@ export function adaptCourse(value: unknown, mode: "mock" | "live" = "mock") {
   return parsed.data;
 }
 
+function resolveTimestamp(value: unknown, fallback: unknown): unknown {
+  if (typeof value === "string") return value;
+  return typeof fallback === "string" ? fallback : undefined;
+}
+
+function readOptionalDuration(record: Record<string, unknown>): number | undefined {
+  return typeof record.duration === "number" && record.duration >= 0 ? record.duration : undefined;
+}
+
 /** Adapts legacy lesson field names and video metadata to the target lesson contract. */
 export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
   if (mode === "mock") return parseMock(CatalogLessonSchema, value);
@@ -87,6 +96,8 @@ export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
   const video = adaptLegacyVideo(source.video);
   const parsed = CatalogLessonSchema.safeParse({
     ...source,
+    availableFrom: resolveTimestamp(source.availableFrom, source.createdAt),
+    availableUntil: resolveTimestamp(source.availableUntil, source.createdAt),
     kind: source.type,
     access: source.isFree ? "free" : "paid",
     videoState: source.video ? "ready" : "none",
@@ -102,17 +113,15 @@ export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
   return parsed.data;
 }
 
-function adaptLegacyVideo(value: unknown): { publicId: string; format: string } | undefined {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    !("publicId" in value) ||
-    typeof value.publicId !== "string"
-  ) {
-    return undefined;
-  }
-  const format = "format" in value && typeof value.format === "string" ? value.format : "unknown";
-  return { publicId: value.publicId, format };
+function adaptLegacyVideo(
+  value: unknown,
+): { publicId: string; format: string; duration?: number } | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const record = value as Record<string, unknown>;
+  if (typeof record.publicId !== "string") return undefined;
+  const format = typeof record.format === "string" ? record.format : "unknown";
+  const duration = readOptionalDuration(record);
+  return { publicId: record.publicId, format, ...(duration === undefined ? {} : { duration }) };
 }
 
 /** Maps a legacy product model to the target package product contract. */

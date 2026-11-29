@@ -155,3 +155,67 @@ it("maps legacy track filters and filters live teacher accounts locally when ser
     vi.resetModules();
   }
 });
+
+it("falls back to legacy application scan, review, and resubmit when teacherApplicationsApi is off", async () => {
+  vi.stubEnv("VITE_API_MODE", "live");
+  vi.stubEnv("VITE_TEACHER_APPLICATIONS_API", "false");
+  vi.resetModules();
+  const app = {
+    id: "app-legacy-2",
+    userId: { id: "t-1", name: "Salma", email: "s@e.com", phone: "+20100" },
+    bio: "Teacher bio",
+    approvalStatus: "pending",
+    createdAt: "2026-11-20T12:00:00.000Z",
+    offerings: [],
+  };
+  let status = "pending";
+  nodeServer.use(
+    http.get(`${API_BASE_URL}/teachers/applications`, ({ request: req }) => {
+      const url = new URL(req.url);
+      const page = Number(url.searchParams.get("page") ?? 1);
+      const match = url.searchParams.get("status") === status;
+      return HttpResponse.json({
+        data: match ? [{ ...app, id: page === 1 ? "other" : app.id, approvalStatus: status }] : [],
+        pagination: { page, limit: 1, total: match ? 2 : 0 },
+      });
+    }),
+    http.patch(`${API_BASE_URL}/teachers/applications/:id/review`, () => {
+      status = "approved";
+      return HttpResponse.json({ data: { ...app, userId: "t-1", approvalStatus: "approved" } });
+    }),
+    http.post(`${API_BASE_URL}/teachers/applications`, async ({ request: req }) => {
+      const form = await req.formData();
+      expect(form.get("name")).toBeNull();
+      expect(form.get("bio")).toBe("Updated bio");
+      return HttpResponse.json({ data: app });
+    }),
+  );
+  try {
+    const adminApi = await import("./admin");
+    expect((await adminApi.getTeacherApplication("app-legacy-2")).id).toBe("app-legacy-2");
+    await expect(adminApi.getTeacherApplication("missing")).rejects.toMatchObject({ status: 404 });
+    expect((await adminApi.reviewTeacherApplication("app-legacy-2", "approved")).status).toBe(
+      "approved",
+    );
+    const form = new FormData();
+    form.set("name", "Salma");
+    form.set("email", "s@e.com");
+    form.set("phone", "+20100");
+    form.set("bio", "Updated bio");
+    form.set("offerings", JSON.stringify([{ trackId: "t1", subjectId: "s1" }]));
+    form.set("image", new File(["img"], "a.png", { type: "image/png" }));
+    expect(
+      (
+        await adminApi.resubmitTeacherApplication(form, {
+          id: "t-1",
+          name: "Salma",
+          email: "s@e.com",
+        })
+      ).id,
+    ).toBe("app-legacy-2");
+  } finally {
+    nodeServer.resetHandlers();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});

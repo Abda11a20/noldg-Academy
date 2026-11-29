@@ -22,10 +22,16 @@ function nestedRecord(value: unknown): Record<string, unknown> | undefined {
 }
 
 function legacyStatus(value: unknown): OrderSummary["status"] {
-  if (value === "pending_payment" || value === "pending_review") return "awaiting_payment";
-  if (value === "approved") return "completed";
+  if (value === "pending_payment" || value === "pending_review" || value === "awaiting_payment") {
+    return "awaiting_payment";
+  }
+  if (value === "approved" || value === "completed") return "completed";
   if (value === "rejected" || value === "expired" || value === "cancelled") return value;
   throw invalidOrder();
+}
+
+function parsePaymentMethod(value: unknown): OrderSummary["paymentMethod"] {
+  return value === "instapay" || value === "wallet" || value === "cash" ? value : null;
 }
 
 function paymentDetails(value: unknown) {
@@ -76,28 +82,27 @@ function orderSnapshot(source: Record<string, unknown>) {
   };
 }
 
-function readPaymentMetadata(notes: string | null) {
-  if (!notes) return { paymentMethod: null, senderRef: null };
+function readPaymentMetadata(rawPayment: unknown, notes: string | null) {
+  const directMethod = parsePaymentMethod(nestedRecord(rawPayment)?.method);
+  if (!notes) return { paymentMethod: directMethod, senderRef: null };
   try {
     const parsed: unknown = JSON.parse(notes);
     const record = nestedRecord(parsed);
-    if (!record) return { paymentMethod: null, senderRef: notes };
-    const method = record.paymentMethod;
-    const sender = record.senderRef;
+    if (!record) return { paymentMethod: directMethod, senderRef: notes };
+    const sender = typeof record.senderRef === "string" ? record.senderRef : null;
     return {
-      paymentMethod:
-        method === "instapay" || method === "wallet" || method === "cash" ? method : null,
-      senderRef: typeof sender === "string" ? sender : null,
+      paymentMethod: directMethod ?? parsePaymentMethod(record.paymentMethod),
+      senderRef: sender,
     };
   } catch {
-    return { paymentMethod: null, senderRef: notes };
+    return { paymentMethod: directMethod, senderRef: notes };
   }
 }
 
 function adaptLegacyOrder(value: unknown): OrderSummary {
   const source = asRecord(normalizeLegacyIds(value));
   const payment = paymentDetails(source.payment);
-  const paymentMetadata = readPaymentMetadata(payment?.notes ?? null);
+  const paymentMetadata = readPaymentMetadata(source.payment, payment?.notes ?? null);
   const student = nestedRecord(source.student);
   const approval = nestedRecord(source.approval);
   const product = nestedRecord(source.product);

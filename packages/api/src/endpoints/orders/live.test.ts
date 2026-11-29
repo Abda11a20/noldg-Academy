@@ -39,73 +39,117 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("uses the legacy two-step order/payment flow without sending unsupported fields", async () => {
+it("uses the updated single-step order flow with Idempotency-Key and direct payment metadata", async () => {
+  let receivedKey: string | null = null;
   nodeServer.use(
     http.post(`${API_BASE_URL}/orders`, async ({ request }) => {
+      receivedKey = request.headers.get("idempotency-key");
       submittedOrderBody = await request.json();
-      return HttpResponse.json({ success: true, data: legacyOrder }, { status: 201 });
-    }),
-    http.post(`${API_BASE_URL}/payments`, async ({ request }) => {
-      submittedPaymentBody = await request.json();
-      return HttpResponse.json({ success: true, data: { id: "payment-1" } }, { status: 201 });
-    }),
-    http.get(`${API_BASE_URL}/orders/order-legacy`, () =>
-      HttpResponse.json({
-        success: true,
-        data: {
-          ...legacyOrder,
-          status: "pending_review",
-          payment: {
-            status: "submitted",
-            notes: JSON.stringify({ paymentMethod: "instapay", senderRef: "+201011112222" }),
-            createdAt: "2026-11-25T10:01:00.000Z",
+      return HttpResponse.json(
+        {
+          success: true,
+          data: {
+            ...legacyOrder,
+            status: "pending_review",
+            payment: {
+              status: "submitted",
+              method: "instapay",
+              notes: "+201011112222",
+              createdAt: "2026-11-25T10:01:00.000Z",
+            },
           },
         },
-      }),
-    ),
+        { status: 201 },
+      );
+    }),
   );
 
   const order = await ordersApi.createOrder(
     { productId: "product-legacy", paymentMethod: "instapay", senderRef: "+201011112222" },
     "stable-idempotency-key",
   );
-  expect(submittedOrderBody).toEqual({ productId: "product-legacy" });
-  expect(submittedPaymentBody).toEqual({
-    orderId: "order-legacy",
-    notes: JSON.stringify({ paymentMethod: "instapay", senderRef: "+201011112222" }),
+  expect(receivedKey).toBe("stable-idempotency-key");
+  expect(submittedOrderBody).toEqual({
+    productId: "product-legacy",
+    paymentMethod: "instapay",
+    senderRef: "+201011112222",
   });
   expect(order).toMatchObject({
     orderNumber: "ORD-legacy-uuid",
     status: "awaiting_payment",
+    paymentMethod: "instapay",
     senderRef: "+201011112222",
   });
 });
 
-it("surfaces the saved order when the second payment request fails", async () => {
+it("falls back to two-step payment submission and disabled cancel when legacy capabilities are off", async () => {
+  vi.stubEnv("VITE_API_MODE", "live");
+  vi.stubEnv("VITE_ORDER_CAP_SINGLE_STEP", "false");
+  vi.stubEnv("VITE_ORDER_CAP_CANCELLATION", "false");
+  vi.resetModules();
+  let failPayment = false;
   nodeServer.use(
-    http.post(`${API_BASE_URL}/orders`, () =>
-      HttpResponse.json({ data: legacyOrder }, { status: 201 }),
-    ),
-    http.post(`${API_BASE_URL}/payments`, () =>
-      HttpResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 503 }),
+    http.post(`${API_BASE_URL}/orders`, async ({ request }) => {
+      submittedOrderBody = await request.json();
+      return HttpResponse.json({ data: legacyOrder }, { status: 201 });
+    }),
+    http.post(`${API_BASE_URL}/payments`, async ({ request }) => {
+      submittedPaymentBody = await request.json();
+      return failPayment
+        ? HttpResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 503 })
+        : HttpResponse.json({ data: { id: "payment-1" } }, { status: 201 });
+    }),
+    http.get(`${API_BASE_URL}/orders/order-legacy`, () =>
+      HttpResponse.json({
+        data: {
+          ...legacyOrder,
+          status: "pending_review",
+          payment: {
+            status: "submitted",
+            notes: JSON.stringify({ paymentMethod: "wallet", senderRef: "01011112222" }),
+            createdAt: "2026-11-25T10:01:00.000Z",
+          },
+        },
+      }),
     ),
   );
-  await expect(
-    ordersApi.createOrder(
+  try {
+    const legacyOrdersApi = await import("./index");
+    const created = await legacyOrdersApi.createOrder(
       { productId: "product-legacy", paymentMethod: "wallet", senderRef: "01011112222" },
-      "retry-key",
-    ),
-  ).rejects.toMatchObject({
-    code: "ORDER_PAYMENT_SUBMISSION_FAILED",
-    details: { orderId: "order-legacy", orderNumber: "ORD-legacy-uuid" },
-  });
+      "ok-key",
+    );
+    expect(created).toMatchObject({ paymentMethod: "wallet", senderRef: "01011112222" });
+    failPayment = true;
+    await expect(
+      legacyOrdersApi.createOrder(
+        { productId: "product-legacy", paymentMethod: "wallet", senderRef: "01011112222" },
+        "retry-key",
+      ),
+    ).rejects.toMatchObject({
+      code: "ORDER_PAYMENT_SUBMISSION_FAILED",
+      details: { orderId: "order-legacy", orderNumber: "ORD-legacy-uuid" },
+    });
+    await expect(legacyOrdersApi.cancelOrder("order-legacy")).rejects.toMatchObject({
+      code: "CAPABILITY_UNAVAILABLE",
+    });
+    expect(submittedOrderBody).toEqual({ productId: "product-legacy" });
+    expect(submittedPaymentBody).toEqual({
+      orderId: "order-legacy",
+      notes: JSON.stringify({ paymentMethod: "wallet", senderRef: "01011112222" }),
+    });
+  } finally {
+    vi.stubEnv("VITE_ORDER_CAP_SINGLE_STEP", "true");
+    vi.stubEnv("VITE_ORDER_CAP_CANCELLATION", "true");
+    vi.resetModules();
+  }
 });
 
 it("normalizes server pagination and legacy settings", async () => {
   nodeServer.use(
     http.get(`${API_BASE_URL}/orders/my`, ({ request }) => {
       const url = new URL(request.url);
-      expect(url.searchParams.get("limit")).toBe("2");
+      expect(url.searchParams.get("pageSize")).toBe("2");
       expect(url.searchParams.get("page")).toBe("2");
       return HttpResponse.json({
         count: 3,
@@ -164,13 +208,13 @@ it("maps supported status filters and omits target-only admin search from the li
     teacherId: "teacher-legacy",
     expiringSoon: true,
   });
-  expect(capturedUrl?.searchParams.get("status")).toBe("approved");
+  expect(capturedUrl?.searchParams.get("status")).toBe("completed");
   expect(capturedUrl?.searchParams.get("q")).toBeNull();
   expect(capturedUrl?.searchParams.get("teacherId")).toBeNull();
   expect(capturedUrl?.searchParams.get("expiringSoon")).toBeNull();
 });
 
-it.each(["rejected", "awaiting_payment", "closed"] as const)(
+it.each(["rejected", "awaiting_payment", "cancelled", "closed"] as const)(
   "keeps the current backend status behavior for %s",
   async (status) => {
     let capturedStatus: string | null = null;
@@ -187,7 +231,7 @@ it.each(["rejected", "awaiting_payment", "closed"] as const)(
       total: 1,
       items: [{ status: "awaiting_payment" }],
     });
-    expect(capturedStatus).toBe(status === "rejected" ? "rejected" : null);
+    expect(capturedStatus).toBe(status === "closed" ? null : status);
   },
 );
 
@@ -226,9 +270,15 @@ it("posts rejection reasons through the current review contract", async () => {
   expect(reviewBody).toEqual({ status: "rejected", reason: "No matching payment was found." });
 });
 
-it("reports missing legacy cancellation and manual-order target capabilities", async () => {
-  await expect(ordersApi.cancelOrder("order-legacy")).rejects.toMatchObject({
-    code: "CAPABILITY_UNAVAILABLE",
+it("cancels an order via POST /orders/:id/cancel and rejects unsupported manual orders", async () => {
+  nodeServer.use(
+    http.post(`${API_BASE_URL}/orders/order-legacy/cancel`, () =>
+      HttpResponse.json({ data: { ...legacyOrder, status: "cancelled" } }),
+    ),
+  );
+  await expect(ordersApi.cancelOrder("order-legacy")).resolves.toMatchObject({
+    id: "order-legacy",
+    status: "cancelled",
   });
   await expect(
     ordersApi.createManualOrder(

@@ -102,7 +102,7 @@ it("preserves the live review conflict status", async () => {
   vi.stubEnv("VITE_API_MODE", "live");
   vi.resetModules();
   nodeServer.use(
-    http.patch(`${API_BASE_URL}/teachers/applications/:applicationId/review`, () =>
+    http.post(`${API_BASE_URL}/teachers/applications/:applicationId/approve`, () =>
       HttpResponse.json(
         { error: { code: "ALREADY_REVIEWED", message: "Already reviewed" } },
         { status: 409 },

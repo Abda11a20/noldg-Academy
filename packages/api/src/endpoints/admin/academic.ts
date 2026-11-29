@@ -55,13 +55,30 @@ export async function listTracks(state: ListUrlState, filters: Record<string, st
     ...(active ? { [apiMode === "mock" ? "active" : "isActive"]: active } : {}),
   };
   if (apiMode === "live" && !active) {
+    const fetchAllState: ListUrlState = {
+      ...state,
+      page: 1,
+      pageSize: 100,
+    };
     const [activePayload, inactivePayload] = await Promise.all([
       request(
-        listPath("academic/tracks", state, { ...baseFilters, isActive: "true" }, false, false),
+        listPath(
+          "academic/tracks",
+          fetchAllState,
+          { ...baseFilters, isActive: "true" },
+          capabilities.adminSearchAndPagination,
+          capabilities.adminSearchAndPagination,
+        ),
         dataSchema,
       ),
       request(
-        listPath("academic/tracks", state, { ...baseFilters, isActive: "false" }, false, false),
+        listPath(
+          "academic/tracks",
+          fetchAllState,
+          { ...baseFilters, isActive: "false" },
+          capabilities.adminSearchAndPagination,
+          capabilities.adminSearchAndPagination,
+        ),
         dataSchema,
       ),
     ]);
@@ -83,8 +100,9 @@ export async function listTracks(state: ListUrlState, filters: Record<string, st
       total: records.length,
     });
   }
+  const supportsQuery = apiMode === "mock" || capabilities.adminSearchAndPagination;
   const payload = await request(
-    listPath("academic/tracks", state, baseFilters, apiMode === "mock", apiMode === "mock"),
+    listPath("academic/tracks", state, baseFilters, supportsQuery, supportsQuery),
     dataSchema,
   );
   return TrackListSchema.parse(
@@ -145,10 +163,26 @@ export async function listSubjects(state: ListUrlState) {
     ? { [apiMode === "mock" ? "active" : "isActive"]: state.filters.active }
     : {};
   if (apiMode === "live" && !state.filters.active) {
+    const fetchAllState: ListUrlState = { ...state, page: 1, pageSize: 100 };
     const [activePayload, inactivePayload] = await Promise.all([
-      request(listPath("academic/subjects", state, { isActive: "true" }, false, false), dataSchema),
       request(
-        listPath("academic/subjects", state, { isActive: "false" }, false, false),
+        listPath(
+          "academic/subjects",
+          fetchAllState,
+          { isActive: "true" },
+          capabilities.adminSearchAndPagination,
+          capabilities.adminSearchAndPagination,
+        ),
+        dataSchema,
+      ),
+      request(
+        listPath(
+          "academic/subjects",
+          fetchAllState,
+          { isActive: "false" },
+          capabilities.adminSearchAndPagination,
+          capabilities.adminSearchAndPagination,
+        ),
         dataSchema,
       ),
     ]);
@@ -170,8 +204,9 @@ export async function listSubjects(state: ListUrlState) {
       total: records.length,
     });
   }
+  const supportsQuery = apiMode === "mock" || capabilities.adminSearchAndPagination;
   const payload = await request(
-    listPath("academic/subjects", state, filters, apiMode === "mock", apiMode === "mock"),
+    listPath("academic/subjects", state, filters, supportsQuery, supportsQuery),
     dataSchema,
   );
   return SubjectListSchema.parse(

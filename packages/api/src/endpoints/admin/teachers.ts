@@ -56,44 +56,59 @@ async function findLiveApplication(
   throw new AppError({ code: "NOT_FOUND", status: 404, message_key: "errors:requestFailed" });
 }
 
-/** Lists teacher applications, mapping backend pagination and profile fields.
- * @param state Validated URL state.
- * @param status Application status filter.
- * @returns Normalized application page.
- */
-export async function listTeacherApplications(state: ListUrlState, status: string) {
-  const payload = await request(
-    listPath("teachers/applications", state, { status }, true, apiMode === "mock"),
-    dataSchema,
-  );
-  const raw = payload as {
-    data?: unknown;
-    pagination?: { page?: number; limit?: number; total?: number };
-  };
-  if (apiMode === "mock") return TeacherApplicationListSchema.parse(payload);
+interface RawApplicationPage {
+  data?: unknown;
+  page?: number;
+  pageSize?: number;
+  total?: number;
+  pagination?: { page?: number; limit?: number; total?: number };
+}
+
+function readPageNumber(direct: number | undefined, nested: number | undefined, fallback: number) {
+  return direct ?? nested ?? fallback;
+}
+
+function adaptApplicationPage(raw: RawApplicationPage, state: ListUrlState) {
   const items = Array.isArray(raw.data)
     ? raw.data.map((value) => adaptTeacherApplication(value, apiMode))
     : [];
   const pagination = raw.pagination;
   return TeacherApplicationListSchema.parse({
     items,
-    page: pagination?.page ?? state.page,
-    pageSize: pagination?.limit ?? state.pageSize,
-    total: pagination?.total ?? items.length,
+    page: readPageNumber(raw.page, pagination?.page, state.page),
+    pageSize: readPageNumber(raw.pageSize, pagination?.limit, state.pageSize),
+    total: readPageNumber(raw.total, pagination?.total, items.length),
   });
 }
 
-/** Loads a teacher application's details from the current application list because legacy API lacks a detail route.
+/** Lists teacher applications, mapping backend pagination and profile fields.
+ * @param state Validated URL state.
+ * @param status Application status filter.
+ * @returns Normalized application page.
+ */
+export async function listTeacherApplications(state: ListUrlState, status: string) {
+  const supportsSearch = apiMode === "mock" || capabilities.adminSearchAndPagination;
+  const payload = await request(
+    listPath("teachers/applications", state, { status }, true, supportsSearch, apiMode === "mock"),
+    dataSchema,
+  );
+  if (apiMode === "mock") return TeacherApplicationListSchema.parse(payload);
+  return adaptApplicationPage(payload as RawApplicationPage, state);
+}
+
+/** Loads a teacher application's details directly when supported or from the paginated list.
  * @param applicationId Application identifier.
- * @returns Application if available from the list response.
+ * @returns Application if available.
  */
 export async function getTeacherApplication(applicationId: string): Promise<TeacherApplication> {
-  if (apiMode === "mock") {
+  if (apiMode === "mock" || capabilities.teacherApplicationsApi) {
     const payload = await request(
       `teachers/applications/${encodeURIComponent(applicationId)}`,
       dataSchema,
     );
-    return TeacherApplicationSchema.parse(payload);
+    return apiMode === "mock"
+      ? TeacherApplicationSchema.parse(payload)
+      : adaptTeacherApplication(unwrapAdminData(payload), apiMode);
   }
   return findLiveApplication(applicationId, ["pending", "rejected", "approved"]);
 }
@@ -146,20 +161,19 @@ export async function reviewTeacherApplication(
   const decision = TeacherReviewSchema.parse(
     status === "rejected" ? { status, reason } : { status },
   );
+  const useTargetRoute = apiMode === "mock" || capabilities.teacherApplicationsApi;
   const action = status === "approved" ? "approve" : "reject";
   const encodedId = encodeURIComponent(id);
-  const path =
-    apiMode === "mock"
-      ? `teachers/applications/${encodedId}/${action}`
-      : `teachers/applications/${encodedId}/review`;
-  const body = apiMode === "mock" ? decision : { status };
+  const path = useTargetRoute
+    ? `teachers/applications/${encodedId}/${action}`
+    : `teachers/applications/${encodedId}/review`;
+  const body = useTargetRoute ? decision : { status };
   const payload = await request(path, dataSchema, {
-    method: apiMode === "mock" ? "POST" : "PATCH",
+    method: useTargetRoute ? "POST" : "PATCH",
     body,
   });
-  return apiMode === "mock"
-    ? adaptTeacherApplication(unwrapAdminData(payload), apiMode)
-    : findLiveApplication(id, [status]);
+  if (apiMode === "mock") return adaptTeacherApplication(unwrapAdminData(payload), apiMode);
+  return useTargetRoute ? getTeacherApplication(id) : findLiveApplication(id, [status]);
 }
 
 function normalizeLiveUserRecord(item: Record<string, unknown>) {
@@ -228,17 +242,17 @@ export async function listTeacherAccounts(state: ListUrlState, status: "active" 
     : { ...state, page: 1, pageSize: LIVE_APPLICATION_PAGE_SIZE };
   const queryFilters = supportsServerFilters ? { status, role: "teacher" } : {};
   const payload = await request(
-    listPath("users", queryState, queryFilters, true, false),
+    listPath("users", queryState, queryFilters, true, supportsServerFilters, apiMode === "mock"),
     dataSchema,
   );
   if (apiMode === "mock") return UserListSchema.parse(payload);
   return adaptLiveTeacherAccounts(payload, state, status, supportsServerFilters);
 }
 
-/** Changes a teacher account status; the legacy API does not accept a reason.
+/** Changes a teacher account status, forwarding the audit reason when provided.
  * @param userId Account identifier.
  * @param status Desired account state.
- * @param reason Target audit reason, retained in mock mode only.
+ * @param reason Audit reason for suspension or reactivation.
  * @returns Resolves after the update.
  */
 export async function updateTeacherAccountStatus(
@@ -249,7 +263,7 @@ export async function updateTeacherAccountStatus(
   requireCapability(apiMode === "mock" || capabilities.adminAcademicAccess);
   await request(`users/${encodeURIComponent(userId)}/status`, z.unknown(), {
     method: "PATCH",
-    body: apiMode === "mock" ? { status, reason } : { status },
+    body: reason !== undefined ? { status, reason } : { status },
   });
 }
 
@@ -270,8 +284,9 @@ export async function resubmitTeacherApplication(
     bio: body.get("bio"),
     offerings: offeringValues,
   });
+  const useTargetRoute = apiMode === "mock" || capabilities.teacherApplicationsApi;
   let requestBody = body;
-  if (apiMode === "live") {
+  if (!useTargetRoute) {
     requestBody = new FormData();
     requestBody.set("bio", values.bio);
     requestBody.set("offerings", JSON.stringify(values.offerings));
@@ -279,9 +294,9 @@ export async function resubmitTeacherApplication(
     if (image instanceof File) requestBody.set("image", image);
   }
   const payload = await request(
-    apiMode === "mock" ? "teachers/me/application" : "teachers/applications",
+    useTargetRoute ? "teachers/me/application" : "teachers/applications",
     dataSchema,
-    { method: apiMode === "mock" ? "PUT" : "POST", body: requestBody },
+    { method: useTargetRoute ? "PUT" : "POST", body: requestBody },
   );
   return adaptTeacherApplication(unwrapAdminData(payload), apiMode, owner);
 }

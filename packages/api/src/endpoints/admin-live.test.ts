@@ -59,12 +59,34 @@ function installLegacyAdminHandlers(
         pagination: { page, limit: 1, total: matchesStatus ? 2 : 0 },
       });
     }),
+    http.get(`${API_BASE_URL}/teachers/applications/:applicationId`, ({ params }) => {
+      if (params.applicationId !== legacyApplication.id) {
+        return HttpResponse.json(
+          { error: { code: "NOT_FOUND", message: "Not found" } },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        data: {
+          ...legacyApplication,
+          approvalStatus: applicationStatus,
+          statusHistory: [
+            {
+              status: applicationStatus,
+              reason: null,
+              reviewedBy: "admin-1",
+              reviewedAt: "2026-11-21T12:00:00.000Z",
+            },
+          ],
+        },
+      });
+    }),
     http.get(`${API_BASE_URL}/teachers/me/application`, () =>
       HttpResponse.json({ data: legacyApplication }),
     ),
     http.get(`${API_BASE_URL}/academic/catalog`, () => HttpResponse.json({ data: [] })),
-    http.patch(
-      `${API_BASE_URL}/teachers/applications/:applicationId/review`,
+    http.post(
+      `${API_BASE_URL}/teachers/applications/:applicationId/approve`,
       async ({ request }) => {
         const body = (await request.json()) as { status: string };
         applicationStatus = body.status;
@@ -92,14 +114,17 @@ function installLegacyAdminHandlers(
       }),
     ),
     http.patch(`${API_BASE_URL}/users/:userId/status`, async ({ request }) => {
-      expect(await request.json()).toEqual({ status: "suspended" });
+      expect(await request.json()).toEqual({
+        status: "suspended",
+        reason: "Repeated policy violations.",
+      });
       return HttpResponse.json({ success: true });
     }),
-    http.post(`${API_BASE_URL}/teachers/applications`, async ({ request }) => {
+    http.put(`${API_BASE_URL}/teachers/me/application`, async ({ request }) => {
       const body = await request.formData();
-      expect(body.get("name")).toBeNull();
-      expect(body.get("email")).toBeNull();
-      expect(body.get("phone")).toBeNull();
+      expect(body.get("name")).toBe("Salma Hassan");
+      expect(body.get("email")).toBe("salma@example.test");
+      expect(body.get("phone")).toBe("+201000000001");
       expect(body.get("bio")).toBe("Updated bio");
       return HttpResponse.json({ data: legacyApplication });
     }),

@@ -29,14 +29,15 @@ export function listPath(
   filters: Record<string, string>,
   includePagination: boolean,
   supportsSearch: boolean,
+  supportsSort = supportsSearch,
 ): string {
   const params = new URLSearchParams(filters);
   if (includePagination) {
     params.set("page", String(state.page));
-    params.set(apiMode === "mock" ? "pageSize" : "limit", String(state.pageSize));
+    params.set("pageSize", String(state.pageSize));
   }
   if (supportsSearch && state.search) params.set("q", state.search);
-  if (supportsSearch && state.sort) params.set("sort", state.sort);
+  if (supportsSort && state.sort) params.set("sort", state.sort);
   return `${path}?${params.toString()}`;
 }
 
@@ -55,6 +56,9 @@ export function parseTargetList<T>(
     return payload as { items: T[]; page: number; pageSize: number; total: number };
   const response = payload as {
     data?: unknown;
+    page?: number;
+    pageSize?: number;
+    total?: number;
     pagination?: { page: number; limit: number; total: number };
   };
   const data = Array.isArray(response.data) ? response.data : [];
@@ -65,6 +69,14 @@ export function parseTargetList<T>(
       page: response.pagination.page,
       pageSize: response.pagination.limit,
       total: response.pagination.total,
+    };
+  }
+  if (typeof response.total === "number") {
+    return {
+      items: records,
+      page: response.page ?? state.page,
+      pageSize: response.pageSize ?? state.pageSize,
+      total: response.total,
     };
   }
   // Legacy callers request complete lists; slicing is valid only when the server did not paginate.

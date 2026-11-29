@@ -29,7 +29,34 @@ function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-function mapLiveTeacher(value: unknown): BrowseTeacher {
+interface LiveRatingSummary {
+  ratingAverage: number | null;
+  ratingCount: number;
+}
+
+function readRatingSummary(
+  source: Record<string, unknown>,
+  override?: LiveRatingSummary,
+): LiveRatingSummary {
+  if (override) return override;
+  const ratingAverage = typeof source.ratingAverage === "number" ? source.ratingAverage : null;
+  const ratingCount = typeof source.ratingCount === "number" ? source.ratingCount : 0;
+  return { ratingAverage, ratingCount };
+}
+
+function readRatingsById(value: unknown): Map<string, LiveRatingSummary> {
+  const ratings = new Map<string, LiveRatingSummary>();
+  if (!Array.isArray(value)) return ratings;
+  for (const entry of value) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const item = entry as Record<string, unknown>;
+    if (typeof item.id !== "string") continue;
+    ratings.set(item.id, readRatingSummary(item));
+  }
+  return ratings;
+}
+
+function mapLiveTeacher(value: unknown, ratingOverride?: LiveRatingSummary): BrowseTeacher {
   const source = record(normalizeLegacyIds(value));
   const user = record(source.userId);
   const photo =
@@ -53,14 +80,15 @@ function mapLiveTeacher(value: unknown): BrowseTeacher {
       : [];
   });
   const createdAt = source.createdAt;
+  const rating = readRatingSummary(source, ratingOverride);
   const parsed = BrowseTeacherSchema.safeParse({
     id: user.id ?? source.userId,
     name: user.name,
     photoUrl: photo && "url" in photo && typeof photo.url === "string" ? photo.url : null,
     bioExcerpt: typeof source.bio === "string" ? source.bio.slice(0, 180) : "",
     subjects,
-    ratingAverage: null,
-    ratingCount: 0,
+    ratingAverage: rating.ratingAverage,
+    ratingCount: rating.ratingCount,
     startingPrice: null,
     hasFreeLessons: false,
     createdAt,
@@ -102,7 +130,8 @@ function normalizeLiveList(
   requestedPageSize: number,
 ): ReturnType<typeof BrowseTeacherListSchema.parse> {
   const source = record(payload);
-  const items = readLiveItems(source.data);
+  const ratingsById = readRatingsById(source.items);
+  const items = readLiveItems(source.data, ratingsById);
   const pagination = readPagination(source.pagination);
   const parsed = BrowseTeacherListSchema.safeParse(
     createLiveListResult(source, pagination, items, requestedPage, requestedPageSize),
@@ -127,10 +156,21 @@ function createLiveListResult(
   };
 }
 
-function readLiveItems(value: unknown): BrowseTeacher[] {
+function readLiveItems(
+  value: unknown,
+  ratingsById: Map<string, LiveRatingSummary>,
+): BrowseTeacher[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throwInvalidResponse();
-  return value.map((item) => mapLiveTeacher(item));
+  return value.map((item) => {
+    const normalized = record(normalizeLegacyIds(item));
+    const user =
+      typeof normalized.userId === "object" && normalized.userId !== null
+        ? (normalized.userId as Record<string, unknown>)
+        : undefined;
+    const teacherId = typeof user?.id === "string" ? user.id : undefined;
+    return mapLiveTeacher(item, teacherId ? ratingsById.get(teacherId) : undefined);
+  });
 }
 
 function readPagination(value: unknown): Record<string, unknown> {

@@ -29,12 +29,20 @@ function isErrorNamed(error: unknown, name: string): boolean {
   return error instanceof Error && error.name === name;
 }
 
+function mergeLegacyMessage(details: unknown, message: string | undefined): unknown {
+  if (typeof details === "object" && details !== null && !Array.isArray(details)) {
+    const record = details as Record<string, unknown>;
+    return !message || "legacyMessage" in record ? record : { ...record, legacyMessage: message };
+  }
+  if (details !== undefined) return details;
+  return message ? { legacyMessage: message } : undefined;
+}
+
 function fromEnvelope(error: unknown, status: number): AppError | null {
   const envelope = ErrorEnvelopeSchema.safeParse(error);
   if (!envelope.success || status < HTTP_STATUS.badRequest) return null;
   const source = envelope.data.error ?? envelope.data;
-  const details =
-    source.details ?? (source.message ? { legacyMessage: source.message } : undefined);
+  const details = mergeLegacyMessage(source.details, source.message);
   return new AppError({
     code: source.code ?? "HTTP_ERROR",
     status,

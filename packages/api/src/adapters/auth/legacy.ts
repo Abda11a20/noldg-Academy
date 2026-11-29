@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { AUTH_DEFAULT_ACCESS_TOKEN_SECONDS } from "../../constants/auth";
-import { AuthUserSchema, type AuthUser } from "../../contracts/auth";
+import {
+  AuthUserSchema,
+  StudentRegistrationResponseSchema,
+  type AuthUser,
+} from "../../contracts/auth";
 
 const LegacyUserSchema = z
   .object({
@@ -13,14 +17,21 @@ const LegacyUserSchema = z
     status: z.enum(["active", "suspended"]).optional(),
     isVerified: z.boolean().optional(),
     emailVerified: z.boolean().optional(),
-    trackId: z.string().optional(),
+    trackId: z.string().nullable().optional(),
+    applicationStatus: z.enum(["pending", "approved", "rejected"]).optional(),
+    rejectionReason: z.string().nullable().optional(),
   })
   .passthrough();
 
-export const LegacyLoginResponseSchema = z.object({
-  success: z.literal(true),
-  token: z.string().min(1),
-});
+export const LegacyLoginResponseSchema = z
+  .object({
+    success: z.literal(true),
+    token: z.string().min(1).optional(),
+    accessToken: z.string().min(1).optional(),
+    expiresInSeconds: z.number().int().positive().nullable().optional(),
+  })
+  .passthrough()
+  .refine((value) => Boolean(value.accessToken || value.token), "access_token_required");
 export const LegacyProfileResponseSchema = z.object({
   success: z.literal(true),
   data: LegacyUserSchema,
@@ -29,6 +40,21 @@ export const LegacyActionResponseSchema = z.object({
   success: z.literal(true),
   message: z.string().optional(),
 });
+export const LegacyRegistrationWireSchema = z
+  .object({
+    emailVerificationRequired: z.boolean().optional(),
+    userId: z.string().optional(),
+    success: z.literal(true).optional(),
+    data: z
+      .object({
+        id: z.string().optional(),
+        _id: z.string().optional(),
+        isVerified: z.boolean().optional(),
+      })
+      .passthrough()
+      .optional(),
+  })
+  .passthrough();
 export const LegacyTeacherSignupResponseSchema = z.object({
   success: z.literal(true),
   data: z.object({
@@ -43,10 +69,18 @@ export const LegacyTeacherApplicationResponseSchema = z.object({
   data: z
     .object({
       approvalStatus: z.enum(["pending", "approved", "rejected"]),
-      rejectionReason: z.string().optional(),
+      rejectionReason: z.string().nullable().optional(),
     })
     .passthrough(),
 });
+
+function optionalUserFields(user: z.infer<typeof LegacyUserSchema>) {
+  return {
+    ...(user.trackId ? { trackId: user.trackId } : {}),
+    ...(user.applicationStatus ? { applicationStatus: user.applicationStatus } : {}),
+    ...(user.rejectionReason ? { rejectionReason: user.rejectionReason } : {}),
+  };
+}
 
 function createLegacyUserResult(user: z.infer<typeof LegacyUserSchema>) {
   return {
@@ -56,7 +90,7 @@ function createLegacyUserResult(user: z.infer<typeof LegacyUserSchema>) {
     role: user.role ?? user.roles ?? "student",
     status: user.status ?? "active",
     emailVerified: user.emailVerified ?? user.isVerified ?? true,
-    ...(user.trackId ? { trackId: user.trackId } : {}),
+    ...optionalUserFields(user),
   };
 }
 
@@ -84,6 +118,20 @@ export function adaptLegacyUser(value: unknown, application?: unknown): AuthUser
       ? createLegacyUserResult(user)
       : addTeacherApplication(createLegacyUserResult(user), application);
   return AuthUserSchema.parse(result);
+}
+
+/** Normalizes both legacy `{ success, data }` and target student registration payloads. */
+export function adaptStudentRegistrationResponse(
+  result: z.infer<typeof LegacyRegistrationWireSchema>,
+) {
+  const userId = result.userId ?? result.data?.id ?? result.data?._id;
+  const emailVerificationRequired =
+    result.emailVerificationRequired ??
+    (result.data?.isVerified === undefined ? false : !result.data.isVerified);
+  return StudentRegistrationResponseSchema.parse({
+    emailVerificationRequired,
+    ...(userId ? { userId } : {}),
+  });
 }
 
 /** Supplies the current backend's configured default lifetime when the response omits it. */

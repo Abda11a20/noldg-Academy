@@ -160,14 +160,21 @@ export async function createOrder(
   idempotencyKey: string,
 ): Promise<OrderSummary> {
   const values = CreateOrderInputSchema.parse(input);
+  const singleStep = apiMode === "mock" || capabilities.singleStepOrder;
   try {
     const payload = await request(ORDERS_PATH, unknownResponseSchema, {
       method: "POST",
-      body: apiMode === "mock" ? values : { productId: values.productId },
+      body: singleStep
+        ? {
+            productId: values.productId,
+            paymentMethod: values.paymentMethod,
+            senderRef: values.senderRef ?? "",
+          }
+        : { productId: values.productId },
       ...(capabilities.idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
     });
     const order = adaptOrder(dataFrom(payload), apiMode);
-    if (apiMode === "mock" || capabilities.singleStepOrder) return order;
+    if (singleStep) return order;
     try {
       await submitLegacyPayment(order.id, paymentNotes(values));
       return await getLegacyOrder(order.id);

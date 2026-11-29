@@ -88,16 +88,7 @@ function appendSupportedFilters(params: URLSearchParams, query: OrderListQuery):
 }
 
 function mapLegacyFilters(params: URLSearchParams, query: OrderListQuery): void {
-  params.set("limit", String(query.pageSize));
-  params.delete("pageSize");
-  if (query.status === "completed") params.set("status", "approved");
-  if (
-    query.status === "awaiting_payment" ||
-    query.status === "closed" ||
-    query.status === "expired" ||
-    query.status === "cancelled"
-  )
-    params.delete("status");
+  if (query.status === "closed" || query.status === "expired") params.delete("status");
 }
 
 /** Builds a list query string using only filters supported by the active API mode.

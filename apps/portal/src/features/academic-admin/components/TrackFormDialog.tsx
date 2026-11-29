@@ -1,6 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TrackInputSchema, type AcademicTrack } from "@noldg/api/contracts/admin";
-import { ACADEMIC_GRADES, ACADEMIC_STAGES, ACADEMIC_SYSTEMS } from "@noldg/api/constants/admin";
+import {
+  ACADEMIC_GRADES,
+  ACADEMIC_STAGES,
+  ACADEMIC_SYSTEMS,
+  SECONDARY_ONLY_SYSTEMS,
+  SECONDARY_STAGE,
+} from "@noldg/api/constants/admin";
 import { useForm, useWatch } from "react-hook-form";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,8 +56,11 @@ export function TrackFormDialog({
     label: t(ACADEMIC_SYSTEM_LABEL_KEYS[system]),
   }));
   const selectedSystem = useWatch({ control: form.control, name: "system" });
+  const secondaryOnly = SECONDARY_ONLY_SYSTEMS.includes(
+    selectedSystem as (typeof SECONDARY_ONLY_SYSTEMS)[number],
+  );
   const stageOptions = ACADEMIC_STAGES.filter(
-    (stage) => selectedSystem !== "american_diploma" || stage === "secondary",
+    (stage) => !secondaryOnly || stage === SECONDARY_STAGE,
   ).map((stage) => ({ value: stage, label: t(ACADEMIC_STAGE_LABEL_KEYS[stage]) }));
   const gradeOptions = ACADEMIC_GRADES.map((grade) => ({
     value: String(grade),
@@ -65,8 +74,13 @@ export function TrackFormDialog({
     event.preventDefault();
     void submit();
   };
-  const setSystem = (value: string) =>
-    form.setValue("system", value as TrackFields["system"], { shouldValidate: true });
+  const setSystem = (value: string) => {
+    const nextSystem = value as TrackFields["system"];
+    form.setValue("system", nextSystem, { shouldValidate: true });
+    if (SECONDARY_ONLY_SYSTEMS.includes(nextSystem as (typeof SECONDARY_ONLY_SYSTEMS)[number])) {
+      form.setValue("stage", SECONDARY_STAGE, { shouldValidate: true });
+    }
+  };
   const setStage = (value: string) =>
     form.setValue("stage", value as TrackFields["stage"], { shouldValidate: true });
   const setGrade = (value: string) =>

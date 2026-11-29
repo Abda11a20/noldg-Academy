@@ -3,6 +3,8 @@ import {
   adaptLegacyHeartbeat,
   adaptLegacyLessonProgress,
   adaptLegacyPlaybackSession,
+  adaptStudentLesson,
+  adaptStudentLessonList,
 } from "./learning";
 
 it("adapts the backend's direct-download playback contract into a file source", () => {
@@ -74,4 +76,50 @@ it("adapts server-calculated lesson progress without client-side completion thre
     adaptLegacyLessonProgress({ watchedPercentage: 100, lastPosition: 120, completed: true })
       .thresholdReached,
   ).toBe(true);
+});
+
+it("adapts live student lessons and rejects malformed student lesson payloads", () => {
+  const adapted = adaptStudentLesson(
+    {
+      id: "lesson-1",
+      title: "Algebra",
+      description: "Intro",
+      teacher: { id: "t-1", name: "Teacher One" },
+      course: { id: "c-1", name: "Math" },
+      availableFrom: "2026-11-20T10:00:00.000Z",
+      availableUntil: "2026-12-20T10:00:00.000Z",
+      availability: "available",
+      access: "owned",
+      progress: { watchedPercent: 50, thresholdReached: false, lastPositionSeconds: 10 },
+      attachments: [
+        null,
+        { id: "att-1", name: "sheet.pdf", size: 512, type: "application/pdf" },
+        { name: "extra.pdf" },
+      ],
+      quiz: { available: false },
+      prerequisiteLessonId: "lesson-0",
+    },
+    "2026-11-27T10:00:00.000Z",
+  );
+  expect(adapted).toMatchObject({
+    teacher: { id: "t-1", name: "Teacher One" },
+    course: { id: "c-1", name: "Math" },
+    prerequisiteLessonId: "lesson-0",
+    attachments: [
+      { id: "att-1", name: "sheet.pdf", size: 512 },
+      { name: "extra.pdf", size: 0 },
+    ],
+  });
+  expect(() => adaptStudentLesson(null)).toThrow(
+    expect.objectContaining({ status: 502, code: "RESPONSE_VALIDATION_FAILED" }),
+  );
+  expect(() => adaptStudentLesson({ id: "bad" })).toThrow(
+    expect.objectContaining({ status: 502, code: "RESPONSE_VALIDATION_FAILED" }),
+  );
+  expect(() => adaptStudentLessonList({ items: "bad" })).toThrow(
+    expect.objectContaining({ status: 502, code: "RESPONSE_VALIDATION_FAILED" }),
+  );
+  expect(() => adaptStudentLessonList({ items: [], page: 0 })).toThrow(
+    expect.objectContaining({ status: 502, code: "RESPONSE_VALIDATION_FAILED" }),
+  );
 });

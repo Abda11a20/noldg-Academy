@@ -5,8 +5,6 @@ import {
   PlaybackHeartbeatSchema,
   PlaybackSessionSchema,
   StartPlaybackInputSchema,
-  StudentLessonListSchema,
-  StudentLessonSchema,
   type MyLessonsQuery,
 } from "../../contracts/learning";
 import { capabilities } from "../../config/capabilities";
@@ -15,6 +13,8 @@ import {
   adaptLegacyHeartbeat,
   adaptLegacyLessonProgress,
   adaptLegacyPlaybackSession,
+  adaptStudentLesson,
+  adaptStudentLessonList,
 } from "../../adapters/learning";
 import { request } from "../../http/client";
 import { apiMode } from "../../mocks/mode";
@@ -64,7 +64,7 @@ export async function getMyLessons(query: MyLessonsQuery, signal?: AbortSignal) 
     unknownResponseSchema,
     signalOption(signal),
   );
-  return StudentLessonListSchema.parse(extractData(payload));
+  return adaptStudentLessonList(extractData(payload));
 }
 
 /** Gets server-owned lesson access, metadata, progress, and quiz availability.
@@ -78,7 +78,7 @@ export async function getStudentLesson(lessonId: string, signal?: AbortSignal) {
     unknownResponseSchema,
     signalOption(signal),
   );
-  return StudentLessonSchema.parse(extractData(payload));
+  return adaptStudentLesson(extractData(payload));
 }
 
 /** Gets server-calculated lesson progress independently of lesson metadata.
@@ -95,13 +95,17 @@ export async function getLessonProgress(lessonId: string, signal?: AbortSignal) 
   return adaptLegacyLessonProgress(extractData(payload));
 }
 
+function supportsUnifiedPlayback(): boolean {
+  return apiMode === "mock" || capabilities.playbackWatermark;
+}
+
 /** Starts the one active playback session allowed for the student.
  * @param lessonId Lesson identifier.
  */
 export async function startPlayback(lessonId: string) {
   StartPlaybackInputSchema.parse({ lessonId });
   requireLearningCapability(capabilities.playbackSessionApi);
-  if (apiMode === "mock") {
+  if (supportsUnifiedPlayback()) {
     const payload = await request(
       `lessons/${encodeURIComponent(lessonId)}/playback`,
       unknownResponseSchema,
@@ -147,22 +151,23 @@ export async function sendPlaybackHeartbeat(
 ) {
   requireLearningCapability(capabilities.playbackSessionApi);
   const values = PlaybackHeartbeatInputSchema.parse(input);
-  const path =
-    apiMode === "live"
-      ? `learning/playback-sessions/${encodeURIComponent(sessionId)}/heartbeat`
-      : `playback/${encodeURIComponent(sessionId)}/heartbeat`;
+  const unified = supportsUnifiedPlayback();
+  const path = unified
+    ? `playback/${encodeURIComponent(sessionId)}/heartbeat`
+    : `learning/playback-sessions/${encodeURIComponent(sessionId)}/heartbeat`;
   const payload = await request(path, unknownResponseSchema, {
-    method: apiMode === "live" ? "PATCH" : "POST",
+    method: unified ? "POST" : "PATCH",
     body: values,
     ...signalOption(signal),
   });
-  const data = extractData(payload);
-  if (apiMode === "live") {
-    const previousServerNow = liveSessionServerTimes.get(sessionId);
-    if (!previousServerNow) throw unavailable();
-    return adaptLegacyHeartbeat(data, previousServerNow);
+  if (unified) {
+    const direct = PlaybackHeartbeatSchema.safeParse(payload);
+    if (direct.success) return direct.data;
+    return PlaybackHeartbeatSchema.parse(extractData(payload));
   }
-  return PlaybackHeartbeatSchema.parse(data);
+  const previousServerNow = liveSessionServerTimes.get(sessionId);
+  if (!previousServerNow) throw unavailable();
+  return adaptLegacyHeartbeat(extractData(payload), previousServerNow);
 }
 
 /** Closes a session after leaving playback.
@@ -171,12 +176,12 @@ export async function sendPlaybackHeartbeat(
  */
 export async function closePlayback(sessionId: string, keepalive = false): Promise<void> {
   requireLearningCapability(capabilities.playbackSessionApi);
-  const path =
-    apiMode === "live"
-      ? `learning/playback-sessions/${encodeURIComponent(sessionId)}/close`
-      : `playback/${encodeURIComponent(sessionId)}/close`;
+  const unified = supportsUnifiedPlayback();
+  const path = unified
+    ? `playback/${encodeURIComponent(sessionId)}/close`
+    : `learning/playback-sessions/${encodeURIComponent(sessionId)}/close`;
   await request(path, unknownResponseSchema, {
-    method: apiMode === "live" ? "PATCH" : "POST",
+    method: unified ? "POST" : "PATCH",
     ...(keepalive ? { keepalive: true } : {}),
   });
   liveSessionServerTimes.delete(sessionId);

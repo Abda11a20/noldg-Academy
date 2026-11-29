@@ -46,7 +46,7 @@ describe("student attempt endpoints in live mode", () => {
     expect(capabilities.attemptTabLeaves).toBe(false);
     expect(capabilities.resultsVisibility).toBe(false);
     expect(capabilities.attemptDeadlineField).toBe(true);
-    expect(capabilities.quizUnlockState).toBe(false);
+    expect(capabilities.quizUnlockState).toBe(true);
     expect(capabilities.meAttemptsList).toBe(false);
 
     await expect(

@@ -17,7 +17,17 @@ import {
 } from "../../contracts/catalog";
 import type { ListUrlState } from "../../contracts/common";
 import { apiMode } from "../../mocks/mode";
-import { asArray, requireCapability, signalOption, unknownResponseSchema } from "./common";
+import {
+  asArray,
+  catalogListPath,
+  liveLessonBody,
+  makePage,
+  matchesLesson,
+  requireCapability,
+  serverCoursePage,
+  signalOption,
+  unknownResponseSchema,
+} from "./common";
 import {
   createLessonProduct,
   getProductPricing,
@@ -28,54 +38,6 @@ export { getBrowseTeacher, listBrowseTeachers } from "./browse";
 
 const DEFAULT_PAGE = 1;
 const COURSE_LOOKUP_PAGE_SIZE = 100;
-type PossiblyUndefined<T> = { [Key in keyof T]?: T[Key] | undefined };
-
-function makePage<T>(items: T[], state: ListUrlState) {
-  const offset = (state.page - 1) * state.pageSize;
-  return {
-    items: items.slice(offset, offset + state.pageSize),
-    page: state.page,
-    pageSize: state.pageSize,
-    total: items.length,
-  };
-}
-
-function matchesAvailability(
-  lesson: CatalogLesson,
-  availability: string | undefined,
-  now: number,
-): boolean {
-  if (!availability || availability === "all") return true;
-  const isAvailable =
-    new Date(lesson.availableFrom).getTime() <= now &&
-    new Date(lesson.availableUntil).getTime() > now;
-  return availability === "available" ? isAvailable : !isAvailable;
-}
-
-function matchesLesson(lesson: CatalogLesson, state: ListUrlState, now: number): boolean {
-  const filters = state.filters;
-  return (
-    (!filters.status || lesson.status === filters.status) &&
-    (!filters.access || lesson.access === filters.access) &&
-    matchesAvailability(lesson, filters.availability, now) &&
-    (!state.search || lesson.title.toLowerCase().includes(state.search.toLowerCase()))
-  );
-}
-
-function liveLessonBody(values: PossiblyUndefined<LessonInput>): Record<string, unknown> {
-  return {
-    ...(values.title !== undefined ? { title: values.title } : {}),
-    ...(values.description !== undefined ? { description: values.description } : {}),
-    ...(values.kind !== undefined ? { type: values.kind } : {}),
-    ...(values.access !== undefined ? { isFree: values.access === "free" } : {}),
-    ...(values.availableFrom ? { availableFrom: values.availableFrom } : {}),
-    ...(values.availableUntil ? { availableUntil: values.availableUntil } : {}),
-    ...(values.videoUploadToken ? { videoUploadToken: values.videoUploadToken } : {}),
-    ...(values.attachmentUploadTokens
-      ? { attachmentUploadTokens: values.attachmentUploadTokens }
-      : {}),
-  };
-}
 
 function findLessonOnPages(
   courseId: string,
@@ -123,26 +85,25 @@ async function addServerPrice(lesson: CatalogLesson, signal?: AbortSignal): Prom
   });
 }
 
-function listPath(path: string, state: ListUrlState): string {
-  const params = new URLSearchParams({
-    page: String(state.page),
-    pageSize: String(state.pageSize),
-  });
-  if (state.search) params.set("q", state.search);
-  for (const [key, value] of Object.entries(state.filters)) params.set(key, value);
-  if (state.sort) params.set("sort", state.sort);
-  return `${path}?${params.toString()}`;
-}
-
 /** Lists a teacher's courses and normalizes the current backend response shape. */
 export async function listTeacherCourses(state: ListUrlState, signal?: AbortSignal) {
-  const payload = await request(
-    listPath("courses/my", state),
-    unknownResponseSchema,
-    signalOption(signal),
-  );
+  const path =
+    apiMode === "live"
+      ? `courses/my?page=${state.search ? 1 : state.page}&pageSize=${state.search ? COURSE_LOOKUP_PAGE_SIZE : state.pageSize}`
+      : catalogListPath("courses/my", state);
+  const payload = await request(path, unknownResponseSchema, signalOption(signal));
+  if (apiMode === "mock") return CourseListSchema.parse(payload);
   const items = asArray(unwrapCatalogData(payload)).map((item) => adaptCourse(item, apiMode));
-  return CourseListSchema.parse(apiMode === "mock" ? payload : makePage(items, state));
+  if (state.search) {
+    const term = state.search.toLocaleLowerCase();
+    const filtered = items.filter(
+      (course) =>
+        course.subject.name.toLocaleLowerCase().includes(term) ||
+        course.track.name.toLocaleLowerCase().includes(term),
+    );
+    return CourseListSchema.parse(makePage(filtered, state));
+  }
+  return CourseListSchema.parse(serverCoursePage(payload, items, state));
 }
 
 /** Lists and filters lessons for one course, normalizing current backend lesson records. */
@@ -152,7 +113,7 @@ export async function listCourseLessons(
   signal?: AbortSignal,
 ) {
   const payload = await request(
-    listPath(`lessons/courses/${encodeURIComponent(courseId)}`, state),
+    catalogListPath(`lessons/courses/${encodeURIComponent(courseId)}`, state),
     unknownResponseSchema,
     signalOption(signal),
   );
@@ -162,26 +123,34 @@ export async function listCourseLessons(
   return LessonListSchema.parse(apiMode === "mock" ? payload : makePage(filtered, state));
 }
 
+async function publishAndPriceLiveLesson(
+  courseId: string,
+  lesson: CatalogLesson,
+  values: LessonInput,
+): Promise<CatalogLesson> {
+  let saved = lesson;
+  if (apiMode === "live" && values.status === "published" && saved.status !== "published") {
+    saved = await updateCourseLessonStatus(saved.id, "published");
+  }
+  if (values.access === "paid" && values.price !== undefined && saved.status === "published") {
+    await createLessonProduct({
+      courseId,
+      lessonId: saved.id,
+      name: values.title,
+      price: values.price,
+      announcedLessonCount: 1,
+      lessonIds: capabilities.bundleLessons ? [saved.id] : [],
+    });
+  }
+  return saved;
+}
+
 /** Creates a lesson after checking capabilities that the legacy backend cannot honor. */
 export async function createCourseLesson(courseId: string, input: LessonInput) {
   const values = LessonInputSchema.parse(input);
   requireCapability(capabilities.lessonDrafts || values.status === "published");
   requireCapability(capabilities.liveLessons || values.kind !== "live");
-  const body =
-    apiMode === "mock"
-      ? values
-      : {
-          title: values.title,
-          description: values.description,
-          type: values.kind,
-          isFree: values.access === "free",
-          availableFrom: values.availableFrom,
-          availableUntil: values.availableUntil,
-          ...(values.videoUploadToken ? { videoUploadToken: values.videoUploadToken } : {}),
-          ...(values.attachmentUploadTokens
-            ? { attachmentUploadTokens: values.attachmentUploadTokens }
-            : {}),
-        };
+  const body = apiMode === "mock" ? values : liveLessonBody(values);
   const payload = await request(
     `lessons/courses/${encodeURIComponent(courseId)}`,
     unknownResponseSchema,
@@ -191,17 +160,7 @@ export async function createCourseLesson(courseId: string, input: LessonInput) {
     },
   );
   const lesson = CatalogLessonSchema.parse(adaptLesson(unwrapCatalogData(payload), apiMode));
-  if (values.access === "paid" && values.price !== undefined) {
-    await createLessonProduct({
-      courseId,
-      lessonId: lesson.id,
-      name: values.title,
-      price: values.price,
-      announcedLessonCount: 1,
-      lessonIds: capabilities.bundleLessons ? [lesson.id] : [],
-    });
-  }
-  return lesson;
+  return publishAndPriceLiveLesson(courseId, lesson, values);
 }
 
 /** Updates lesson details while mapping target access and kind fields to the live contract. */

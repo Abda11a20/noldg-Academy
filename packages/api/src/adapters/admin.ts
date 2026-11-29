@@ -82,6 +82,33 @@ function applicationOfferings(profile: Record<string, unknown>) {
   return Array.isArray(profile.offerings) ? profile.offerings.map(mapLegacyOffering) : [];
 }
 
+function mapStatusHistory(profile: Record<string, unknown>, fallbackStatus: unknown) {
+  if (Array.isArray(profile.statusHistory) && profile.statusHistory.length > 0) {
+    return profile.statusHistory.flatMap((entry) => {
+      const item = nestedRecord(entry);
+      if (!item || typeof item.status !== "string") return [];
+      const occurredAt = item.occurredAt ?? item.reviewedAt ?? profile.createdAt;
+      if (typeof occurredAt !== "string") return [];
+      return [
+        {
+          status: item.status,
+          occurredAt,
+          ...(typeof item.reason === "string" && item.reason ? { reason: item.reason } : {}),
+        },
+      ];
+    });
+  }
+  return [
+    {
+      status: fallbackStatus,
+      occurredAt: profile.reviewedAt ?? profile.createdAt,
+      ...(typeof profile.rejectionReason === "string" && profile.rejectionReason
+        ? { reason: profile.rejectionReason }
+        : {}),
+    },
+  ];
+}
+
 function normalizeLegacyApplication(
   value: unknown,
   fallback?: { id: string; name: string; email: string },
@@ -91,13 +118,6 @@ function normalizeLegacyApplication(
   const profileImage = nestedRecord(profile.profileImage);
   const phone = typeof user.phone === "string" ? user.phone : "";
   const status = profile.approvalStatus;
-  const statusHistory = [
-    {
-      status,
-      occurredAt: profile.reviewedAt ?? profile.createdAt,
-      ...(typeof profile.rejectionReason === "string" ? { reason: profile.rejectionReason } : {}),
-    },
-  ];
   return {
     id: profile.id,
     userId: { id: user.id, name: user.name, email: user.email, phone },
@@ -107,10 +127,12 @@ function normalizeLegacyApplication(
     bio: profile.bio ?? "",
     ...(typeof profileImage?.url === "string" ? { imageUrl: profileImage.url } : {}),
     status,
-    rejectionReason: profile.rejectionReason,
+    ...(typeof profile.rejectionReason === "string"
+      ? { rejectionReason: profile.rejectionReason }
+      : {}),
     submittedAt: profile.createdAt,
-    reviewedAt: profile.reviewedAt,
-    statusHistory,
+    ...(typeof profile.reviewedAt === "string" ? { reviewedAt: profile.reviewedAt } : {}),
+    statusHistory: mapStatusHistory(profile, status),
     offerings: applicationOfferings(profile),
   };
 }

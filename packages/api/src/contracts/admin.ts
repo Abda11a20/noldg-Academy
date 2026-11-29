@@ -5,7 +5,7 @@ import {
   ACADEMIC_STAGES,
   ACADEMIC_SYSTEMS,
   ADMIN_REASON_MIN_LENGTH,
-  AMERICAN_DIPLOMA_SYSTEM,
+  SECONDARY_ONLY_SYSTEMS,
   SECONDARY_STAGE,
 } from "../constants/admin";
 
@@ -44,8 +44,15 @@ const TrackFieldsSchema = AcademicTrackSchema.pick({
   grade: true,
   name: true,
 });
+function isSecondaryOnlySystem(system: string | undefined): boolean {
+  return (
+    system !== undefined &&
+    SECONDARY_ONLY_SYSTEMS.includes(system as (typeof SECONDARY_ONLY_SYSTEMS)[number])
+  );
+}
+
 export const TrackInputSchema = TrackFieldsSchema.superRefine((track, context) => {
-  if (track.system === AMERICAN_DIPLOMA_SYSTEM && track.stage !== SECONDARY_STAGE)
+  if (isSecondaryOnlySystem(track.system) && track.stage !== SECONDARY_STAGE)
     context.addIssue({
       code: "custom",
       path: ["stage"],
@@ -55,7 +62,7 @@ export const TrackInputSchema = TrackFieldsSchema.superRefine((track, context) =
 export const TrackUpdateSchema = TrackFieldsSchema.partial()
   .extend({ active: z.boolean().optional() })
   .superRefine((track, context) => {
-    if (track.system === AMERICAN_DIPLOMA_SYSTEM && track.stage === "prep")
+    if (isSecondaryOnlySystem(track.system) && track.stage === "prep")
       context.addIssue({
         code: "custom",
         path: ["stage"],

@@ -31,21 +31,16 @@ import {
 import { adaptCurrentAuthError, createCapabilityError } from "../../adapters/auth/errors";
 import {
   adaptLegacyUser,
+  adaptStudentRegistrationResponse,
   LegacyActionResponseSchema,
   LegacyLoginResponseSchema,
   LegacyProfileResponseSchema,
+  LegacyRegistrationWireSchema,
   LegacyTeacherApplicationResponseSchema,
   LegacyTeacherSignupResponseSchema,
   legacyLoginExpirySeconds,
 } from "../../adapters/auth/legacy";
 
-const LegacyRegistrationResponseSchema = z.object({
-  success: z.literal(true),
-  data: z
-    .object({ id: z.string().optional(), _id: z.string().optional() })
-    .passthrough()
-    .optional(),
-});
 const AccessTokenResponseSchema = z.object({ accessToken: z.string().min(1) });
 const LegacyStudentRegistrationRequestSchema = StudentRegistrationRequestSchema.pick({
   name: true,
@@ -72,16 +67,10 @@ function createTeacherBody(input: TeacherRegistrationRequest, includeTerms: bool
   return form;
 }
 
-async function registerLegacyStudent(values: LegacyStudentRegistrationRequest) {
+async function postLiveStudentRegistration(path: string, body: unknown) {
   try {
-    const result = await request("/auth/register", LegacyRegistrationResponseSchema, {
-      method: "POST",
-      body: values,
-    });
-    return StudentRegistrationResponseSchema.parse({
-      emailVerificationRequired: false,
-      ...(result.data?.id || result.data?._id ? { userId: result.data.id ?? result.data._id } : {}),
-    });
+    const result = await request(path, LegacyRegistrationWireSchema, { method: "POST", body });
+    return adaptStudentRegistrationResponse(result);
   } catch (error) {
     throw adaptCurrentAuthError(error, "register");
   }
@@ -103,11 +92,12 @@ export async function login(input: LoginRequest): Promise<LoginResponse> {
       method: "POST",
       body: { email: values.email, password: values.password },
     });
-    tokenStore.setSession({ accessToken: result.token });
+    const accessToken = result.accessToken ?? result.token ?? "";
+    tokenStore.setSession({ accessToken });
     const user = await getMe();
     return LoginResponseSchema.parse({
-      accessToken: result.token,
-      expiresInSeconds: legacyLoginExpirySeconds(),
+      accessToken,
+      expiresInSeconds: result.expiresInSeconds ?? legacyLoginExpirySeconds(),
       user,
     });
   } catch (error) {
@@ -121,9 +111,13 @@ export async function registerStudent(
   input: StudentRegistrationRequest | LegacyStudentRegistrationRequest,
 ) {
   if (apiMode === "live" && !capabilities.studentProfileFields) {
-    return registerLegacyStudent(safeParse(LegacyStudentRegistrationRequestSchema, input));
+    return postLiveStudentRegistration(
+      "/auth/register",
+      safeParse(LegacyStudentRegistrationRequestSchema, input),
+    );
   }
   const values = safeParse(StudentRegistrationRequestSchema, input);
+  if (apiMode === "live") return postLiveStudentRegistration("/auth/register/student", values);
   return request("/auth/register/student", StudentRegistrationResponseSchema, {
     method: "POST",
     body: values,
@@ -173,11 +167,10 @@ export async function resendCode(input: { email: string }) {
   const values = safeParse(ResendCodeRequestSchema, input);
   if (!capabilities.emailOtp) throw createCapabilityError("emailOtp");
   try {
-    const result = await request("/auth/resend-code", AuthMessageResponseSchema, {
+    return await request("/auth/resend-code", AuthMessageResponseSchema, {
       method: "POST",
       body: values,
     });
-    return result;
   } catch (error) {
     throw apiMode === "live" ? adaptCurrentAuthError(error, "verify") : error;
   }
@@ -242,7 +235,7 @@ export async function getMe(): Promise<AuthUser> {
     });
     let application: unknown;
     const role = profile.data.roles ?? profile.data.role;
-    if (role === "teacher") {
+    if (role === "teacher" && !profile.data.applicationStatus) {
       try {
         application = await request(
           "/teachers/me/application",
@@ -253,7 +246,6 @@ export async function getMe(): Promise<AuthUser> {
         if (!(applicationError instanceof AppError) || applicationError.status !== 404) {
           throw applicationError;
         }
-        application = undefined;
       }
     }
     return adaptLegacyUser(profile.data, application);

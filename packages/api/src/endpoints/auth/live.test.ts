@@ -63,27 +63,58 @@ it("maps current login, profile, teacher application, and logout response shapes
   expect(tokenStore.getAccessToken()).toBeNull();
 });
 
-it("accepts only supported student fields and adapts the legacy signup response", async () => {
+it("registers a student via the updated live student endpoint and adapts the response", async () => {
+  let body: Record<string, unknown> = {};
+  nodeServer.use(
+    http.post(`${API_BASE_URL}/auth/register/student`, async ({ request }) => {
+      body = (await request.json()) as Record<string, unknown>;
+      return HttpResponse.json(
+        { success: true, data: { id: "new-student-id", isVerified: true } },
+        { status: 201 },
+      );
+    }),
+  );
+  const studentInput = {
+    name: "Mona Ali",
+    email: "mona@example.test",
+    phone: "+201001234567",
+    parentPhone: "+201009998888",
+    trackId: "track-1",
+    acceptTerms: true as const,
+    password: validPassword,
+  };
+  const result = await authApi.registerStudent(studentInput);
+  expect(result).toEqual({ emailVerificationRequired: false, userId: "new-student-id" });
+  expect(body).toEqual(studentInput);
+});
+
+it("falls back to legacy student registration when studentProfileFields is disabled", async () => {
+  vi.stubEnv("VITE_AUTH_CAP_STUDENT_PROFILE_FIELDS", "false");
+  vi.resetModules();
   let body: Record<string, unknown> = {};
   nodeServer.use(
     http.post(`${API_BASE_URL}/auth/register`, async ({ request }) => {
       body = (await request.json()) as Record<string, unknown>;
-      return HttpResponse.json({ success: true, data: { _id: "new-student-id" } }, { status: 201 });
+      return HttpResponse.json({ success: true, data: { _id: "legacy-student" } }, { status: 201 });
     }),
   );
-  const result = await authApi.registerStudent({
-    name: "Mona Ali",
-    email: "mona@example.test",
-    phone: "+201001234567",
-    password: validPassword,
-  });
-  expect(result).toEqual({ emailVerificationRequired: false, userId: "new-student-id" });
-  expect(body).toEqual({
-    name: "Mona Ali",
-    email: "mona@example.test",
-    phone: "+201001234567",
-    password: validPassword,
-  });
+  try {
+    const legacyAuth = await import("./index");
+    const legacyInput = {
+      name: "Mona Ali",
+      email: "mona@example.test",
+      phone: "+201001234567",
+      password: validPassword,
+    };
+    expect(await legacyAuth.registerStudent(legacyInput)).toEqual({
+      emailVerificationRequired: false,
+      userId: "legacy-student",
+    });
+    expect(body).toEqual(legacyInput);
+  } finally {
+    vi.stubEnv("VITE_AUTH_CAP_STUDENT_PROFILE_FIELDS", "true");
+    vi.resetModules();
+  }
 });
 
 it("maps the legacy teacher signup multipart route and response", async () => {

@@ -73,3 +73,26 @@ it("normalizes legacy profiles without optional photo, bio, offerings, or pagina
   expect(adaptBrowseTeacherDetail(teacher, "live").courses).toEqual([]);
   expect(() => adaptBrowseTeacher({ userId: teacher.userId }, "live")).toThrow(AppError);
 });
+
+it("merges live teacher rating summaries from list items and detail responses", () => {
+  const teacher = {
+    userId: { id: "teacher-rated", name: "Rated Teacher" },
+    bio: "Physics teacher",
+    createdAt: "2025-01-01T00:00:00.000Z",
+    offerings: [],
+  };
+  const list = adaptBrowseTeacherList(
+    {
+      data: [teacher],
+      items: [{ id: "teacher-rated", ratingAverage: 4.75, ratingCount: 12 }],
+      pagination: { page: 1, limit: 12, total: 1 },
+    },
+    "live",
+  );
+  expect(list.items[0]).toMatchObject({ ratingAverage: 4.75, ratingCount: 12 });
+  const detail = adaptBrowseTeacherDetail(
+    { data: { ...teacher, ratingAverage: 4.75, ratingCount: 12 } },
+    "live",
+  );
+  expect(detail).toMatchObject({ ratingAverage: 4.75, ratingCount: 12 });
+});

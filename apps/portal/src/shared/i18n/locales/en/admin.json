@@ -37,7 +37,7 @@
       "forbiddenBody": "Your account cannot manage this academic data.",
       "unavailableTitle": "This feature is unavailable",
       "unavailableBody": "The current server does not support this operation.",
-      "americanStage": "American Diploma is available only in secondary school."
+      "americanStage": "Egyptian Baccalaureate and American Diploma are available only in secondary school."
     },
     "systems": {
       "general": "General education",

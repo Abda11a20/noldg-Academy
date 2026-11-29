@@ -92,6 +92,17 @@ export {
   type OrderListItem,
   type OrderListProps,
 } from "./components/data-display/OrderList";
+export {
+  QuestionPalette,
+  type QuestionPaletteItem,
+  type QuestionPaletteProps,
+} from "./components/assessment/QuestionPalette";
+export {
+  SaveIndicator,
+  type SaveIndicatorProps,
+  type SaveIndicatorStatus,
+} from "./components/assessment/SaveIndicator";
+export { TimerBadge, type TimerBadgeProps } from "./components/assessment/TimerBadge";
 export { FileRow, type FileRowProps } from "./components/data-display/FileRow";
 export { CardHeader, type CardHeaderProps } from "./components/data-display/CardHeader";
 export { CardBody, type CardBodyProps } from "./components/data-display/CardBody";

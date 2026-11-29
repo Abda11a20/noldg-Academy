@@ -47,6 +47,12 @@ export interface AuthCapabilities {
   assessmentResultsApi: boolean;
   quizThresholdSetting: boolean;
   mcqOnly: boolean;
+  studentAssessmentList: boolean;
+  attemptTabLeaves: boolean;
+  resultsVisibility: boolean;
+  attemptDeadlineField: boolean;
+  quizUnlockState: boolean;
+  meAttemptsList: boolean;
 }
 
 function resolveCapability(value: string | undefined, defaultValue: boolean): boolean {
@@ -135,4 +141,13 @@ export const capabilities: AuthCapabilities = {
     modeDefault,
   ),
   mcqOnly: resolveCapability(import.meta.env.VITE_ASSESSMENT_MCQ_ONLY, modeDefault),
+  studentAssessmentList: resolveCapability(import.meta.env.VITE_ATTEMPT_STUDENT_LIST, modeDefault),
+  attemptTabLeaves: resolveCapability(import.meta.env.VITE_ATTEMPT_TAB_LEAVES, modeDefault),
+  resultsVisibility: resolveCapability(
+    import.meta.env.VITE_ATTEMPT_RESULTS_VISIBILITY,
+    modeDefault,
+  ),
+  attemptDeadlineField: resolveCapability(import.meta.env.VITE_ATTEMPT_DEADLINE_FIELD, true),
+  quizUnlockState: resolveCapability(import.meta.env.VITE_ATTEMPT_QUIZ_UNLOCK_STATE, modeDefault),
+  meAttemptsList: resolveCapability(import.meta.env.VITE_ATTEMPT_ME_LIST, modeDefault),
 };

@@ -60,6 +60,12 @@ describe("live backend capability overrides", () => {
       assessmentResultsApi: false,
       quizThresholdSetting: false,
       mcqOnly: false,
+      studentAssessmentList: false,
+      attemptTabLeaves: false,
+      resultsVisibility: false,
+      attemptDeadlineField: true,
+      quizUnlockState: false,
+      meAttemptsList: false,
     });
   });
 });
@@ -86,6 +92,12 @@ describe("mock catalog capability defaults", () => {
       assessmentResultsApi: true,
       quizThresholdSetting: true,
       mcqOnly: true,
+      studentAssessmentList: true,
+      attemptTabLeaves: true,
+      resultsVisibility: true,
+      attemptDeadlineField: true,
+      quizUnlockState: true,
+      meAttemptsList: true,
     });
   });
 });

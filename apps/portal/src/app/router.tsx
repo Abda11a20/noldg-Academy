@@ -145,6 +145,20 @@ const routes: RouteObject[] = [
         })),
         errorElement: <RouteErrorPage />,
       },
+      lazyRoute(
+        "assessments/:assessmentId?",
+        lazyWithNamespace("studentAssessments", async () => ({
+          Component: (await import("./StudentAssessmentRouteDispatcher"))
+            .StudentAssessmentRouteDispatcher,
+        })),
+      ),
+      lazyRoute(
+        "results",
+        lazyWithNamespace("studentAssessments", async () => ({
+          Component: (await import("./StudentAssessmentRouteDispatcher"))
+            .StudentAssessmentRouteDispatcher,
+        })),
+      ),
       {
         path: "checkout/:productId",
         lazy: lazyWithNamespace("orders", async () => ({

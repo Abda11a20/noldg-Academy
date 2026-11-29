@@ -185,6 +185,7 @@ test("a replacement session announces the device change and can continue here", 
   await signInStudent(page);
   await openMyLessons(page);
   await page.getByRole("link", { name: "Introduction to algebra" }).click();
+  await expect(page.getByRole("heading", { name: "Introduction to algebra" })).toBeVisible();
   await page.evaluate(() => {
     window.history.pushState({}, "", "/student/lessons/lesson-session-replaced");
     window.dispatchEvent(new PopStateEvent("popstate"));

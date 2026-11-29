@@ -41,6 +41,7 @@ export function useStartAttempt() {
     onSuccess: (_attempt, assessmentId) => {
       void queryClient.invalidateQueries({
         queryKey: studentAssessmentQueryKeys.detail(assessmentId),
+        refetchType: "none",
       });
     },
   });

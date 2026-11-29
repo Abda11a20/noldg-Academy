@@ -172,9 +172,10 @@ export class AttemptSessionController {
 
   handleOnline(): void {
     if (!isActiveAttemptPhase(this.snapshot.phase)) return;
+    this.clearTimers();
     this.retryCount = 0;
     this.emit({ phase: "in_progress" });
-    if (this.hasPendingWork()) void this.flushSave();
+    if (this.hasPendingWork()) void this.flushSave(true);
     else this.emit({ saveStatus: "saved" });
   }
 
@@ -190,10 +191,16 @@ export class AttemptSessionController {
     }, this.config.debounceMs);
   }
 
-  async flushSave(): Promise<void> {
-    if (this.disposed || this.inFlightSave || this.submitting || !this.hasPendingWork()) return;
-    if (!isActiveAttemptPhase(this.snapshot.phase)) return;
-    if (isBrowserOffline()) {
+  private canStartSave(): boolean {
+    if (this.disposed || this.inFlightSave || this.submitting || !this.hasPendingWork()) {
+      return false;
+    }
+    return isActiveAttemptPhase(this.snapshot.phase);
+  }
+
+  async flushSave(ignoreOfflineCheck = false): Promise<void> {
+    if (!this.canStartSave()) return;
+    if (!ignoreOfflineCheck && isBrowserOffline()) {
       this.emit({ phase: "offline", saveStatus: "offline" });
       return;
     }

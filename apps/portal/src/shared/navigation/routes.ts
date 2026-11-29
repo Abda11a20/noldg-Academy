@@ -15,6 +15,8 @@ export const ROUTE_PATHS = {
   studentLessons: "/student/lessons",
   studentLessonDetail: "/student/lessons/:lessonId",
   studentLessonQuiz: "/student/lessons/:lessonId/quiz",
+  studentAssessments: "/student/assessments",
+  studentResults: "/student/results",
   studentTeacherDetail: "/student/teachers/:teacherId",
   studentCheckout: "/student/checkout/:productId",
   studentPurchases: "/student/purchases",

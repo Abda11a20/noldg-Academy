@@ -5,6 +5,7 @@ import { resetAdminMockState } from "../src/mocks/handlers/admin";
 import { resetCatalogMockState } from "../src/mocks/handlers/catalog";
 import { resetOrderMockState } from "../src/mocks/handlers/orders";
 import { resetLearningMockState } from "../src/mocks/handlers/learning";
+import { resetAttemptMockState } from "../src/mocks/handlers/attempts";
 
 beforeAll(() => nodeServer.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
@@ -14,5 +15,6 @@ afterEach(() => {
   resetCatalogMockState();
   resetOrderMockState();
   resetLearningMockState();
+  resetAttemptMockState();
 });
 afterAll(() => nodeServer.close());

@@ -15,6 +15,8 @@ export interface NavigationItem {
     | "navigation.studentPurchases"
     | "navigation.adminOrders"
     | "navigation.studentLessons"
+    | "navigation.studentAssessments"
+    | "navigation.studentResults"
     | "navigation.teacherQuestionBank";
   route: string;
   allowedRoles: readonly PortalRole[];
@@ -45,6 +47,22 @@ const navigationItems: readonly NavigationItem[] = [
     icon: "video",
     labelKey: "navigation.studentLessons",
     route: ROUTE_PATHS.studentLessons,
+    allowedRoles: ["student"],
+    enabled: true,
+  },
+  {
+    id: "student-assessments",
+    icon: "file",
+    labelKey: "navigation.studentAssessments",
+    route: ROUTE_PATHS.studentAssessments,
+    allowedRoles: ["student"],
+    enabled: true,
+  },
+  {
+    id: "student-results",
+    icon: "graduationCap",
+    labelKey: "navigation.studentResults",
+    route: ROUTE_PATHS.studentResults,
     allowedRoles: ["student"],
     enabled: true,
   },

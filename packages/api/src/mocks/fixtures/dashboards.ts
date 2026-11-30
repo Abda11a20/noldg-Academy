@@ -84,7 +84,7 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboard = {
     {
       id: "browse-teacher-2",
       name: "Mona Adel — منى عادل",
-      photoUrl: "https://res.cloudinary.com/demo/image/upload/v1/sample.jpg",
+      photoUrl: null,
       newLessonsCount: 1,
     },
   ],

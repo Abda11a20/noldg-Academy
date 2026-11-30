@@ -27,7 +27,7 @@ export function DashboardWidgetCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardBody>
         <Stack spacing="md">
           <div className="flex flex-wrap items-center justify-between gap-2">

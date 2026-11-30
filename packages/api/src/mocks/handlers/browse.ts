@@ -108,10 +108,17 @@ function handleTeacherDetail(teacherId: string) {
   });
 }
 
+const MOCK_AVATAR_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><circle cx=".5" cy=".5" r=".5"/></svg>';
+
 /** Mock handlers for student teacher discovery and profile previews. */
 export const browseHandlers = [
   http.get(`${API_BASE_URL}/teachers`, ({ request }) => handleTeacherList(request)),
   http.get(`${API_BASE_URL}/teachers/:teacherId`, ({ params }) =>
     handleTeacherDetail(String(params.teacherId)),
+  ),
+  http.get(
+    "https://res.cloudinary.com/demo/image/upload/*",
+    () => new HttpResponse(MOCK_AVATAR_SVG, { headers: { "Content-Type": "image/svg+xml" } }),
   ),
 ];

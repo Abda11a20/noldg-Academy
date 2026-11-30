@@ -1,0 +1,101 @@
+{
+  "dashboard": {
+    "title": "Finance",
+    "subtitle": "Server-computed sales summary, platform fee, teachers share, and append-only ledger.",
+    "openStatement": "Open full statement",
+    "viewDetails": "View details",
+    "unavailable": "Finance reporting is not enabled on the connected backend.",
+    "errorTitle": "Could not load finance data",
+    "errorBody": "An error occurred while loading the finance summary. Please try again.",
+    "emptyPeriod": "No transactions were recorded during the selected period."
+  },
+  "filters": {
+    "today": "Today",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "custom": "Custom range",
+    "from": "From date",
+    "to": "To date",
+    "invalidRange": "End date must be on or after the start date.",
+    "teacher": "Teacher",
+    "allTeachers": "All teachers",
+    "type": "Entry type",
+    "allTypes": "All types",
+    "studentSearch": "Search by student name or ID",
+    "orderNumber": "Order number",
+    "orderNumberPlaceholder": "e.g. ORD-2026-0001",
+    "reset": "Reset filters"
+  },
+  "summary": {
+    "grossSales": "Gross sales",
+    "platformFee": "Platform fee",
+    "teachersShare": "Teachers share",
+    "ordersCount": "Orders count",
+    "averageOrderValue": "Average order value",
+    "approvalRate": "Approval rate",
+    "activeStudents": "Active students",
+    "percentValue": "{{value}}%"
+  },
+  "charts": {
+    "dailySalesTitle": "Daily sales",
+    "dailySalesSummary": "Daily sales chart for the selected period",
+    "dailySalesLegend": "Sales (EGP)",
+    "registrationsTitle": "Daily registrations",
+    "registrationsSummary": "Daily registrations chart for the selected period",
+    "registrationsLegend": "New registrations",
+    "topTeachersTitle": "Top teachers",
+    "topTeachersSummary": "Top teachers by sales",
+    "topTeachersLegend": "Teacher sales (EGP)",
+    "salesBySystemTitle": "Sales by education system",
+    "salesBySystemSummary": "Sales breakdown by education system",
+    "salesBySystemLegend": "System sales (EGP)",
+    "viewAsTable": "View as table",
+    "viewAsChart": "View as chart",
+    "dateColumn": "Date",
+    "amountColumn": "Amount",
+    "countColumn": "Count",
+    "teacherColumn": "Teacher",
+    "systemColumn": "System",
+    "loading": "Loading chart",
+    "empty": "No data points available for this period."
+  },
+  "tables": {
+    "topTeachersTitle": "Top teachers",
+    "latestLedgerTitle": "Latest ledger entries",
+    "teacher": "Teacher",
+    "studentsCount": "Students",
+    "amount": "Amount",
+    "type": "Type",
+    "orderNumber": "Order number",
+    "student": "Student",
+    "date": "Date",
+    "ordersCount": "Orders",
+    "lastOrder": "Last order",
+    "readOnlyNote": "The ledger is append-only; entries cannot be edited or deleted."
+  },
+  "entryTypes": {
+    "sale": "Sale",
+    "platform_fee": "Platform fee",
+    "teacher_share": "Teacher share"
+  },
+  "statement": {
+    "title": "Finance statement",
+    "subtitle": "Read-only breakdown by teacher, by student, and full ledger.",
+    "backToDashboard": "Back to finance dashboard",
+    "tabs": {
+      "teachers": "By teacher",
+      "students": "By student",
+      "ledger": "Ledger"
+    },
+    "emptyLedger": "No ledger entries match the current filters.",
+    "emptyTeachers": "No teacher sales were recorded in this period."
+  },
+  "teacherDetail": {
+    "title": "Teacher statement",
+    "backToStatement": "Back to statement",
+    "totalAmount": "Total sales",
+    "studentsCount": "Students",
+    "emptyStudents": "No student sales were recorded for this teacher in this period.",
+    "tableLabel": "Teacher per-student breakdown"
+  }
+}

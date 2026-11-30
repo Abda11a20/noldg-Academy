@@ -20,16 +20,22 @@ export interface NavigationItem {
     | "navigation.studentAssessments"
     | "navigation.studentResults"
     | "navigation.teacherQuestionBank"
+    | "navigation.teacherEarnings"
     | "navigation.notifications"
     | "navigation.account"
     | "navigation.adminStudents"
-    | "navigation.adminDeviceRequests";
+    | "navigation.adminDeviceRequests"
+    | "navigation.adminFinance"
+    | "navigation.adminSettings"
+    | "navigation.adminAudit"
+    | "navigation.adminAdmins";
   route: string;
   allowedRoles: readonly PortalRole[];
   enabled: boolean;
 }
 
 const adminRoles = ["admin", "super_admin"] as const;
+const superAdminOnly = ["super_admin"] as const;
 
 const navigationItems: readonly NavigationItem[] = [
   {
@@ -129,6 +135,14 @@ const navigationItems: readonly NavigationItem[] = [
     enabled: true,
   },
   {
+    id: "teacher-earnings",
+    icon: "wallet",
+    labelKey: "navigation.teacherEarnings",
+    route: ROUTE_PATHS.teacherEarnings,
+    allowedRoles: ["teacher"],
+    enabled: true,
+  },
+  {
     id: "teacher-notifications",
     icon: "bell",
     labelKey: "navigation.notifications",
@@ -190,6 +204,38 @@ const navigationItems: readonly NavigationItem[] = [
     labelKey: "navigation.adminDeviceRequests",
     route: ROUTE_PATHS.adminDeviceRequests,
     allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-finance",
+    icon: "wallet",
+    labelKey: "navigation.adminFinance",
+    route: ROUTE_PATHS.adminFinance,
+    allowedRoles: superAdminOnly,
+    enabled: true,
+  },
+  {
+    id: "admin-settings",
+    icon: "settings",
+    labelKey: "navigation.adminSettings",
+    route: ROUTE_PATHS.adminSettings,
+    allowedRoles: superAdminOnly,
+    enabled: true,
+  },
+  {
+    id: "admin-audit",
+    icon: "file",
+    labelKey: "navigation.adminAudit",
+    route: ROUTE_PATHS.adminAudit,
+    allowedRoles: superAdminOnly,
+    enabled: true,
+  },
+  {
+    id: "admin-admins",
+    icon: "users",
+    labelKey: "navigation.adminAdmins",
+    route: ROUTE_PATHS.adminAdmins,
+    allowedRoles: superAdminOnly,
     enabled: true,
   },
   {

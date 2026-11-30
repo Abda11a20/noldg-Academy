@@ -185,6 +185,14 @@ export function getCairoDayKey(value: Date | string): string {
   return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
+/** Shifts a Cairo YYYY-MM-DD calendar day key by a signed number of days. */
+export function shiftCairoDayKey(dayKey: string, deltaDays: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayKey);
+  if (!match) return dayKey;
+  const baseUtcNoon = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
+  return getCairoDayKey(new Date(baseUtcNoon + deltaDays * 86_400_000));
+}
+
 /** Formats the Cairo calendar date (without time) for day-group headers. */
 export function formatCairoDate(value: Date | string, locale = "en-EG"): string {
   return new Intl.DateTimeFormat(locale, {

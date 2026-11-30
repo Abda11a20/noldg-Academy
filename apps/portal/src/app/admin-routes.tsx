@@ -91,6 +91,24 @@ export const adminRouteObject: RouteObject = {
       })),
     ),
     lazyRoute(
+      "finance",
+      lazyWithNamespace("finance", async () => ({
+        Component: (await import("../features/finance")).FinanceDashboardPage,
+      })),
+    ),
+    lazyRoute(
+      "finance/statement",
+      lazyWithNamespace("finance", async () => ({
+        Component: (await import("../features/finance")).FinanceStatementPage,
+      })),
+    ),
+    lazyRoute(
+      "finance/statement/teachers/:teacherId",
+      lazyWithNamespace("finance", async () => ({
+        Component: (await import("../features/finance")).FinanceTeacherStatementPage,
+      })),
+    ),
+    lazyRoute(
       "notifications",
       lazyWithNamespace("notifications", async () => ({
         Component: (await import("../features/notifications")).NotificationsPage,

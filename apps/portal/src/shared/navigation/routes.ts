@@ -27,6 +27,7 @@ export const ROUTE_PATHS = {
   teacherStudents: "/teacher/students",
   teacherStudentDetail: "/teacher/students/:studentId",
   teacherQuestions: "/teacher/questions",
+  teacherEarnings: "/teacher/earnings",
   teacherCourse: "/teacher/courses/:courseId",
   teacherLessonNew: "/teacher/courses/:courseId/lessons/new",
   teacherLessonEdit: "/teacher/courses/:courseId/lessons/:lessonId",
@@ -41,6 +42,12 @@ export const ROUTE_PATHS = {
   adminStudents: "/admin/students",
   adminStudentDetail: "/admin/students/:studentId",
   adminDeviceRequests: "/admin/device-requests",
+  adminFinance: "/admin/finance",
+  adminFinanceStatement: "/admin/finance/statement",
+  adminFinanceTeacherDetail: "/admin/finance/statement/teachers/:teacherId",
+  adminSettings: "/admin/settings",
+  adminAudit: "/admin/audit",
+  adminAdmins: "/admin/admins",
   adminNotifications: "/admin/notifications",
   account: "/account",
   notFound: "/not-found",
@@ -134,4 +141,13 @@ export function getTeacherStudentPath(studentId: string): string {
 /** Builds a teacher assessment results route for course and assessment identifiers. */
 export function getTeacherAssessmentResultsPath(courseId: string, assessmentId: string): string {
   return `${getTeacherCoursePath(courseId)}/assessments/${encodeURIComponent(assessmentId)}/results`;
+}
+
+/** Builds a super-admin per-teacher finance statement path, optionally preserving query filters. */
+export function getAdminFinanceTeacherPath(teacherId: string, search = ""): string {
+  const path = ROUTE_PATHS.adminFinanceTeacherDetail.replace(
+    ":teacherId",
+    encodeURIComponent(teacherId),
+  );
+  return search ? `${path}?${search}` : path;
 }

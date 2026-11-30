@@ -1,0 +1,101 @@
+{
+  "dashboard": {
+    "title": "الإدارة المالية",
+    "subtitle": "ملخص المبيعات وعمولة المنصة ونصيب المعلمين ودفتر القيود.",
+    "openStatement": "عرض كشف الحساب الكامل",
+    "viewDetails": "عرض التفاصيل",
+    "unavailable": "تقارير المالية غير متاحة حاليًا على الخادم المتصل.",
+    "errorTitle": "تعذر تحميل البيانات المالية",
+    "errorBody": "حدث خطأ أثناء جلب ملخص المالية. حاول مرة أخرى.",
+    "emptyPeriod": "لا توجد عمليات مسجلة في الفترة المختارة."
+  },
+  "filters": {
+    "today": "اليوم",
+    "last7Days": "آخر 7 أيام",
+    "last30Days": "آخر 30 يومًا",
+    "custom": "فترة مخصصة",
+    "from": "من تاريخ",
+    "to": "إلى تاريخ",
+    "invalidRange": "تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.",
+    "teacher": "المعلم",
+    "allTeachers": "جميع المعلمين",
+    "type": "نوع القيد",
+    "allTypes": "جميع الأنواع",
+    "studentSearch": "بحث باسم الطالب أو المعرف",
+    "orderNumber": "رقم الطلب",
+    "orderNumberPlaceholder": "مثال: ORD-2026-0001",
+    "reset": "إعادة ضبط الفلاتر"
+  },
+  "summary": {
+    "grossSales": "إجمالي المبيعات",
+    "platformFee": "عمولة المنصة",
+    "teachersShare": "نصيب المعلمين",
+    "ordersCount": "عدد الطلبات",
+    "averageOrderValue": "متوسط قيمة الطلب",
+    "approvalRate": "نسبة القبول",
+    "activeStudents": "الطلاب النشطون",
+    "percentValue": "{{value}}%"
+  },
+  "charts": {
+    "dailySalesTitle": "المبيعات اليومية",
+    "dailySalesSummary": "مخطط المبيعات اليومية في الفترة المختارة",
+    "dailySalesLegend": "المبيعات (ج.م)",
+    "registrationsTitle": "التسجيلات اليومية",
+    "registrationsSummary": "مخطط التسجيلات اليومية في الفترة المختارة",
+    "registrationsLegend": "تسجيلات جديدة",
+    "topTeachersTitle": "أعلى المعلمين مبيعًا",
+    "topTeachersSummary": "مخطط أعلى المعلمين حسب المبيعات",
+    "topTeachersLegend": "مبيعات المعلمين (ج.م)",
+    "salesBySystemTitle": "المبيعات حسب النظام التعليمي",
+    "salesBySystemSummary": "مخطط المبيعات حسب النظام التعليمي",
+    "salesBySystemLegend": "المبيعات حسب النظام (ج.م)",
+    "viewAsTable": "عرض كجدول",
+    "viewAsChart": "عرض كمخطط",
+    "dateColumn": "التاريخ",
+    "amountColumn": "المبلغ",
+    "countColumn": "العدد",
+    "teacherColumn": "المعلم",
+    "systemColumn": "النظام",
+    "loading": "جارٍ تحميل المخطط",
+    "empty": "لا توجد بيانات كافية لعرض المخطط في هذه الفترة."
+  },
+  "tables": {
+    "topTeachersTitle": "أعلى المعلمين",
+    "latestLedgerTitle": "أحدث قيود الدفتر",
+    "teacher": "المعلم",
+    "studentsCount": "عدد الطلاب",
+    "amount": "المبلغ",
+    "type": "النوع",
+    "orderNumber": "رقم الطلب",
+    "student": "الطالب",
+    "date": "التاريخ",
+    "ordersCount": "عدد الطلبات",
+    "lastOrder": "آخر طلب",
+    "readOnlyNote": "دفتر القيود للقراءة فقط ولا يمكن تعديل أو حذف أي قيد."
+  },
+  "entryTypes": {
+    "sale": "عملية بيع",
+    "platform_fee": "عمولة المنصة",
+    "teacher_share": "نصيب المعلم"
+  },
+  "statement": {
+    "title": "كشف الحساب المالي",
+    "subtitle": "تفصيل المبيعات حسب المعلم أو الطالب أو دفتر القيود (للقراءة فقط).",
+    "backToDashboard": "العودة إلى لوحة المالية",
+    "tabs": {
+      "teachers": "حسب المعلم",
+      "students": "حسب الطالب",
+      "ledger": "دفتر القيود"
+    },
+    "emptyLedger": "لا توجد قيود مطابقة لمعايير البحث الحالية.",
+    "emptyTeachers": "لا توجد مبيعات للمعلمين في هذه الفترة."
+  },
+  "teacherDetail": {
+    "title": "كشف حساب المعلم",
+    "backToStatement": "العودة إلى كشف الحساب",
+    "totalAmount": "إجمالي المبيعات",
+    "studentsCount": "عدد الطلاب",
+    "emptyStudents": "لا توجد مبيعات لطلاب هذا المعلم في الفترة المختارة.",
+    "tableLabel": "تفصيل مبيعات طلاب المعلم"
+  }
+}

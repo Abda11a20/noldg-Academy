@@ -119,6 +119,7 @@ export const authHandlers = [
     if (email === AUTH_SCENARIO_EMAILS.deviceBlocked)
       return authError("DEVICE_NOT_REGISTERED", 403);
     if (email === AUTH_SCENARIO_EMAILS.suspended) return authError("ACCOUNT_SUSPENDED", 403);
+    if (email === AUTH_SCENARIO_EMAILS.unverified) return authError("EMAIL_NOT_VERIFIED", 403);
     if (email === AUTH_SCENARIO_EMAILS.wrongPassword || body.password === "wrong-password") {
       return authError("INVALID_CREDENTIALS", 401);
     }

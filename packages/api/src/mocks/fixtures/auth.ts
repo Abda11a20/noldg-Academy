@@ -8,6 +8,7 @@ export const AUTH_SCENARIO_EMAILS = {
   admin: "admin@example.test",
   wrongPassword: "wrong-password@example.test",
   suspended: "suspended@example.test",
+  unverified: "unverified@example.test",
   deviceBlocked: "device-blocked@example.test",
   rateLimited: "rate-limited@example.test",
   emailTaken: "email-taken@example.test",

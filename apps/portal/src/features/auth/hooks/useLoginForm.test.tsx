@@ -1,5 +1,5 @@
 import { act, type PropsWithChildren } from "react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 import { renderHook } from "../../../shared/testing/render-hook";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
@@ -34,5 +34,18 @@ describe("useLoginForm", () => {
     await act(async () => hook.result.submit());
     expect(hook.result.errorKey).toBe("errors:auth.INVALID_CREDENTIALS");
     expect(hook.result.form.getValues("password")).toBe("");
+  });
+
+  it("sends an unverified account to email verification with its email", async () => {
+    const hook = renderHook(() => ({ login: useLoginForm(), location: useLocation() }), {
+      wrapper: RouterWrapper,
+    });
+    act(() => {
+      hook.result.login.form.setValue("email", "unverified@example.test");
+      hook.result.login.form.setValue("password", "Aa1!pass");
+    });
+    await act(async () => hook.result.login.submit());
+    expect(hook.result.location.pathname).toBe("/verify-email");
+    expect(hook.result.location.state).toMatchObject({ email: "unverified@example.test" });
   });
 });

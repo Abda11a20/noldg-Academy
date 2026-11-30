@@ -16,6 +16,7 @@ interface LoginFailureContext {
   cooldown: ReturnType<typeof useCooldown>;
   navigate: ReturnType<typeof useNavigate>;
   clearPassword: () => void;
+  email: string;
 }
 
 function retryAfterSeconds(error: AppError): number {
@@ -26,10 +27,12 @@ function retryAfterSeconds(error: AppError): number {
 }
 
 async function handleLoginFailure(context: LoginFailureContext): Promise<void> {
-  const { error, state, cooldown, navigate, clearPassword } = context;
+  const { error, state, cooldown, navigate, clearPassword, email } = context;
   state.onFailure(error);
   if (error instanceof AppError && error.code === "DEVICE_NOT_REGISTERED")
     await navigate(ROUTE_PATHS.deviceBlocked, { replace: true });
+  if (error instanceof AppError && error.code === "EMAIL_NOT_VERIFIED")
+    await navigate(ROUTE_PATHS.verifyEmail, { replace: true, state: { email } });
   if (error instanceof AppError && error.code === "ACCOUNT_SUSPENDED")
     await navigate(ROUTE_PATHS.accountSuspended, { replace: true });
   if (error instanceof AppError && error.status === 429)
@@ -63,6 +66,7 @@ export function useLoginForm() {
         state,
         cooldown,
         navigate,
+        email: values.email,
         clearPassword: () => form.setValue("password", "", { shouldValidate: false }),
       });
     } finally {

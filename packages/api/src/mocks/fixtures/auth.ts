@@ -35,6 +35,8 @@ export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
     status: "active",
     email: AUTH_SCENARIO_EMAILS.student,
     emailVerified: true,
+    phone: "+201011112222",
+    parentPhone: "+201099998888",
     trackId: "track-secondary-1",
   },
   [AUTH_SCENARIO_EMAILS.teacher]: {
@@ -44,6 +46,8 @@ export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
     status: "active",
     email: AUTH_SCENARIO_EMAILS.teacher,
     emailVerified: true,
+    phone: "+201022223333",
+    bio: "Secondary mathematics teacher with 8 years of experience.",
     applicationStatus: "pending",
   },
   [AUTH_SCENARIO_EMAILS.approvedTeacher]: {
@@ -53,6 +57,8 @@ export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
     status: "active",
     email: AUTH_SCENARIO_EMAILS.approvedTeacher,
     emailVerified: true,
+    phone: "+201033334444",
+    bio: "Physics and calculus specialist for secondary grades.",
     applicationStatus: "approved",
   },
   [AUTH_SCENARIO_EMAILS.rejectedTeacher]: {
@@ -62,6 +68,8 @@ export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
     status: "active",
     email: AUTH_SCENARIO_EMAILS.rejectedTeacher,
     emailVerified: true,
+    phone: "+201044445555",
+    bio: "Arabic literature instructor.",
     applicationStatus: "rejected",
     rejectionReason: "Please add more teaching experience.",
   },
@@ -72,6 +80,7 @@ export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
     status: "active",
     email: AUTH_SCENARIO_EMAILS.admin,
     emailVerified: true,
+    phone: "+201055556666",
   },
 };
 

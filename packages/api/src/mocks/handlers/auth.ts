@@ -14,6 +14,13 @@ import {
   mockPendingTeacherState,
   resetMockActiveStudentSession,
 } from "../state";
+import {
+  applyMockProfileOverride,
+  createMockStudentDeviceRequest,
+  getMockLatestDeviceRequest,
+  resetAccountMockState,
+} from "./account-store";
+import { pushMockNotification } from "./notifications-store";
 
 let activeUserEmail: string | undefined;
 let registrationEmail: string | undefined;
@@ -21,8 +28,12 @@ let registrationName: string | undefined;
 let registrationPhone: string | undefined;
 let registrationTrackId: string | undefined;
 let registrationRole: "student" | "teacher" = "student";
-let deviceRequestCreated = false;
 let refreshShouldFail = false;
+
+/** Exposes the active mocked session email for cross-handler profile updates. */
+export function getActiveMockUserEmail(): string | undefined {
+  return activeUserEmail ?? registrationEmail;
+}
 
 /** Resets per-browser mock session state between isolated test requests. */
 export function resetAuthMockState(): void {
@@ -32,9 +43,9 @@ export function resetAuthMockState(): void {
   registrationPhone = undefined;
   registrationTrackId = undefined;
   registrationRole = "student";
-  deviceRequestCreated = false;
   refreshShouldFail = false;
   resetMockActiveStudentSession();
+  resetAccountMockState();
 }
 
 function authError(code: string, status: number, details?: unknown, retryAfterSeconds?: number) {
@@ -73,9 +84,10 @@ function userForEmail(email: string) {
     };
   }
   const user = MOCK_AUTH_USERS[email] ?? registeredStudentForEmail(email);
-  if (email !== AUTH_SCENARIO_EMAILS.teacher) return user;
+  const resolved = applyMockProfileOverride(user);
+  if (email !== AUTH_SCENARIO_EMAILS.teacher) return resolved;
   return {
-    ...user,
+    ...resolved,
     applicationStatus: mockPendingTeacherState.status,
     ...(mockPendingTeacherState.rejectionReason
       ? { rejectionReason: mockPendingTeacherState.rejectionReason }
@@ -219,19 +231,18 @@ export const authHandlers = [
       return authError("UNAUTHORIZED", 401);
     }
     const body = (await request.json()) as { reason?: string };
-    deviceRequestCreated = true;
-    return HttpResponse.json(
-      {
-        id: "device-request-id",
-        status: "pending",
-        ...(body.reason ? { reason: body.reason } : {}),
-      },
-      { status: 201 },
-    );
+    const created = createMockStudentDeviceRequest(body.reason);
+    pushMockNotification({
+      type: "device_change_requested",
+      title: "طلب تغيير جهاز جديد",
+      body: body.reason ?? "قدّم طالب طلب تغيير جهاز للمراجعة.",
+      data: { requestId: created.id, newDeviceLabel: created.newDeviceLabel ?? "New device" },
+      entityId: created.id,
+    });
+    return HttpResponse.json(created, { status: 201 });
   }),
-  http.get(`${API_BASE_URL}/devices/change-requests/me`, () =>
-    deviceRequestCreated
-      ? HttpResponse.json({ id: "device-request-id", status: "pending" })
-      : authError("DEVICE_NOT_REGISTERED", 404),
-  ),
+  http.get(`${API_BASE_URL}/devices/change-requests/me`, () => {
+    const latest = getMockLatestDeviceRequest();
+    return latest ? HttpResponse.json(latest) : authError("DEVICE_NOT_REGISTERED", 404);
+  }),
 ];

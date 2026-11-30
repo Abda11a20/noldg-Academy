@@ -11,8 +11,8 @@ import {
 } from "@noldg/ui";
 import type { AuthUser } from "@noldg/api/contracts/auth";
 
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-export const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
 
 export interface ProfileDraft {

@@ -14,7 +14,7 @@ import {
   prependNotificationToCache,
 } from "./notification-cache";
 
-export const POLLING_FALLBACK_INTERVAL_MS = 60_000;
+const POLLING_FALLBACK_INTERVAL_MS = 60_000;
 
 interface E2eNotificationsBridge {
   emit: (item: NotificationItem) => void;

@@ -209,6 +209,12 @@ const routes: RouteObject[] = [
         })),
       ),
       lazyRoute(
+        "earnings",
+        lazyWithNamespace("teacherEarnings", async () => ({
+          Component: (await import("../features/teacher-earnings")).TeacherEarningsPage,
+        })),
+      ),
+      lazyRoute(
         "courses/:courseId/assessments/:assessmentId/:action?/:attemptId?",
         lazyWithNamespace("assessments", async () => ({
           Component: (await import("./AssessmentRouteDispatcher")).AssessmentRouteDispatcher,

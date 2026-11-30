@@ -1,0 +1,35 @@
+{
+  "title": "Earnings",
+  "subtitle": "Server-computed sales summary, platform fee, and net earnings per sale.",
+  "unavailable": "Teacher earnings are not enabled on the connected backend.",
+  "errorTitle": "Could not load earnings",
+  "errorBody": "An error occurred while loading your earnings report. Please try again.",
+  "empty": "No sales were recorded during the selected period.",
+  "filters": {
+    "today": "Today",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "custom": "Custom range",
+    "from": "From date",
+    "to": "To date",
+    "invalidRange": "End date must be on or after the start date.",
+    "course": "Course",
+    "allCourses": "All courses"
+  },
+  "summary": {
+    "grossSales": "Gross sales",
+    "platformFee": "Platform fee",
+    "commissionApplied": "Commission applied: {{percent}}%",
+    "netAmount": "Net earnings"
+  },
+  "table": {
+    "label": "Teacher earnings sales table",
+    "orderNumber": "Order number",
+    "student": "Student",
+    "product": "Product",
+    "amount": "Amount",
+    "fee": "Fee",
+    "net": "Net",
+    "date": "Date"
+  }
+}

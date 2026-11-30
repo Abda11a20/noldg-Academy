@@ -117,8 +117,49 @@ describe("AdminStudentDetailPage", () => {
     await waitFor(() => expect(screen.queryByText("Chrome on Android")).toBeNull());
   });
 
-  it("renders 404 state for a nonexistent student", async () => {
+  it("renders 404, 403, 500, empty devices, and capability-off states cleanly", async () => {
     renderDetail("missing-student");
     expect(await screen.findByText("Student not found")).toBeTruthy();
+    cleanup();
+
+    // Student with zero devices + deviceRevoke capability off
+    renderDetail("student-tarek");
+    expect(await screen.findByText(/No devices are currently registered/i)).toBeTruthy();
+    cleanup();
+
+    const origRevoke = capabilities.deviceRevoke;
+    capabilities.deviceRevoke = false;
+    renderDetail("student-id");
+    expect(await screen.findByText(/Device revocation is not available/i)).toBeTruthy();
+    capabilities.deviceRevoke = origRevoke;
+    cleanup();
+
+    const origAdminStudents = capabilities.adminStudents;
+    capabilities.adminStudents = false;
+    renderDetail("student-id");
+    expect(await screen.findByText(/not available against the connected server/i)).toBeTruthy();
+    capabilities.adminStudents = origAdminStudents;
+    cleanup();
+
+    nodeServer.use(
+      http.get(`${API_BASE_URL}/admin/students/:id`, () =>
+        HttpResponse.json({ error: { code: "FORBIDDEN" } }, { status: 403 }),
+      ),
+    );
+    renderDetail("student-id");
+    expect(await screen.findByText("Access denied")).toBeTruthy();
+    cleanup();
+
+    nodeServer.use(
+      http.get(`${API_BASE_URL}/admin/students/:id`, () =>
+        HttpResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 500 }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderDetail("student-id");
+    expect(await screen.findByText("Could not load students")).toBeTruthy();
+    nodeServer.resetHandlers();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("heading", { name: "Mona Ali" })).toBeTruthy();
   });
 });

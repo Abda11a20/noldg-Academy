@@ -85,5 +85,34 @@ describe("AdminDeviceRequestsPage", () => {
     renderPage(<AdminDeviceRequestsPage />, undefined, ["/admin/device-requests"]);
     expect(await screen.findByText(/not available against the connected server/i)).toBeTruthy();
     capabilities.adminDeviceRequests = original;
+    cleanup();
+
+    // Search + rejected tab detail view + 403 and 500 error states
+    renderPage(<AdminDeviceRequestsPage />, undefined, ["/admin/device-requests?status=rejected"]);
+    expect(await screen.findByText("Tarek Samir")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Review request" }));
+    expect(await screen.findByText(/Device sharing is not permitted/i)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    const search = screen.getByLabelText("Search requests");
+    await user.type(search, "nobody-matches-xyz");
+    expect(await screen.findByText("No requests in this tab")).toBeTruthy();
+    cleanup();
+
+    nodeServer.use(
+      http.get(`${API_BASE_URL}/admin/device-change-requests`, () =>
+        HttpResponse.json({ error: { code: "FORBIDDEN" } }, { status: 403 }),
+      ),
+    );
+    renderPage(<AdminDeviceRequestsPage />, undefined, ["/admin/device-requests"]);
+    expect(await screen.findByText("Access denied")).toBeTruthy();
+    cleanup();
+
+    nodeServer.use(
+      http.get(`${API_BASE_URL}/admin/device-change-requests`, () =>
+        HttpResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 500 }),
+      ),
+    );
+    renderPage(<AdminDeviceRequestsPage />, undefined, ["/admin/device-requests"]);
+    expect(await screen.findByText("Could not load device change requests")).toBeTruthy();
   });
 });

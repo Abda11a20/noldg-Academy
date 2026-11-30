@@ -2,6 +2,7 @@ import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "@noldg/api/constants/http";
+import { capabilities } from "@noldg/api/config/capabilities";
 import {
   http,
   HttpResponse,
@@ -106,9 +107,31 @@ describe("NotificationsPage", () => {
         markButtons.length,
       ),
     );
+
+    // Filter by URL params, reset filters, and mark all as read
+    cleanup();
+    renderPage(<NotificationsPage />, undefined, [
+      "/student/notifications?unread=true&type=order_completed",
+    ]);
+    expect(await screen.findByRole("button", { name: "Reset filters" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Mark all as read" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Mark all as read" })).toBeNull(),
+    );
+
+    // Capability-off SSE notice
+    cleanup();
+    const origSse = capabilities.notificationsSse;
+    capabilities.notificationsSse = false;
+    renderPage(<NotificationsPage />, undefined, ["/student/notifications"]);
+    expect(await screen.findByText(/checking for new notifications every minute/i)).toBeTruthy();
+    capabilities.notificationsSse = origSse;
   });
 
-  it("renders empty, error, and 403 forbidden states cleanly", async () => {
+  it("renders empty, error with retry, and 403 forbidden states cleanly", async () => {
+    const user = userEvent.setup();
     nodeServer.use(
       http.get(`${API_BASE_URL}/notifications`, () =>
         HttpResponse.json({ items: [], page: 1, pageSize: 20, total: 0, unreadCount: 0 }),
@@ -134,5 +157,8 @@ describe("NotificationsPage", () => {
     );
     renderPage(<NotificationsPage />, undefined, ["/student/notifications"]);
     expect(await screen.findByText("Could not load notifications")).toBeTruthy();
+    nodeServer.resetHandlers();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("إشعار صيانة مجدولة")).toBeTruthy();
   });
 });

@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderPage } from "../../../shared/testing/render-page";
 import i18n from "../../../shared/i18n";
@@ -35,8 +35,10 @@ describe("live mode with browse capabilities off", () => {
     browseCapabilities.teacherBrowseFilters = false;
   });
 
-  it("keeps the capability notice and disables the track and filter controls", () => {
-    renderPage(<TeachersPage />);
+  it("keeps the capability notice and disables the track and filter controls", async () => {
+    await act(async () => {
+      renderPage(<TeachersPage />);
+    });
     expect(screen.getByText(/cannot filter by school track/)).toBeTruthy();
     expect(screen.getByText(/Some filters are unavailable/)).toBeTruthy();
     expect((control("School track") as HTMLButtonElement).disabled).toBe(true);
@@ -50,10 +52,12 @@ describe("live mode with browse capabilities off", () => {
     );
   });
 
-  it("enables the same controls when the capabilities are on", () => {
+  it("enables the same controls when the capabilities are on", async () => {
     browseCapabilities.studentTrackFilter = true;
     browseCapabilities.teacherBrowseFilters = true;
-    renderPage(<TeachersPage />);
+    await act(async () => {
+      renderPage(<TeachersPage />);
+    });
     expect(screen.queryByText(/cannot filter by school track/)).toBeNull();
     expect(screen.queryByText(/Some filters are unavailable/)).toBeNull();
     expect((control("School track") as HTMLButtonElement).disabled).toBe(false);

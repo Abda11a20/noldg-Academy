@@ -47,7 +47,7 @@ async function expectAccessible(page: Page) {
         }>;
       };
     }
-    const result = await (window as AxeWindow).axe.run();
+    const result = await (window as unknown as AxeWindow).axe.run();
     return result.violations.map(({ id, nodes }) => ({
       id,
       nodes: nodes.map((node) => node.failureSummary ?? ""),
@@ -151,12 +151,12 @@ test("student, teacher, and admin login redirects by role", async ({ page }) => 
         ).toBeVisible();
         await expectAccessible(page);
       } else {
-        await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Teacher dashboard" })).toBeVisible();
         await expectAccessible(page);
         await page.screenshot({ path: resolve(screenshots, "f2-teacher.png"), fullPage: true });
       }
     } else {
-      await expect(page.getByRole("heading", { name: /Welcome|Signed in as/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /Welcome|Admin dashboard/ })).toBeVisible();
       await expectAccessible(page);
       if (account.role === "Administrator") {
         await page.screenshot({ path: resolve(screenshots, "f2-admin.png"), fullPage: true });

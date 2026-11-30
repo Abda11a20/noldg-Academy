@@ -42,15 +42,11 @@ export function Topbar({
         ) : null}
         {userMenuSlot ? <div className="md:hidden">{userMenuSlot}</div> : null}
         {onLogout && logoutLabel ? (
-          <Button
-            className="hidden md:inline-flex"
-            loading={loggingOut}
-            onClick={onLogout}
-            size="sm"
-            variant="ghost"
-          >
-            {logoutLabel}
-          </Button>
+          <span className="hidden md:inline-flex">
+            <Button loading={loggingOut} onClick={onLogout} size="sm" variant="ghost">
+              {logoutLabel}
+            </Button>
+          </span>
         ) : null}
         <span className="hidden md:inline-flex">{languageSwitchSlot}</span>
       </div>

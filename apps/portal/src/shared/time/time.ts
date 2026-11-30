@@ -226,3 +226,17 @@ export function formatRemainingFromServer(target: string, serverNow: string): st
   const minutes = Math.floor((remainingSeconds % 3600) / 60);
   return `${hours}:${String(minutes).padStart(2, "0")}`;
 }
+
+/** Formats a server-supplied duration in seconds as a compact display string (never computes business rules). */
+export function formatDurationFromSeconds(seconds: number, locale = "en-EG"): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const arabic = locale.startsWith("ar");
+  if (safe < 60) return arabic ? "أقل من دقيقة" : "< 1m";
+  const totalMinutes = Math.floor(safe / 60);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return arabic ? `${days} ي ${hours} س` : `${days}d ${hours}h`;
+  if (hours > 0) return arabic ? `${hours} س ${minutes} د` : `${hours}h ${minutes}m`;
+  return arabic ? `${minutes} د` : `${minutes}m`;
+}

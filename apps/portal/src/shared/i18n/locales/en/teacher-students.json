@@ -1,0 +1,132 @@
+{
+  "common": {
+    "notAvailable": "—",
+    "retry": "Retry",
+    "backToStudents": "Back to students",
+    "openDetail": "View details",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm"
+  },
+  "list": {
+    "title": "My students",
+    "subtitle": "Students enrolled in your courses. Contact details stay private.",
+    "unavailable": "The teacher students list is currently unavailable on this server.",
+    "searchLabel": "Search by student name",
+    "searchPlaceholder": "Search student display name…",
+    "courseFilterLabel": "Course",
+    "allCourses": "All courses",
+    "activityFilterLabel": "Activity",
+    "allActivity": "All activity",
+    "tableLabel": "Enrolled students",
+    "columns": {
+      "student": "Student",
+      "track": "Track",
+      "courses": "Courses",
+      "activity": "Activity",
+      "lastActivity": "Last activity",
+      "actions": "Details"
+    },
+    "activity": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "emptyTitle": "No students found",
+    "emptyBody": "Students who purchase or receive a grant for your courses will appear here.",
+    "emptyFilteredTitle": "No matching students",
+    "emptyFilteredBody": "Try clearing your search or changing the course and activity filters.",
+    "clearFilters": "Clear filters",
+    "errorTitle": "Could not load students",
+    "errorBody": "Please try again in a moment.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "You do not have permission to view this students list."
+  },
+  "detail": {
+    "title": "Student profile",
+    "unavailable": "Student details are currently unavailable on this server.",
+    "lastActivity": "Last activity: {{time}}",
+    "noActivityYet": "No recent activity recorded",
+    "notFoundTitle": "Student not found",
+    "notFoundBody": "This student is not enrolled in any of your courses.",
+    "errorTitle": "Could not load student details",
+    "errorBody": "Please try again in a moment.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "You can only view students enrolled in your own courses.",
+    "progress": {
+      "title": "Course progress",
+      "listLabel": "Progress by course",
+      "lessonsCount": "{{watched}} of {{available}} lessons watched",
+      "emptyTitle": "No course progress yet",
+      "emptyBody": "Progress will appear once the student starts watching lessons."
+    },
+    "assessments": {
+      "title": "Assessments with you",
+      "quizzes": "Quizzes",
+      "exams": "Exams",
+      "homework": "Homework",
+      "score": "{{score}} / {{total}} ({{percent}}%)",
+      "emptyTitle": "No assessment submissions yet",
+      "emptyBody": "Completed quizzes, exams, and homework in your courses will appear here."
+    },
+    "purchases": {
+      "title": "Purchases with you",
+      "tableLabel": "Student purchases with this teacher",
+      "columns": {
+        "order": "Order",
+        "product": "Product",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date"
+      },
+      "statuses": {
+        "awaiting_payment": "Awaiting payment",
+        "pending_review": "Pending review",
+        "completed": "Completed",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "emptyTitle": "No purchases yet",
+      "emptyBody": "Paid orders from this student for your products will appear here."
+    },
+    "grants": {
+      "title": "Free access grants",
+      "grantAction": "Grant free access",
+      "unavailable": "Free access grants are currently unavailable on this server.",
+      "badge": "Teacher grant",
+      "grantedAt": "Granted on {{time}}",
+      "emptyTitle": "No free grants yet",
+      "emptyBody": "Grant complimentary access to one of your lessons or packages when needed.",
+      "errorTitle": "Could not load grants",
+      "errorBody": "Please try again in a moment."
+    }
+  },
+  "grantDialog": {
+    "title": "Grant free access",
+    "description": "Select one of your own products and provide a reason for granting complimentary access to {{student}}.",
+    "searchLabel": "Filter your products",
+    "searchPlaceholder": "Search lesson or package…",
+    "productGroupLabel": "Your products",
+    "productType": {
+      "lesson": "Lesson",
+      "package": "Package"
+    },
+    "noProducts": "No matching products found.",
+    "productsError": "Could not load your products.",
+    "reasonLabel": "Reason for free grant",
+    "reasonPlaceholder": "Explain why you are granting free access (at least 3 characters)…",
+    "reasonHelper": "Required. Minimum 3 characters.",
+    "reasonTooShort": "Enter a reason of at least 3 characters.",
+    "selectProductError": "Select a product to grant.",
+    "continueAction": "Review grant",
+    "confirmTitle": "Confirm free access grant",
+    "confirmBody": "Grant {{student}} free access to {{product}}? Reason: {{reason}}",
+    "confirmAction": "Confirm grant",
+    "successToast": "Free access granted successfully.",
+    "errors": {
+      "alreadyExists": "This student already has access to this product.",
+      "notOwned": "You can only grant access to your own products.",
+      "studentNotFound": "This student account could not be found.",
+      "generic": "Could not grant free access. Please try again."
+    }
+  }
+}

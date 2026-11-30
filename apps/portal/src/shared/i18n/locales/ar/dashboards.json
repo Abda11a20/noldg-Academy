@@ -1,0 +1,169 @@
+{
+  "common": {
+    "lastUpdated": "آخر تحديث: {{time}}",
+    "refresh": "تحديث",
+    "open": "فتح",
+    "viewAll": "عرض الكل",
+    "notAvailableShort": "—",
+    "forbiddenTitle": "غير مصرح بالوصول",
+    "forbiddenBody": "لا تملك صلاحية عرض لوحة التحكم هذه.",
+    "errorTitle": "تعذر تحميل لوحة التحكم",
+    "errorBody": "حدث خطأ أثناء تحميل البيانات. حاول مرة أخرى."
+  },
+  "student": {
+    "welcome": "مرحبًا، {{name}}",
+    "subtitle": "ملخص دروسك وتقييماتك ومشترياتك في مكان واحد.",
+    "unavailable": "لوحة تحكم الطالب غير متاحة حاليًا على الخادم المتصل.",
+    "findTeachersAction": "تصفح المعلمين",
+    "viewLessonsAction": "عرض دروسي",
+    "stats": {
+      "lessonsWatched": "الحصص المشاهدة",
+      "lessonsAvailableNow": "الحصص المتاحة الآن",
+      "avgQuizPercent": "متوسط الكويزات",
+      "avgExamPercent": "متوسط الامتحانات",
+      "examsSummary": "امتحانات مؤداة: {{taken}} · غير مؤداة: {{notTaken}}"
+    },
+    "continueWatching": {
+      "title": "واصل المشاهدة",
+      "listLabel": "قائمة مواصلة المشاهدة",
+      "windowEnds": "تنتهي النافذة: {{time}}",
+      "emptyTitle": "لا توجد حصص قيد المشاهدة",
+      "emptyBody": "ابدأ مشاهدة إحدى حصصك المتاحة أو تصفح المعلمين."
+    },
+    "endingSoon": {
+      "title": "حصص تنتهي قريبًا",
+      "subtitle": "حصص مملوكة تنتهي نافذتها خلال 48 ساعة ولم تكتمل مشاهدتها بعد.",
+      "emptyTitle": "لا توجد حصص تنتهي قريبًا",
+      "emptyBody": "جميع حصصك الحالية لها وقت كافٍ."
+    },
+    "openOrders": {
+      "title": "الطلبات المفتوحة",
+      "expiresAt": "تنتهي المهلة: {{time}}",
+      "emptyTitle": "لا توجد طلبات مفتوحة",
+      "emptyBody": "تصفح المعلمين والباقات لإنشاء طلب جديد."
+    },
+    "upcomingAssessments": {
+      "title": "التقييمات القادمة والمتاحة",
+      "windowEnds": "يُغلق: {{time}}",
+      "emptyTitle": "لا توجد تقييمات قادمة",
+      "emptyBody": "ستظهر الامتحانات والواجبات القادمة هنا."
+    },
+    "recentResults": {
+      "title": "أحدث النتائج",
+      "score": "{{score}} / {{total}} ({{percent}}%)",
+      "emptyTitle": "لا توجد نتائج مرئية بعد",
+      "emptyBody": "ستظهر نتائج تقييماتك المصححة هنا فور إتاحتها."
+    },
+    "myTeachers": {
+      "title": "معلموك",
+      "newLessons": "{{count}} حصص جديدة",
+      "emptyTitle": "لم تشترك مع معلمين بعد",
+      "emptyBody": "اكتشف المعلمين المناسبين لمسارك الدراسي."
+    }
+  },
+  "teacher": {
+    "title": "لوحة المعلم",
+    "subtitle": "متابعة الطلاب والمبيعات والحصص والتقييمات والتنبيهات.",
+    "unavailable": "لوحة تحكم المعلم غير متاحة حاليًا على الخادم المتصل.",
+    "openCoursesAction": "فتح كورساتي",
+    "filters": {
+      "courseLabel": "الكورس",
+      "allCourses": "كل الكورسات",
+      "periodLabel": "الفترة الزمنية",
+      "periods": {
+        "today": "اليوم",
+        "7d": "آخر 7 أيام",
+        "30d": "آخر 30 يومًا"
+      }
+    },
+    "stats": {
+      "students": "إجمالي الطلاب",
+      "newStudents": "جدد في الفترة: {{count}}",
+      "grossSales": "إجمالي المبيعات",
+      "platformFee": "عمولة المنصة: {{amount}}",
+      "netAmount": "صافي المبيعات",
+      "publishedLessons": "الحصص المنشورة",
+      "assessmentsCounts": "امتحانات: {{exams}} · واجبات: {{homework}}",
+      "rating": "متوسط التقييم",
+      "ratingCount": "{{count}} تقييمات",
+      "notEnoughRatings": "لا توجد تقييمات كافية بعد"
+    },
+    "alerts": {
+      "title": "التنبيهات",
+      "listLabel": "قائمة تنبيهات المعلم",
+      "emptyTitle": "لا توجد تنبيهات نشطة",
+      "emptyBody": "كل الحصص والتقييمات تعمل بسلاسة.",
+      "types": {
+        "video_failed": "فشلت معالجة فيديو الحصة: {{title}}",
+        "video_purge_soon": "سيُحذف فيديو الحصة قريبًا: {{title}}",
+        "assessment_closing_soon": "تقييم يوشك على الإغلاق: {{title}}",
+        "orders_pending": "توجد طلبات قيد المراجعة لطلابك"
+      }
+    },
+    "currentLessons": {
+      "title": "الحصص الحالية",
+      "viewers": "{{count}} مشاهد",
+      "windowEnds": "تنتهي: {{time}}",
+      "emptyTitle": "لا توجد حصص حالية",
+      "emptyBody": "أنشئ حصة جديدة من صفحة كورساتك."
+    },
+    "latestSales": {
+      "title": "أحدث المبيعات",
+      "tableLabel": "جدول أحدث المبيعات",
+      "columns": {
+        "student": "الطالب",
+        "product": "المنتج",
+        "amount": "المبلغ",
+        "fee": "العمولة",
+        "net": "الصافي",
+        "date": "التاريخ"
+      },
+      "emptyTitle": "لا توجد مبيعات في هذه الفترة",
+      "emptyBody": "ستظهر المبيعات المكتملة هنا."
+    },
+    "lessonPerformance": {
+      "title": "أداء الحصص",
+      "listLabel": "قائمة أداء الحصص",
+      "quizAvg": "متوسط الكويز: {{percent}}%",
+      "noQuiz": "بدون كويز",
+      "emptyTitle": "لا توجد بيانات أداء بعد",
+      "emptyBody": "ستظهر نسب الوصول لعتبة المشاهدة هنا."
+    },
+    "recentAssessments": {
+      "title": "أحدث نتائج التقييمات",
+      "submitted": "تم التسليم: {{count}}",
+      "average": "المتوسط: {{percent}}%",
+      "emptyTitle": "لا توجد نتائج تقييمات بعد",
+      "emptyBody": "ستظهر نتائج الامتحانات والواجبات هنا."
+    }
+  },
+  "admin": {
+    "title": "لوحة الإدارة",
+    "subtitle": "مؤشرات الطوابير التشغيلية ونشاط اليوم وسرعة المراجعة.",
+    "unavailable": "لوحة تحكم الإدارة غير متاحة حاليًا على الخادم المتصل.",
+    "counters": {
+      "ordersAwaiting": "طلبات بانتظار المراجعة",
+      "oldestAge": "أقدم طلب منذ: {{duration}}",
+      "ordersExpiringSoon": "طلبات تنتهي خلال 6 ساعات",
+      "teacherApplicationsPending": "طلبات انضمام معلمين معلقة",
+      "deviceRequestsPending": "طلبات تغيير أجهزة معلقة",
+      "openQueue": "فتح الطابور"
+    },
+    "today": {
+      "title": "نشاط اليوم",
+      "registrations": "التسجيلات الجديدة",
+      "ordersCreated": "الطلبات المنشأة",
+      "ordersApproved": "الطلبات المقبولة",
+      "ordersRejected": "الطلبات المرفوضة",
+      "averageReview": "متوسط زمن المراجعة"
+    },
+    "shortcuts": {
+      "title": "اختصارات سريعة",
+      "orders": "طابور الطلبات",
+      "teachers": "طلبات المعلمين",
+      "students": "إدارة الطلاب",
+      "deviceRequests": "طلبات الأجهزة",
+      "academic": "الهيكل الدراسي"
+    }
+  }
+}

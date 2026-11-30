@@ -7,4 +7,6 @@ export const studentBrowseQueryKeys = {
   list: (query: BrowseTeacherQuery) => [...studentBrowseQueryKeys.lists(), query] as const,
   details: () => [...studentBrowseQueryKeys.all, "detail"] as const,
   detail: (teacherId: string) => [...studentBrowseQueryKeys.details(), teacherId] as const,
+  myRating: (teacherId: string) =>
+    [...studentBrowseQueryKeys.details(), teacherId, "my-rating"] as const,
 };

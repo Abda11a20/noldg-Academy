@@ -7,6 +7,7 @@ import { AUTH_LOGOUT_EVENT } from "@noldg/api/auth/events";
 import type { NotificationItem } from "@noldg/api/contracts/notifications";
 import { subscribeNotificationStream, type SseConnectionState } from "@noldg/api/realtime";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
+import { invalidateDashboardsForNotification } from "../../../shared/dashboards/dashboard-query-keys";
 import { formatNotificationText } from "../utils/format-notification";
 import {
   HIGH_VALUE_TOAST_TYPES,
@@ -113,6 +114,7 @@ export function useNotificationsStream() {
       seenIdsRef.current.add(item.id);
       const inserted = prependNotificationToCache(queryClient, item);
       if (!inserted) return;
+      invalidateDashboardsForNotification(queryClient, item.type);
       const formatted = formatNotificationText(item, t);
       setAnnouncement(t("newAnnouncement", { title: formatted.title }));
       if (HIGH_VALUE_TOAST_TYPES.has(item.type)) {

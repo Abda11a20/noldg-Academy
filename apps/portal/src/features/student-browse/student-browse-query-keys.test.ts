@@ -10,5 +10,11 @@ describe("studentBrowseQueryKeys", () => {
       "detail",
       "teacher-1",
     ]);
+    expect(studentBrowseQueryKeys.myRating("teacher-1")).toEqual([
+      "student-browse",
+      "detail",
+      "teacher-1",
+      "my-rating",
+    ]);
   });
 });

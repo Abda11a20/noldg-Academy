@@ -23,6 +23,9 @@ export const ROUTE_PATHS = {
   studentPurchaseDetail: "/student/purchases/:orderId",
   studentNotifications: "/student/notifications",
   teacher: "/teacher",
+  teacherCourses: "/teacher/courses",
+  teacherStudents: "/teacher/students",
+  teacherStudentDetail: "/teacher/students/:studentId",
   teacherQuestions: "/teacher/questions",
   teacherCourse: "/teacher/courses/:courseId",
   teacherLessonNew: "/teacher/courses/:courseId/lessons/new",
@@ -121,4 +124,14 @@ export function getAdminTeacherApplicationPath(applicationId: string): string {
     ":applicationId",
     encodeURIComponent(applicationId),
   );
+}
+
+/** Builds a teacher student detail route for an opaque student identifier. */
+export function getTeacherStudentPath(studentId: string): string {
+  return ROUTE_PATHS.teacherStudentDetail.replace(":studentId", encodeURIComponent(studentId));
+}
+
+/** Builds a teacher assessment results route for course and assessment identifiers. */
+export function getTeacherAssessmentResultsPath(courseId: string, assessmentId: string): string {
+  return `${getTeacherCoursePath(courseId)}/assessments/${encodeURIComponent(assessmentId)}/results`;
 }

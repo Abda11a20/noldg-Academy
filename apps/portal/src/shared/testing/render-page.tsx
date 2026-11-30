@@ -19,10 +19,13 @@ export function renderPage(
   children: ReactNode,
   options?: Omit<RenderOptions, "wrapper">,
   initialEntries?: string[],
+  customQueryClient?: QueryClient,
 ) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
-  });
+  const queryClient =
+    customQueryClient ??
+    new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
+    });
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>

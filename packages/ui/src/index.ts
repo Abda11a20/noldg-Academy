@@ -16,6 +16,7 @@ export { Container, type ContainerProps } from "./components/layout/Container";
 export { Stack, type StackProps } from "./components/layout/Stack";
 export { Inline, type InlineProps } from "./components/layout/Inline";
 export { Grid, type GridProps } from "./components/layout/Grid";
+export { StatGrid, type StatGridProps } from "./components/layout/StatGrid";
 export { Topbar, type TopbarProps } from "./components/navigation/Topbar";
 export {
   NotificationBell,
@@ -75,6 +76,11 @@ export {
   type SelectedFile,
 } from "./components/forms/FileDropzone";
 export { Alert, type AlertProps } from "./components/feedback/Alert";
+export {
+  AlertList,
+  type AlertListItem,
+  type AlertListProps,
+} from "./components/feedback/AlertList";
 export { Countdown, type CountdownProps } from "./components/feedback/Countdown";
 export { StatusBadge, type StatusBadgeProps } from "./components/feedback/StatusBadge";
 export { Badge, type BadgeProps } from "./components/feedback/Badge";
@@ -113,6 +119,11 @@ export { CardHeader, type CardHeaderProps } from "./components/data-display/Card
 export { CardBody, type CardBodyProps } from "./components/data-display/CardBody";
 export { CardFooter, type CardFooterProps } from "./components/data-display/CardFooter";
 export { StatCard, type StatCardProps } from "./components/data-display/StatCard";
+export {
+  ProgressList,
+  type ProgressListItem,
+  type ProgressListProps,
+} from "./components/data-display/ProgressList";
 export { Avatar, type AvatarProps } from "./components/data-display/Avatar";
 export { Stars, type StarsProps } from "./components/data-display/Stars";
 export {

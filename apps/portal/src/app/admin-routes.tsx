@@ -32,9 +32,9 @@ export const adminRouteObject: RouteObject = {
   children: [
     {
       index: true,
-      lazy: async () => ({
-        Component: (await import("../features/auth/pages/RoleLandingPage")).RoleLandingPage,
-      }),
+      lazy: lazyWithNamespace("dashboards", async () => ({
+        Component: (await import("../features/dashboards")).AdminDashboardPage,
+      })),
     },
     lazyRoute(
       "academic",

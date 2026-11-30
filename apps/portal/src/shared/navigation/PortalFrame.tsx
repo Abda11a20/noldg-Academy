@@ -15,9 +15,6 @@ const ROLE_ROOT_PATHS = new Set<string>([
 
 function isNavRouteActive(pathname: string, route: string): boolean {
   if (pathname === route) return true;
-  if (route === ROUTE_PATHS.teacher && pathname.startsWith(`${ROUTE_PATHS.teacher}/courses/`)) {
-    return true;
-  }
   if (ROLE_ROOT_PATHS.has(route)) return false;
   return pathname.startsWith(`${route}/`);
 }

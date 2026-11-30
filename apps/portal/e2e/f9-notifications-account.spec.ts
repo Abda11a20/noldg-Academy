@@ -4,6 +4,15 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
+interface E2eNotificationBridge {
+  emit: (item: Record<string, unknown>) => void;
+  dropStream: () => void;
+}
+
+type WindowWithE2eNotifications = Window & {
+  __NOLDG_E2E_NOTIFICATIONS__?: E2eNotificationBridge;
+};
+
 const SCREENSHOTS = resolve(process.cwd(), "../../docs/reports/screenshots");
 mkdirSync(SCREENSHOTS, { recursive: true });
 
@@ -50,9 +59,11 @@ test("admin approves order, student bell updates live, and notification opens pu
   const initialCount = Number(initialLabel.match(/\((\d+) unread\)/)?.[1] ?? "0");
   expect(initialCount).toBeGreaterThan(0);
 
-  await page.waitForFunction(() => Boolean(window.__NOLDG_E2E_NOTIFICATIONS__));
+  await page.waitForFunction(() =>
+    Boolean((window as WindowWithE2eNotifications).__NOLDG_E2E_NOTIFICATIONS__),
+  );
   await page.evaluate(() => {
-    window.__NOLDG_E2E_NOTIFICATIONS__?.emit({
+    (window as WindowWithE2eNotifications).__NOLDG_E2E_NOTIFICATIONS__?.emit({
       id: "notif-order-created",
       type: "order_completed",
       title: "تم قبول الطلب",
@@ -92,10 +103,12 @@ test("dropping the notification stream falls back to visibility-aware polling", 
   await signInEnglish(page, "student@example.test");
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("button", { name: /Notifications/ })).toBeVisible();
-  await page.waitForFunction(() => Boolean(window.__NOLDG_E2E_NOTIFICATIONS__));
+  await page.waitForFunction(() =>
+    Boolean((window as WindowWithE2eNotifications).__NOLDG_E2E_NOTIFICATIONS__),
+  );
 
   await page.evaluate(() => {
-    window.__NOLDG_E2E_NOTIFICATIONS__?.dropStream();
+    (window as WindowWithE2eNotifications).__NOLDG_E2E_NOTIFICATIONS__?.dropStream();
   });
 
   const pollResponsePromise = page.waitForResponse(
@@ -149,7 +162,10 @@ test("student requests device change, admin approves replacement, and student is
 
   await signInAfterLogout(page, "admin@example.test");
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: "Device requests", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Device requests", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/admin\/device-requests$/);
   await expect(page.getByText("Replaced broken laptop for exams")).toBeVisible();
   await page.getByRole("button", { name: "Review request" }).first().click();
@@ -183,7 +199,10 @@ test("admin suspends and reactivates a student and revokes a registered device",
 }) => {
   await signInEnglish(page, "admin@example.test");
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: "Students", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Students", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/admin\/students$/);
   await expect(page.getByRole("heading", { name: "Students" })).toBeVisible();
   await page.screenshot({

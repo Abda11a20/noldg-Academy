@@ -8,7 +8,9 @@ export interface NavigationItem {
   labelKey:
     | "navigation.studentHome"
     | "navigation.studentTeachers"
+    | "navigation.teacherDashboard"
     | "navigation.teacherHome"
+    | "navigation.teacherStudents"
     | "navigation.adminHome"
     | "navigation.academic"
     | "navigation.teachers"
@@ -31,18 +33,18 @@ const adminRoles = ["admin", "super_admin"] as const;
 
 const navigationItems: readonly NavigationItem[] = [
   {
-    id: "student-teachers",
-    icon: "users",
-    labelKey: "navigation.studentTeachers",
-    route: ROUTE_PATHS.studentTeachers,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
     id: "student-home",
     icon: "home",
     labelKey: "navigation.studentHome",
     route: ROUTE_PATHS.student,
+    allowedRoles: ["student"],
+    enabled: true,
+  },
+  {
+    id: "student-teachers",
+    icon: "users",
+    labelKey: "navigation.studentTeachers",
+    route: ROUTE_PATHS.studentTeachers,
     allowedRoles: ["student"],
     enabled: true,
   },
@@ -95,10 +97,26 @@ const navigationItems: readonly NavigationItem[] = [
     enabled: true,
   },
   {
-    id: "teacher-home",
+    id: "teacher-dashboard",
     icon: "home",
-    labelKey: "navigation.teacherHome",
+    labelKey: "navigation.teacherDashboard",
     route: ROUTE_PATHS.teacher,
+    allowedRoles: ["teacher"],
+    enabled: true,
+  },
+  {
+    id: "teacher-home",
+    icon: "video",
+    labelKey: "navigation.teacherHome",
+    route: ROUTE_PATHS.teacherCourses,
+    allowedRoles: ["teacher"],
+    enabled: true,
+  },
+  {
+    id: "teacher-students",
+    icon: "graduationCap",
+    labelKey: "navigation.teacherStudents",
+    route: ROUTE_PATHS.teacherStudents,
     allowedRoles: ["teacher"],
     enabled: true,
   },

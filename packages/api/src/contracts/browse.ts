@@ -89,6 +89,7 @@ export const BrowseTeacherDetailSchema = BrowseTeacherSchema.extend({
   bio: z.string(),
   bioAr: z.string().optional(),
   courses: z.array(BrowseCourseSchema),
+  canRate: z.boolean().optional(),
   serverNow: IsoTimestampSchema.optional(),
 });
 

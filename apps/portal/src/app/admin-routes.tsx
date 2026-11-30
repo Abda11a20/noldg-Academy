@@ -115,6 +115,18 @@ export const adminRouteObject: RouteObject = {
       })),
     ),
     lazyRoute(
+      "audit",
+      lazyWithNamespace("auditLog", async () => ({
+        Component: (await import("../features/audit-log")).AuditLogPage,
+      })),
+    ),
+    lazyRoute(
+      "admins",
+      lazyWithNamespace("adminAccounts", async () => ({
+        Component: (await import("../features/admin-accounts")).AdminAccountsPage,
+      })),
+    ),
+    lazyRoute(
       "notifications",
       lazyWithNamespace("notifications", async () => ({
         Component: (await import("../features/notifications")).NotificationsPage,

@@ -1,0 +1,40 @@
+{
+  "title": "Audit log",
+  "subtitle": "Append-only record of administrative actions and sensitive platform changes.",
+  "unavailable": "Audit log is not enabled on the connected backend.",
+  "errorTitle": "Could not load audit log",
+  "errorBody": "An error occurred while loading audit entries. Please try again.",
+  "empty": "No audit entries match the current filters.",
+  "readOnlyNote": "The audit log is append-only; entries cannot be edited or deleted.",
+  "filters": {
+    "actorId": "Actor ID",
+    "action": "Action",
+    "allActions": "All actions",
+    "entityType": "Entity type",
+    "allEntities": "All entity types",
+    "entityId": "Entity ID",
+    "from": "From date",
+    "to": "To date",
+    "invalidRange": "End date must be on or after the start date.",
+    "reset": "Reset filters"
+  },
+  "table": {
+    "label": "Audit log table",
+    "actor": "Actor",
+    "action": "Action",
+    "entity": "Entity",
+    "date": "Date",
+    "actions": "Details",
+    "viewDetails": "View details"
+  },
+  "detail": {
+    "title": "Audit entry details",
+    "close": "Close",
+    "before": "Before",
+    "after": "After",
+    "emptyValue": "No value recorded",
+    "copy": "Copy JSON",
+    "copied": "Copied",
+    "loading": "Loading audit details..."
+  }
+}

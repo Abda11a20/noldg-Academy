@@ -1,0 +1,70 @@
+{
+  "title": "Admin accounts",
+  "subtitle": "Create administrator accounts and suspend or reactivate access with an audit reason.",
+  "unavailable": "Admin account management is not enabled on the connected backend.",
+  "errorTitle": "Could not load admin accounts",
+  "errorBody": "An error occurred while loading admin accounts. Please try again.",
+  "empty": "No administrator accounts found.",
+  "createButton": "Create admin",
+  "table": {
+    "label": "Admin accounts table",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "createdAt": "Created",
+    "actions": "Actions",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended"
+  },
+  "roles": {
+    "admin": "Admin",
+    "super_admin": "Super admin"
+  },
+  "create": {
+    "title": "Create admin account",
+    "close": "Close",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "password": "Password",
+    "passwordHint": "At least 8 characters and at most 72 UTF-8 bytes.",
+    "generatePassword": "Generate strong password",
+    "submit": "Create admin",
+    "submitting": "Creating...",
+    "cancel": "Cancel",
+    "createdTitle": "Admin account created",
+    "createdNotice": "Copy this password now. It is shown once and cannot be retrieved after closing this dialog.",
+    "copyPassword": "Copy password",
+    "copied": "Copied",
+    "done": "Done",
+    "errors": {
+      "nameRequired": "Enter a name (at least 2 characters).",
+      "emailInvalid": "Enter a valid email address.",
+      "phoneInvalid": "Enter a valid phone number.",
+      "passwordShort": "Password must be at least 8 characters.",
+      "passwordTooLong": "Password exceeds the 72-byte UTF-8 limit.",
+      "emailTaken": "This email address is already in use.",
+      "phoneTaken": "This phone number is already in use.",
+      "generic": "Could not create admin account. Please try again."
+    }
+  },
+  "statusDialog": {
+    "suspendTitle": "Suspend admin account",
+    "suspendDescription": "{{name}} will lose portal access until reactivated.",
+    "reactivateTitle": "Reactivate admin account",
+    "reactivateDescription": "{{name}} will regain administrator access.",
+    "reasonLabel": "Reason",
+    "reasonHint": "Provide a clear reason (at least 3 characters).",
+    "confirmSuspend": "Confirm suspend",
+    "confirmReactivate": "Confirm reactivate",
+    "cancel": "Cancel",
+    "updatedToast": "Admin account status updated.",
+    "updateError": "Could not update admin account status."
+  }
+}

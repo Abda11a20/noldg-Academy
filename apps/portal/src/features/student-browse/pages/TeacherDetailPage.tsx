@@ -7,6 +7,7 @@ import { useStudentTrack } from "../hooks/useStudentTrack";
 import { TeacherCourseTabs } from "../components/TeacherCourseTabs";
 import { TeacherProfileSummary } from "../components/TeacherProfileSummary";
 import { TeacherDetailState } from "../components/TeacherDetailState";
+import { TeacherRatingCard } from "../components/TeacherRatingCard";
 import { useBrowseTeacher } from "../hooks/useBrowseTeacher";
 
 type TeacherDetail = NonNullable<ReturnType<typeof useBrowseTeacher>["data"]>;
@@ -61,6 +62,7 @@ export function TeacherDetailPage() {
         locale={i18n.language}
         language={i18n.language}
       />
+      <TeacherRatingCard canRate={teacher.canRate} teacherId={teacher.id} />
       <TeacherCourseTabs
         courses={courses}
         enabled={capabilities.teacherBrowseCourses}

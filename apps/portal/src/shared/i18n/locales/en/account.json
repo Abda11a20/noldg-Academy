@@ -1,0 +1,86 @@
+{
+  "title": "Account settings",
+  "subtitle": "Manage your profile information, password security, and registered devices.",
+  "tabsLabel": "Account sections",
+  "tabs": {
+    "profile": "Profile",
+    "security": "Security",
+    "devices": "Devices"
+  },
+  "profile": {
+    "title": "Personal details",
+    "emailLabel": "Email address",
+    "emailReadOnlyHint": "Email address changes are not available from this page.",
+    "nameLabel": "Full name",
+    "phoneLabel": "Phone number",
+    "parentPhoneLabel": "Parent phone number",
+    "trackLabel": "Study track",
+    "trackPlaceholder": "Select study track",
+    "bioLabel": "Teacher bio",
+    "photoLabel": "Profile photo",
+    "photoDescription": "Upload a JPG, PNG, or WebP image (max 5 MB)",
+    "photoMaxSize": "Maximum size 5 MB",
+    "saveButton": "Save changes",
+    "savedSuccess": "Your profile changes have been saved.",
+    "unavailable": "Profile updates are not available against the connected server.",
+    "trackConfirmTitle": "Confirm study track change",
+    "trackConfirmBody": "Changing your study track updates the teachers and subjects shown for your grade. Existing purchases remain accessible.",
+    "trackConfirmAction": "Confirm change",
+    "cancel": "Cancel",
+    "close": "Close",
+    "errors": {
+      "nameRequired": "Full name is required.",
+      "phoneRequired": "Phone number is required.",
+      "parentPhoneRequired": "Parent phone number is required.",
+      "bioRequired": "Bio is required.",
+      "fileType": "Please choose a valid image file (JPG, PNG, WebP, or GIF).",
+      "fileSize": "The selected image exceeds the 5 MB upload limit.",
+      "saveFailed": "Could not save profile changes. Please try again."
+    }
+  },
+  "security": {
+    "title": "Change password",
+    "subtitle": "Choose a strong password up to 72 UTF-8 bytes with uppercase, lowercase, number, and symbol.",
+    "currentPasswordLabel": "Current password",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm new password",
+    "submitButton": "Update password",
+    "changedSuccess": "Your password has been updated.",
+    "unavailable": "Password changes are currently unavailable on the connected server.",
+    "errors": {
+      "currentRequired": "Current password is required.",
+      "mismatch": "Password confirmation does not match the new password.",
+      "tooLong": "Password exceeds the 72-byte UTF-8 limit.",
+      "weak": "Password must be at least 8 characters and include uppercase, lowercase, a digit, and a symbol (#?!@$%^&*-).",
+      "incorrectCurrent": "The current password is incorrect.",
+      "changeFailed": "Could not update password. Please try again."
+    }
+  },
+  "devices": {
+    "title": "Registered devices",
+    "subtitle": "Review the devices registered on your account or request a device replacement.",
+    "currentBadge": "Current device",
+    "firstSeen": "First seen: {{date}}",
+    "lastSeen": "Last active: {{date}}",
+    "emptyTitle": "No registered devices",
+    "emptyBody": "Your active device will appear here automatically after sign-in.",
+    "errorTitle": "Could not load devices",
+    "errorBody": "Something went wrong while loading your registered devices.",
+    "unavailable": "Viewing registered devices is unavailable on the connected server.",
+    "changeSectionTitle": "Device change request",
+    "changeSectionBody": "If you switched devices, submit a request for admin approval.",
+    "changeUnavailable": "Device change requests are unavailable on the connected server.",
+    "reasonLabel": "Reason for device change (optional)",
+    "reasonPlaceholder": "Example: Replaced my broken phone with a new device.",
+    "submitRequest": "Submit device change request",
+    "requestSubmitted": "Your device change request has been submitted for review.",
+    "requestFailed": "Could not submit your device change request. Please try again.",
+    "statusLabel": "Latest request status",
+    "rejectionReason": "Rejection reason: {{reason}}",
+    "statuses": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  }
+}

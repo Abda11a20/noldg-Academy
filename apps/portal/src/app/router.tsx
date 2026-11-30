@@ -2,6 +2,7 @@ import { createBrowserRouter, redirect, type RouteObject } from "react-router";
 import { ROUTE_PATHS } from "../shared/navigation/routes";
 import { RouteErrorPage } from "../pages/RouteErrorPage";
 import type { RouteNamespace } from "../shared/i18n/load-route-namespace";
+import { adminRouteObject } from "./admin-routes";
 
 function lazyWithNamespace(
   namespace: RouteNamespace | readonly RouteNamespace[],
@@ -215,62 +216,21 @@ const routes: RouteObject[] = [
       ),
     ],
   },
+  adminRouteObject,
   {
-    path: ROUTE_PATHS.admin,
-    lazy: lazyWithNamespace("notifications", async () => ({
-      Component: (await import("./layouts/AdminLayout")).AdminLayout,
+    path: ROUTE_PATHS.account,
+    lazy: lazyWithNamespace(["notifications", "account"], async () => ({
+      Component: (await import("./layouts/AuthenticatedLayout")).AuthenticatedLayout,
     })),
     HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
       {
         index: true,
-        lazy: async () => ({
-          Component: (await import("../features/auth/pages/RoleLandingPage")).RoleLandingPage,
-        }),
+        lazy: lazyWithNamespace("account", async () => ({
+          Component: (await import("../features/account")).AccountPage,
+        })),
       },
-      lazyRoute(
-        "academic",
-        lazyWithNamespace("admin", async () => ({
-          Component: (await import("../features/academic-admin")).AcademicPage,
-        })),
-      ),
-      lazyRoute(
-        "teachers",
-        lazyWithNamespace("admin", async () => ({
-          Component: (await import("../features/teacher-applications")).TeachersPage,
-        })),
-      ),
-      lazyRoute(
-        "teachers/applications/:applicationId",
-        lazyWithNamespace("admin", async () => ({
-          Component: (await import("../features/teacher-applications")).ApplicationDetailPage,
-        })),
-      ),
-      lazyRoute(
-        "orders",
-        lazyWithNamespace("orders", async () => ({
-          Component: (await import("../features/orders")).AdminOrdersPage,
-        })),
-      ),
-      lazyRoute(
-        "orders/new",
-        lazyWithNamespace("orders", async () => ({
-          Component: (await import("../features/orders")).ManualOrderPage,
-        })),
-      ),
-      lazyRoute(
-        "orders/:orderId",
-        lazyWithNamespace("orders", async () => ({
-          Component: (await import("../features/orders")).AdminOrderDetailPage,
-        })),
-      ),
-      lazyRoute(
-        "notifications",
-        lazyWithNamespace("notifications", async () => ({
-          Component: (await import("../features/notifications")).NotificationsPage,
-        })),
-      ),
     ],
   },
   {

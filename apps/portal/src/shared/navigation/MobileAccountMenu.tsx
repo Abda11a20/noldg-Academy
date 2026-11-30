@@ -3,7 +3,7 @@ import { DropdownMenu, Icon, type DropdownMenuItem } from "@noldg/ui";
 import { useTranslation } from "react-i18next";
 import type { PortalRole } from "../auth/auth-store";
 import { useLanguageSwitcher } from "../i18n/useLanguageSwitcher";
-import { getNotificationsPathForRole } from "./routes";
+import { getNotificationsPathForRole, ROUTE_PATHS } from "./routes";
 
 export interface MobileAccountMenuProps {
   userRole?: PortalRole | undefined;
@@ -31,6 +31,11 @@ export function MobileAccountMenu({
   const items: DropdownMenuItem[] = [
     ...(userRole
       ? [
+          {
+            id: "account",
+            label: t("navigation.account"),
+            onSelect: () => void navigate(ROUTE_PATHS.account),
+          },
           {
             id: "notifications",
             label: t("navigation.notifications"),

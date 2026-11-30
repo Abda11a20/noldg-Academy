@@ -38,7 +38,11 @@
     "adminHome": "الرئيسية للإدارة",
     "academic": "الهيكل الدراسي",
     "teachers": "المعلمون",
-    "adminOrders": "الطلبات"
+    "adminOrders": "الطلبات",
+    "notifications": "الإشعارات",
+    "account": "الحساب",
+    "adminStudents": "الطلاب",
+    "adminDeviceRequests": "طلبات الأجهزة"
   },
   "playerPlay": "تشغيل الفيديو",
   "playerPause": "إيقاف الفيديو مؤقتًا",

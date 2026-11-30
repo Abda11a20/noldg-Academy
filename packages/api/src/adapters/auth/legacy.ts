@@ -12,6 +12,10 @@ const LegacyUserSchema = z
     _id: z.string().optional(),
     name: z.string(),
     email: z.string().email(),
+    phone: z.string().nullable().optional(),
+    parentPhone: z.string().nullable().optional(),
+    bio: z.string().nullable().optional(),
+    avatarUrl: z.string().nullable().optional(),
     roles: z.string().optional(),
     role: z.string().optional(),
     status: z.enum(["active", "suspended"]).optional(),
@@ -76,6 +80,10 @@ export const LegacyTeacherApplicationResponseSchema = z.object({
 
 function optionalUserFields(user: z.infer<typeof LegacyUserSchema>) {
   return {
+    ...(user.phone ? { phone: user.phone } : {}),
+    ...(user.parentPhone ? { parentPhone: user.parentPhone } : {}),
+    ...(user.bio ? { bio: user.bio } : {}),
+    ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
     ...(user.trackId ? { trackId: user.trackId } : {}),
     ...(user.applicationStatus ? { applicationStatus: user.applicationStatus } : {}),
     ...(user.rejectionReason ? { rejectionReason: user.rejectionReason } : {}),

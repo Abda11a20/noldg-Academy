@@ -13,6 +13,7 @@ import {
   MOCK_ORDERS,
 } from "../fixtures/orders";
 import { mockActiveStudentSession } from "../state";
+import { pushMockNotification } from "./notifications-store";
 
 let orders = structuredClone(MOCK_ORDERS);
 let nextOrderNumber = 42;
@@ -232,6 +233,17 @@ export const orderHandlers = [
         createdAt: MOCK_ORDER_SERVER_NOW,
       },
     };
+    pushMockNotification({
+      type: "order_completed",
+      title: "تم قبول الطلب",
+      body: `تمت الموافقة على الطلب ${current.orderNumber ?? current.id}.`,
+      data: {
+        orderId: current.id,
+        orderNumber: current.orderNumber ?? current.id,
+        productName: current.product.name,
+      },
+      entityId: current.id,
+    });
     return HttpResponse.json(orders[index]);
   }),
   http.post(`${API_BASE_URL}/admin/orders/:orderId/reject`, async ({ params, request }) => {
@@ -242,6 +254,18 @@ export const orderHandlers = [
     if (!current || current.status !== "awaiting_payment")
       return HttpResponse.json({ error: { code: "ORDER_ALREADY_PROCESSED" } }, { status: 409 });
     orders[index] = { ...current, status: "rejected", rejectionReason: body.reason };
+    pushMockNotification({
+      type: "order_rejected",
+      title: "تم رفض الطلب",
+      body: body.reason,
+      data: {
+        orderId: current.id,
+        orderNumber: current.orderNumber ?? current.id,
+        productName: current.product.name,
+        reason: body.reason,
+      },
+      entityId: current.id,
+    });
     return HttpResponse.json(orders[index]);
   }),
 ];

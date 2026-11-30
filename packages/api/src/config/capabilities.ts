@@ -54,6 +54,16 @@ export interface AuthCapabilities {
   attemptDeadlineField: boolean;
   quizUnlockState: boolean;
   meAttemptsList: boolean;
+  notificationsSse: boolean;
+  notificationUnreadCount: boolean;
+  notificationData: boolean;
+  profileUpdate: boolean;
+  changePassword: boolean;
+  teacherProfileUpdate: boolean;
+  devicesMe: boolean;
+  adminDeviceRequests: boolean;
+  adminStudents: boolean;
+  deviceRevoke: boolean;
 }
 
 function resolveCapability(value: string | undefined, defaultValue: boolean): boolean {
@@ -143,4 +153,17 @@ export const capabilities: AuthCapabilities = {
   attemptDeadlineField: resolveCapability(import.meta.env.VITE_ATTEMPT_DEADLINE_FIELD, true),
   quizUnlockState: resolveCapability(import.meta.env.VITE_ATTEMPT_QUIZ_UNLOCK_STATE, true),
   meAttemptsList: resolveCapability(import.meta.env.VITE_ATTEMPT_ME_LIST, modeDefault),
+  notificationsSse: resolveCapability(import.meta.env.VITE_NOTIF_CAP_SSE, modeDefault),
+  notificationUnreadCount: resolveCapability(import.meta.env.VITE_NOTIF_CAP_UNREAD_COUNT, true),
+  notificationData: resolveCapability(import.meta.env.VITE_NOTIF_CAP_DATA, modeDefault),
+  profileUpdate: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_PROFILE_UPDATE, true),
+  changePassword: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_CHANGE_PASSWORD, modeDefault),
+  teacherProfileUpdate: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_TEACHER_PROFILE, true),
+  devicesMe: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_DEVICES_ME, true),
+  adminDeviceRequests: resolveCapability(
+    import.meta.env.VITE_ADMIN_CAP_DEVICE_REQUESTS,
+    modeDefault,
+  ),
+  adminStudents: resolveCapability(import.meta.env.VITE_ADMIN_CAP_STUDENTS, modeDefault),
+  deviceRevoke: resolveCapability(import.meta.env.VITE_ADMIN_CAP_DEVICE_REVOKE, modeDefault),
 };

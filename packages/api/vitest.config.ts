@@ -10,7 +10,7 @@ export default defineConfig({
     setupFiles: ["./test/setup.ts", "./test/console-guard.ts"],
     coverage: {
       ...vitestPreset.coverage,
-      thresholds: { statements: 93.95, branches: 83.3, functions: 99.1, lines: 96.15 },
+      thresholds: { statements: 94.45, branches: 83.95, functions: 99.2, lines: 96.65 },
     },
   },
 });

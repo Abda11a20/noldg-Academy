@@ -9,6 +9,7 @@ import {
   MOCK_TRACKS,
 } from "../fixtures/admin";
 import { mockPendingTeacherState, resetMockPendingTeacherState } from "../state";
+import { updateMockStudentStatus } from "./account-store";
 
 let tracks = structuredClone(MOCK_TRACKS);
 let subjects = structuredClone(MOCK_SUBJECTS);
@@ -287,10 +288,15 @@ export const adminHandlers = [
   }),
   http.patch(`${API_BASE_URL}/users/:userId/status`, async ({ params, request }) => {
     const body = (await request.json()) as { status?: "active" | "suspended" };
+    if (!body.status)
+      return HttpResponse.json({ error: { code: "VALIDATION_ERROR" } }, { status: 400 });
     const account = accounts.find((item) => item.id === params.userId);
-    if (!account || !body.status)
-      return HttpResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
-    account.status = body.status;
-    return HttpResponse.json(account);
+    if (account) {
+      account.status = body.status;
+      return HttpResponse.json(account);
+    }
+    const student = updateMockStudentStatus(String(params.userId), body.status);
+    if (student) return HttpResponse.json({ id: student.id, status: student.status });
+    return HttpResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
   }),
 ];

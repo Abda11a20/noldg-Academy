@@ -17,8 +17,13 @@ export { Stack, type StackProps } from "./components/layout/Stack";
 export { Inline, type InlineProps } from "./components/layout/Inline";
 export { Grid, type GridProps } from "./components/layout/Grid";
 export { Topbar, type TopbarProps } from "./components/navigation/Topbar";
+export {
+  NotificationBell,
+  type NotificationBellProps,
+} from "./components/navigation/NotificationBell";
 export { Dialog, type DialogProps } from "./components/overlay/Dialog";
 export { ConfirmDialog, type ConfirmDialogProps } from "./components/overlay/ConfirmDialog";
+export { Popover, type PopoverProps } from "./components/overlay/Popover";
 export { Tabs, type TabsProps, type TabItem } from "./components/navigation/Tabs";
 export { Stepper, type StepperProps } from "./components/navigation/Stepper";
 export {

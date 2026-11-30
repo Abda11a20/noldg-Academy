@@ -7,6 +7,8 @@ import { orderHandlers } from "./handlers/orders";
 import { learningHandlers } from "./handlers/learning";
 import { assessmentHandlers } from "./handlers/assessments";
 import { attemptHandlers } from "./handlers/attempts";
+import { notificationHandlers } from "./handlers/notifications";
+import { accountHandlers } from "./handlers/account";
 
 /** Initial mock handler list; domain handlers are added with their API modules. */
 export const handlers: RequestHandler[] = [
@@ -18,4 +20,6 @@ export const handlers: RequestHandler[] = [
   ...learningHandlers,
   ...assessmentHandlers,
   ...attemptHandlers,
+  ...notificationHandlers,
+  ...accountHandlers,
 ];

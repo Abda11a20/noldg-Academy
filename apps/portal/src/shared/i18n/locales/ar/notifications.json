@@ -1,0 +1,97 @@
+{
+  "title": "الإشعارات",
+  "subtitle": "تابع تحديثات الطلبات والحصص والتقييمات وحسابك في مكان واحد.",
+  "bellLabel": "الإشعارات",
+  "bellUnreadLabel": "الإشعارات ({{count}} غير مقروءة)",
+  "popoverLabel": "أحدث الإشعارات",
+  "newAnnouncement": "وصل إشعار جديد: {{title}}",
+  "markAllRead": "تحديد الكل كمقروء",
+  "markRead": "تحديد كمقروء",
+  "seeAll": "عرض كل الإشعارات",
+  "unreadBadge": "غير مقروء",
+  "readBadge": "مقروء",
+  "openItem": "فتح التفاصيل",
+  "pollingNotice": "التحديثات المباشرة غير متاحة حاليًا؛ يتم تحديث الإشعارات تلقائيًا كل دقيقة.",
+  "filters": {
+    "statusLabel": "الحالة",
+    "all": "الكل",
+    "unreadOnly": "غير المقروءة فقط",
+    "typeLabel": "نوع الإشعار",
+    "allTypes": "كل الأنواع",
+    "reset": "إعادة تعيين الفلاتر"
+  },
+  "states": {
+    "emptyTitle": "لا توجد إشعارات حاليًا",
+    "emptyBody": "ستظهر هنا أحدث التحديثات المتعلقة بطلباتك ودروسك وتقييماتك.",
+    "emptyFilteredTitle": "لا توجد إشعارات مطابقة",
+    "emptyFilteredBody": "جرّب تغيير الفلاتر أو عرض جميع الإشعارات.",
+    "errorTitle": "تعذر تحميل الإشعارات",
+    "errorBody": "حدث خطأ أثناء جلب قائمة الإشعارات. يرجى المحاولة مرة أخرى.",
+    "forbiddenTitle": "غير مصرّح بعرض الإشعارات",
+    "forbiddenBody": "لا تملك صلاحية الوصول إلى هذه الإشعارات."
+  },
+  "typeLabels": {
+    "orderCompleted": "اكتمال طلب",
+    "orderRejected": "رفض طلب",
+    "orderCreated": "طلب جديد",
+    "teacherApplicationApproved": "قبول طلب معلم",
+    "teacherApplicationRejected": "رفض طلب معلم",
+    "teacherApplicationSubmitted": "طلب انضمام معلم",
+    "lessonNew": "حصة جديدة",
+    "lessonEnding": "حصة توشك على الانتهاء",
+    "assessmentNew": "تقييم جديد",
+    "assessmentClosing": "تقييم يوشك على الإغلاق",
+    "deviceChangeDecided": "قرار تغيير الجهاز",
+    "deviceChangeRequested": "طلب تغيير جهاز"
+  },
+  "types": {
+    "orderCompleted": {
+      "title": "تم قبول طلب الشراء",
+      "body": "تم تفعيل طلبك رقم {{orderNumber}} للمنتج {{productName}}."
+    },
+    "orderRejected": {
+      "title": "تم رفض طلب الشراء",
+      "body": "تعذر قبول طلبك رقم {{orderNumber}} للمنتج {{productName}}."
+    },
+    "orderCreated": {
+      "title": "طلب شراء جديد",
+      "body": "تم إنشاء طلب جديد رقم {{orderNumber}} للمنتج {{productName}}."
+    },
+    "teacherApplicationApproved": {
+      "title": "تمت الموافقة على طلبك كمعلم",
+      "body": "يمكنك الآن الدخول إلى لوحة المعلم وإدارة كورساتك."
+    },
+    "teacherApplicationRejected": {
+      "title": "يلزم تحديث طلب الانضمام كمعلم",
+      "body": "يرجى مراجعة ملاحظات الإدارة وإعادة إرسال الطلب."
+    },
+    "teacherApplicationSubmitted": {
+      "title": "طلب انضمام معلم جديد",
+      "body": "قدّم {{teacherName}} طلب انضمام جديدًا للمراجعة."
+    },
+    "lessonNew": {
+      "title": "حصة جديدة متاحة",
+      "body": "أُضيفت حصة {{lessonTitle}} في {{courseName}}."
+    },
+    "lessonEnding": {
+      "title": "حصة توشك على الانتهاء",
+      "body": "تغلق نافذة حصة {{lessonTitle}} قريبًا."
+    },
+    "assessmentNew": {
+      "title": "تقييم جديد متاح",
+      "body": "أصبح التقييم {{assessmentTitle}} متاحًا في {{courseName}}."
+    },
+    "assessmentClosing": {
+      "title": "تقييم يوشك على الإغلاق",
+      "body": "يغلق التقييم {{assessmentTitle}} قريبًا."
+    },
+    "deviceChangeDecided": {
+      "title": "تحديث طلب تغيير الجهاز",
+      "body": "تم اتخاذ قرار بشأن طلب تغيير الجهاز الخاص بك."
+    },
+    "deviceChangeRequested": {
+      "title": "طلب تغيير جهاز جديد",
+      "body": "قدّم {{studentName}} طلبًا لاستبدال جهازه المسجل."
+    }
+  }
+}

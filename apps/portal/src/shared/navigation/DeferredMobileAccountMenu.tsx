@@ -5,7 +5,7 @@ import { useDeferredMobileAccountMenu } from "./useDeferredMobileAccountMenu";
 
 export type DeferredMobileAccountMenuProps = Pick<
   MobileAccountMenuProps,
-  "logoutLabel" | "onLogout" | "loggingOut"
+  "userRole" | "logoutLabel" | "onLogout" | "loggingOut"
 >;
 
 /** Renders a compact account trigger and loads its menu only after activation.

@@ -5,6 +5,7 @@ import { Logo } from "../logo/Logo";
 export interface TopbarProps {
   logoAlt: string;
   languageSwitchSlot?: ReactNode;
+  notificationSlot?: ReactNode;
   userMenuSlot?: ReactNode;
   userName?: string;
   roleLabel?: string;
@@ -18,6 +19,7 @@ export interface TopbarProps {
 export function Topbar({
   logoAlt,
   languageSwitchSlot,
+  notificationSlot,
   userMenuSlot,
   userName,
   roleLabel,
@@ -31,6 +33,7 @@ export function Topbar({
       {mobileNavigationSlot}
       <Logo alt={logoAlt} className="w-32 sm:w-40" />
       <div className="ms-auto flex items-center gap-3">
+        {notificationSlot}
         {userName ? (
           <span className="hidden text-sm text-foreground md:inline">{userName}</span>
         ) : null}

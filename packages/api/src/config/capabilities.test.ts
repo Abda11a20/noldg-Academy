@@ -67,6 +67,16 @@ describe("live backend capability overrides", () => {
       attemptDeadlineField: true,
       quizUnlockState: true,
       meAttemptsList: false,
+      notificationsSse: false,
+      notificationUnreadCount: true,
+      notificationData: false,
+      profileUpdate: true,
+      changePassword: false,
+      teacherProfileUpdate: true,
+      devicesMe: true,
+      adminDeviceRequests: false,
+      adminStudents: false,
+      deviceRevoke: false,
     });
   });
 });

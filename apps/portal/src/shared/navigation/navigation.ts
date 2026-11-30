@@ -17,7 +17,11 @@ export interface NavigationItem {
     | "navigation.studentLessons"
     | "navigation.studentAssessments"
     | "navigation.studentResults"
-    | "navigation.teacherQuestionBank";
+    | "navigation.teacherQuestionBank"
+    | "navigation.notifications"
+    | "navigation.account"
+    | "navigation.adminStudents"
+    | "navigation.adminDeviceRequests";
   route: string;
   allowedRoles: readonly PortalRole[];
   enabled: boolean;
@@ -75,6 +79,22 @@ const navigationItems: readonly NavigationItem[] = [
     enabled: true,
   },
   {
+    id: "student-notifications",
+    icon: "bell",
+    labelKey: "navigation.notifications",
+    route: ROUTE_PATHS.studentNotifications,
+    allowedRoles: ["student"],
+    enabled: true,
+  },
+  {
+    id: "student-account",
+    icon: "settings",
+    labelKey: "navigation.account",
+    route: ROUTE_PATHS.account,
+    allowedRoles: ["student"],
+    enabled: true,
+  },
+  {
     id: "teacher-home",
     icon: "home",
     labelKey: "navigation.teacherHome",
@@ -87,6 +107,22 @@ const navigationItems: readonly NavigationItem[] = [
     icon: "book",
     labelKey: "navigation.teacherQuestionBank",
     route: ROUTE_PATHS.teacherQuestions,
+    allowedRoles: ["teacher"],
+    enabled: true,
+  },
+  {
+    id: "teacher-notifications",
+    icon: "bell",
+    labelKey: "navigation.notifications",
+    route: ROUTE_PATHS.teacherNotifications,
+    allowedRoles: ["teacher"],
+    enabled: true,
+  },
+  {
+    id: "teacher-account",
+    icon: "settings",
+    labelKey: "navigation.account",
+    route: ROUTE_PATHS.account,
     allowedRoles: ["teacher"],
     enabled: true,
   },
@@ -119,6 +155,38 @@ const navigationItems: readonly NavigationItem[] = [
     icon: "wallet",
     labelKey: "navigation.adminOrders",
     route: ROUTE_PATHS.adminOrders,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-students",
+    icon: "graduationCap",
+    labelKey: "navigation.adminStudents",
+    route: ROUTE_PATHS.adminStudents,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-device-requests",
+    icon: "lock",
+    labelKey: "navigation.adminDeviceRequests",
+    route: ROUTE_PATHS.adminDeviceRequests,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-notifications",
+    icon: "bell",
+    labelKey: "navigation.notifications",
+    route: ROUTE_PATHS.adminNotifications,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-account",
+    icon: "settings",
+    labelKey: "navigation.account",
+    route: ROUTE_PATHS.account,
     allowedRoles: adminRoles,
     enabled: true,
   },

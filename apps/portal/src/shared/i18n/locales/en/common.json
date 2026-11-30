@@ -38,7 +38,11 @@
     "adminHome": "Admin home",
     "academic": "Academic structure",
     "teachers": "Teachers",
-    "adminOrders": "Orders"
+    "adminOrders": "Orders",
+    "notifications": "Notifications",
+    "account": "Account",
+    "adminStudents": "Students",
+    "adminDeviceRequests": "Device requests"
   },
   "playerPlay": "Play video",
   "playerPause": "Pause video",

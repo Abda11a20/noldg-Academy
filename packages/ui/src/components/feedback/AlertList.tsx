@@ -20,7 +20,11 @@ export function AlertList({ label, items }: AlertListProps) {
     <ul aria-label={label} className="flex flex-col gap-3">
       {items.map((item) => (
         <li key={item.id}>
-          <Alert action={item.action} title={item.title} tone={item.tone}>
+          <Alert
+            {...(item.action ? { action: item.action } : {})}
+            {...(item.title ? { title: item.title } : {})}
+            tone={item.tone}
+          >
             {item.message}
           </Alert>
         </li>

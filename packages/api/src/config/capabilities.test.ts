@@ -83,6 +83,14 @@ describe("live backend capability overrides", () => {
       teacherStudents: false,
       teacherGrants: false,
       ratingSubmit: true,
+      financeSummary: false,
+      financeSeries: false,
+      financeBreakdown: false,
+      financeLedger: false,
+      adminSettings: false,
+      auditLog: false,
+      adminAccounts: false,
+      teacherEarnings: false,
     });
   });
 });

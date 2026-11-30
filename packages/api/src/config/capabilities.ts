@@ -70,6 +70,14 @@ export interface AuthCapabilities {
   teacherStudents: boolean;
   teacherGrants: boolean;
   ratingSubmit: boolean;
+  financeSummary: boolean;
+  financeSeries: boolean;
+  financeBreakdown: boolean;
+  financeLedger: boolean;
+  adminSettings: boolean;
+  auditLog: boolean;
+  adminAccounts: boolean;
+  teacherEarnings: boolean;
 }
 
 function resolveCapability(value: string | undefined, defaultValue: boolean): boolean {
@@ -178,4 +186,12 @@ export const capabilities: AuthCapabilities = {
   teacherStudents: resolveCapability(import.meta.env.VITE_TEACHER_CAP_STUDENTS, modeDefault),
   teacherGrants: resolveCapability(import.meta.env.VITE_TEACHER_CAP_GRANTS, modeDefault),
   ratingSubmit: resolveCapability(import.meta.env.VITE_RATING_CAP_SUBMIT, true),
+  financeSummary: resolveCapability(import.meta.env.VITE_FINANCE_CAP_SUMMARY, modeDefault),
+  financeSeries: resolveCapability(import.meta.env.VITE_FINANCE_CAP_SERIES, modeDefault),
+  financeBreakdown: resolveCapability(import.meta.env.VITE_FINANCE_CAP_BREAKDOWN, modeDefault),
+  financeLedger: resolveCapability(import.meta.env.VITE_FINANCE_CAP_LEDGER, modeDefault),
+  adminSettings: resolveCapability(import.meta.env.VITE_ADMIN_CAP_SETTINGS, modeDefault),
+  auditLog: resolveCapability(import.meta.env.VITE_ADMIN_CAP_AUDIT_LOG, modeDefault),
+  adminAccounts: resolveCapability(import.meta.env.VITE_ADMIN_CAP_ACCOUNTS, modeDefault),
+  teacherEarnings: resolveCapability(import.meta.env.VITE_TEACHER_CAP_EARNINGS, modeDefault),
 };

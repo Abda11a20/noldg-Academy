@@ -6,6 +6,7 @@ export const AUTH_SCENARIO_EMAILS = {
   approvedTeacher: "teacher-approved@example.test",
   rejectedTeacher: "teacher-rejected@example.test",
   admin: "admin@example.test",
+  superAdmin: "super-admin@example.test",
   wrongPassword: "wrong-password@example.test",
   suspended: "suspended@example.test",
   deviceBlocked: "device-blocked@example.test",
@@ -81,6 +82,15 @@ export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
     email: AUTH_SCENARIO_EMAILS.admin,
     emailVerified: true,
     phone: "+201055556666",
+  },
+  [AUTH_SCENARIO_EMAILS.superAdmin]: {
+    id: "super-admin-id",
+    name: "Super Admin",
+    role: "super_admin",
+    status: "active",
+    email: AUTH_SCENARIO_EMAILS.superAdmin,
+    emailVerified: true,
+    phone: "+201099990000",
   },
 };
 

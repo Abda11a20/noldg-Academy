@@ -91,7 +91,7 @@ test("super admin updates commission with confirmation, inspects audit JSON, and
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Confirm sensitive settings change")).toBeVisible();
   await page.getByRole("button", { name: "Confirm and save" }).click();
-  await expect(page.getByText("Platform settings saved.")).toBeVisible();
+  await expect(page.getByText("Platform settings saved.", { exact: true })).toBeVisible();
   await expect(page.getByText(/Last updated by Super Admin/)).toBeVisible();
   await page.screenshot({
     path: resolve(SCREENSHOTS, "f11-settings-en-1280.png"),
@@ -126,7 +126,7 @@ test("super admin updates commission with confirmation, inspects audit JSON, and
   await page.getByRole("button", { name: "Suspend" }).first().click();
   await page.getByLabel("Reason").fill("Scheduled administrative rotation");
   await page.getByRole("button", { name: "Confirm suspend" }).click();
-  await expect(page.getByText("Admin account status updated.")).toBeVisible();
+  await expect(page.getByText("Admin account status updated.", { exact: true })).toBeVisible();
   await page.screenshot({
     path: resolve(SCREENSHOTS, "f11-admins-en-1280.png"),
     fullPage: true,

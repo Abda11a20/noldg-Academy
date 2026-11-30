@@ -55,6 +55,7 @@ export { Link, type LinkProps } from "./components/typography/Link";
 export { Field, type FieldProps } from "./components/forms/Field";
 export { TextField, type TextFieldProps } from "./components/forms/TextField";
 export { DateTimeField, type DateTimeFieldProps } from "./components/forms/DateTimeField";
+export { DateRangeFields, type DateRangeFieldsProps } from "./components/forms/DateRangeFields";
 export { MoneyField, type MoneyFieldProps } from "./components/forms/MoneyField";
 export { PasswordField, type PasswordFieldProps } from "./components/forms/PasswordField";
 export { OtpInput, type OtpInputProps } from "./components/forms/OtpInput";
@@ -131,6 +132,9 @@ export {
   type DescriptionListProps,
   type DescriptionItem,
 } from "./components/data-display/DescriptionList";
+export { DetailBlock, type DetailBlockProps } from "./components/data-display/DetailBlock";
+export { LineChart, type LineChartPoint, type LineChartProps } from "./components/charts/LineChart";
+export { BarChart, type BarChartItem, type BarChartProps } from "./components/charts/BarChart";
 export { Table, type TableProps } from "./components/data-display/Table";
 export {
   DataTable,

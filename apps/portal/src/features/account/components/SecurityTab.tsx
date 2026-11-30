@@ -1,4 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Alert, Button, Card, CardBody, Heading, PasswordField, Stack, Text } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
@@ -6,6 +8,9 @@ import { AUTH_PASSWORD_MAX_BYTES } from "@noldg/api/constants/auth";
 import { AuthPasswordSchema } from "@noldg/api/contracts/auth";
 import { changePassword } from "@noldg/api/endpoints/account";
 import { AppError } from "@noldg/api/errors";
+import { apiMode } from "@noldg/api/mocks/mode";
+import { clearAuthSession } from "../../../shared/auth/auth-store";
+import { ROUTE_PATHS } from "../../../shared/navigation/routes";
 
 function validatePasswordChange(
   currentPassword: string,
@@ -31,6 +36,8 @@ function mapChangePasswordError(error: unknown): "incorrectCurrent" | "tooLong" 
 export function SecurityTab() {
   const { t } = useTranslation(["account", "common"]);
   const canChange = capabilities.changePassword;
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -63,6 +70,13 @@ export function SecurityTab() {
     setPending(true);
     try {
       await changePassword(payload);
+      if (apiMode === "live") {
+        // The live backend revokes every session after a password change.
+        clearAuthSession();
+        queryClient.clear();
+        await navigate(ROUTE_PATHS.login, { replace: true });
+        return;
+      }
       setSucceeded(true);
     } catch (error) {
       const key = mapChangePasswordError(error);

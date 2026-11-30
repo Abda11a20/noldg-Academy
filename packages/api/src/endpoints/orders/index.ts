@@ -289,7 +289,8 @@ export async function createManualOrder(
       message_key: "errors:capabilityUnavailable",
     });
   try {
-    const payload = await request(`${ADMIN_ORDERS_PATH}/manual`, unknownResponseSchema, {
+    const manualPath = apiMode === "live" ? "orders/manual" : `${ADMIN_ORDERS_PATH}/manual`;
+    const payload = await request(manualPath, unknownResponseSchema, {
       method: "POST",
       body: values,
       ...(capabilities.idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),

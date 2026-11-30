@@ -49,18 +49,36 @@ export async function updateMyProfile(input: UpdateProfileInput): Promise<AuthUs
   }
 }
 
+/** The live backend reports a wrong current password as 401 INVALID_CREDENTIALS. */
+function mapLiveWrongPassword(error: unknown): unknown {
+  const wrongPassword =
+    error instanceof AppError && (error.code === "INVALID_CREDENTIALS" || error.status === 401);
+  if (apiMode === "live" && error instanceof AppError && wrongPassword) {
+    return new AppError({
+      code: "PASSWORD_INCORRECT",
+      status: error.status,
+      message_key: error.message_key,
+    });
+  }
+  return error;
+}
+
 /** Changes the authenticated user's password without triggering logout on wrong current password. */
 export async function changePassword(input: ChangePasswordInput): Promise<void> {
   if (!capabilities.changePassword) throw createCapabilityError("changePassword");
   const values = ChangePasswordInputSchema.parse(input);
   try {
-    await request("/auth/change-password", ChangePasswordResponseSchema, {
-      method: "POST",
-      body: values,
-      preserveSessionOnUnauthorized: true,
-    });
+    await request(
+      apiMode === "live" ? "/auth/password" : "/auth/change-password",
+      ChangePasswordResponseSchema,
+      {
+        method: apiMode === "live" ? "PATCH" : "POST",
+        body: values,
+        preserveSessionOnUnauthorized: true,
+      },
+    );
   } catch (error) {
-    throw adaptAccountError(error);
+    throw adaptAccountError(mapLiveWrongPassword(error));
   }
 }
 

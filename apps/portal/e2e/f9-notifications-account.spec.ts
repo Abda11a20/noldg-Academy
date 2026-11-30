@@ -149,7 +149,10 @@ test("student requests device change, admin approves replacement, and student is
 
   await signInAfterLogout(page, "admin@example.test");
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: "Device requests", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Device requests", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/admin\/device-requests$/);
   await expect(page.getByText("Replaced broken laptop for exams")).toBeVisible();
   await page.getByRole("button", { name: "Review request" }).first().click();

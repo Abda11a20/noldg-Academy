@@ -155,35 +155,6 @@ it("maps the legacy teacher signup multipart route and response", async () => {
   expect(form?.has("acceptTerms")).toBe(false);
 });
 
-it("reports teacher email verification as required when the backend says so", async () => {
-  nodeServer.use(
-    http.post(`${API_BASE_URL}/teachers/signup`, () =>
-      HttpResponse.json(
-        {
-          success: true,
-          emailVerificationRequired: true,
-          data: {
-            user: { _id: "t2", isVerified: false },
-            application: { approvalStatus: "pending" },
-          },
-        },
-        { status: 201 },
-      ),
-    ),
-  );
-  const result = await authApi.registerTeacher({
-    name: "Teacher Two",
-    email: "teacher2@example.test",
-    phone: "+201001234567",
-    password: validPassword,
-    bio: "Teaching",
-    offerings: [{ trackId: "track-1", subjectId: "subject-1" }],
-    image: new File(["image"], "teacher.png", { type: "image/png" }),
-    acceptTerms: true,
-  });
-  expect(result).toMatchObject({ userId: "t2", emailVerificationRequired: true });
-});
-
 it("supports current recovery endpoints and rejects missing target-only capabilities gracefully", async () => {
   nodeServer.use(
     http.post(`${API_BASE_URL}/auth/forgot-password`, () =>

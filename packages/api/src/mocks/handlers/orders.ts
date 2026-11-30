@@ -14,6 +14,11 @@ import {
 } from "../fixtures/orders";
 import { mockActiveStudentSession } from "../state";
 import { pushMockNotification } from "./notifications-store";
+import {
+  recordMockOrderApprovedForDashboards,
+  recordMockOrderCreatedForDashboards,
+  recordMockOrderRejectedForDashboards,
+} from "./dashboards-store";
 
 let orders = structuredClone(MOCK_ORDERS);
 let nextOrderNumber = 42;
@@ -200,6 +205,13 @@ export const orderHandlers = [
     });
     nextOrderNumber += 1;
     orders = [order, ...orders];
+    recordMockOrderCreatedForDashboards({
+      id: order.id,
+      ...(order.orderNumber ? { orderNumber: order.orderNumber } : {}),
+      productName: order.product.name,
+      amount: Number(order.priceSnapshot.amount),
+      expiresAt: order.expiresAt ?? null,
+    });
     return HttpResponse.json(order, { status: 201 });
   }),
   http.post(`${API_BASE_URL}/admin/orders/manual`, async ({ request }) => {
@@ -244,6 +256,7 @@ export const orderHandlers = [
       },
       entityId: current.id,
     });
+    recordMockOrderApprovedForDashboards(current.id);
     return HttpResponse.json(orders[index]);
   }),
   http.post(`${API_BASE_URL}/admin/orders/:orderId/reject`, async ({ params, request }) => {
@@ -266,6 +279,7 @@ export const orderHandlers = [
       },
       entityId: current.id,
     });
+    recordMockOrderRejectedForDashboards(current.id);
     return HttpResponse.json(orders[index]);
   }),
 ];

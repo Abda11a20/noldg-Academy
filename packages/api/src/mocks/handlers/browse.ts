@@ -6,6 +6,7 @@ import {
 } from "../../contracts/browse";
 import { API_BASE_URL } from "../../constants/http";
 import { MOCK_BROWSE_TEACHERS } from "../fixtures/browse";
+import { canStudentRateMockTeacher, getMockTeacherRatingSummary } from "./teacher-students-store";
 
 const MOCK_SERVER_NOW = "2026-11-26T05:00:00.000Z";
 
@@ -98,7 +99,13 @@ function handleTeacherList(request: Request) {
 function handleTeacherDetail(teacherId: string) {
   const teacher = MOCK_BROWSE_TEACHERS.find((item) => item.id === teacherId);
   if (!teacher) return HttpResponse.json({ error: { code: "TEACHER_NOT_FOUND" } }, { status: 404 });
-  return HttpResponse.json(teacher);
+  const summary = getMockTeacherRatingSummary(teacherId);
+  return HttpResponse.json({
+    ...teacher,
+    ratingAverage: summary.ratingAverage,
+    ratingCount: summary.ratingCount,
+    canRate: canStudentRateMockTeacher(teacherId),
+  });
 }
 
 /** Mock handlers for student teacher discovery and profile previews. */

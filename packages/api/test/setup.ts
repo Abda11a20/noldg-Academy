@@ -6,6 +6,8 @@ import { resetCatalogMockState } from "../src/mocks/handlers/catalog";
 import { resetOrderMockState } from "../src/mocks/handlers/orders";
 import { resetLearningMockState } from "../src/mocks/handlers/learning";
 import { resetAttemptMockState } from "../src/mocks/handlers/attempts";
+import { resetDashboardMockState } from "../src/mocks/handlers/dashboards-store";
+import { resetTeacherStudentsMockState } from "../src/mocks/handlers/teacher-students-store";
 
 beforeAll(() => nodeServer.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
@@ -16,5 +18,7 @@ afterEach(() => {
   resetOrderMockState();
   resetLearningMockState();
   resetAttemptMockState();
+  resetDashboardMockState();
+  resetTeacherStudentsMockState();
 });
 afterAll(() => nodeServer.close());

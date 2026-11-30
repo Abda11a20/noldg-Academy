@@ -64,6 +64,12 @@ export interface AuthCapabilities {
   adminDeviceRequests: boolean;
   adminStudents: boolean;
   deviceRevoke: boolean;
+  dashboardStudent: boolean;
+  dashboardTeacher: boolean;
+  dashboardAdmin: boolean;
+  teacherStudents: boolean;
+  teacherGrants: boolean;
+  ratingSubmit: boolean;
 }
 
 function resolveCapability(value: string | undefined, defaultValue: boolean): boolean {
@@ -166,4 +172,10 @@ export const capabilities: AuthCapabilities = {
   ),
   adminStudents: resolveCapability(import.meta.env.VITE_ADMIN_CAP_STUDENTS, modeDefault),
   deviceRevoke: resolveCapability(import.meta.env.VITE_ADMIN_CAP_DEVICE_REVOKE, modeDefault),
+  dashboardStudent: resolveCapability(import.meta.env.VITE_DASHBOARD_CAP_STUDENT, modeDefault),
+  dashboardTeacher: resolveCapability(import.meta.env.VITE_DASHBOARD_CAP_TEACHER, modeDefault),
+  dashboardAdmin: resolveCapability(import.meta.env.VITE_DASHBOARD_CAP_ADMIN, modeDefault),
+  teacherStudents: resolveCapability(import.meta.env.VITE_TEACHER_CAP_STUDENTS, modeDefault),
+  teacherGrants: resolveCapability(import.meta.env.VITE_TEACHER_CAP_GRANTS, modeDefault),
+  ratingSubmit: resolveCapability(import.meta.env.VITE_RATING_CAP_SUBMIT, true),
 };

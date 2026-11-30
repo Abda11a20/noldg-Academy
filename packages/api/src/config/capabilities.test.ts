@@ -77,6 +77,12 @@ describe("live backend capability overrides", () => {
       adminDeviceRequests: false,
       adminStudents: false,
       deviceRevoke: false,
+      dashboardStudent: false,
+      dashboardTeacher: false,
+      dashboardAdmin: false,
+      teacherStudents: false,
+      teacherGrants: false,
+      ratingSubmit: true,
     });
   });
 });

@@ -58,4 +58,10 @@ describe("catalog provider mock", () => {
       }),
     ).rejects.toThrow();
   });
+
+  it("serves offline SVG placeholders for mock Cloudinary avatar images", async () => {
+    const avatar = await fetch("https://res.cloudinary.com/demo/image/upload/v1/sample.jpg");
+    expect(avatar.status).toBe(200);
+    expect(avatar.headers.get("content-type")).toContain("image/svg+xml");
+  });
 });

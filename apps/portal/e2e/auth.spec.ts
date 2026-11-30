@@ -47,7 +47,7 @@ async function expectAccessible(page: Page) {
         }>;
       };
     }
-    const result = await (window as AxeWindow).axe.run();
+    const result = await (window as unknown as AxeWindow).axe.run();
     return result.violations.map(({ id, nodes }) => ({
       id,
       nodes: nodes.map((node) => node.failureSummary ?? ""),

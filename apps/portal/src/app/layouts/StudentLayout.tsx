@@ -2,6 +2,8 @@ import { Outlet } from "react-router";
 import { PortalFrame } from "../../shared/navigation/PortalFrame";
 import { RequireRole } from "../guards/RequireRole";
 import { RequireAuth } from "../guards/RequireAuth";
+import { RequireStudentTrack } from "../guards/RequireStudentTrack";
+import { apiMode } from "@noldg/api/mocks/mode";
 import { useAuthSnapshot } from "../../shared/auth/auth-store";
 import { useLogout } from "../../features/auth";
 import { useTranslation } from "react-i18next";
@@ -24,7 +26,9 @@ export function StudentLayout() {
           onLogout={() => void signOut()}
           loggingOut={loggingOut}
         >
-          <Outlet />
+          <RequireStudentTrack enabled={apiMode === "live"}>
+            <Outlet />
+          </RequireStudentTrack>
         </PortalFrame>
       </RequireRole>
     </RequireAuth>

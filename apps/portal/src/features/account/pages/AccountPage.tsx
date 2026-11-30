@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Container, Heading, Stack, Tabs, Text, type TabItem } from "@noldg/ui";
+import { Alert, Container, Heading, Stack, Tabs, Text, type TabItem } from "@noldg/ui";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { DevicesTab } from "../components/DevicesTab";
 import { ProfileTab } from "../components/ProfileTab";
@@ -41,6 +41,9 @@ export function AccountPage() {
           <Heading level={1}>{t("title")}</Heading>
           <Text tone="muted">{t("subtitle")}</Text>
         </Stack>
+        {isStudent && !user.trackId && searchParams.get("trackRequired") === "1" ? (
+          <Alert tone="info">{t("trackRequired")}</Alert>
+        ) : null}
         <Tabs
           items={tabItems}
           label={t("tabsLabel")}

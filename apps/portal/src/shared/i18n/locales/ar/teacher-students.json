@@ -1,0 +1,132 @@
+{
+  "common": {
+    "notAvailable": "—",
+    "retry": "إعادة المحاولة",
+    "backToStudents": "العودة إلى الطلاب",
+    "openDetail": "عرض التفاصيل",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "confirm": "تأكيد"
+  },
+  "list": {
+    "title": "طلابي",
+    "subtitle": "الطلاب المسجلون في مقرراتك. تبقى بيانات التواصل الخاصة بهم محمية.",
+    "unavailable": "قائمة طلاب المعلم غير متاحة حالياً على هذا الخادم.",
+    "searchLabel": "البحث باسم الطالب",
+    "searchPlaceholder": "ابحث باسم الطالب…",
+    "courseFilterLabel": "المقرر",
+    "allCourses": "كل المقررات",
+    "activityFilterLabel": "النشاط",
+    "allActivity": "كل الحالات",
+    "tableLabel": "الطلاب المسجلون",
+    "columns": {
+      "student": "الطالب",
+      "track": "المسار",
+      "courses": "المقررات",
+      "activity": "النشاط",
+      "lastActivity": "آخر نشاط",
+      "actions": "التفاصيل"
+    },
+    "activity": {
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "emptyTitle": "لا يوجد طلاب",
+    "emptyBody": "سيظهر هنا الطلاب الذين يشترون منتجاتك أو يحصلون على منحة مجانية.",
+    "emptyFilteredTitle": "لا توجد نتائج مطابقة",
+    "emptyFilteredBody": "جرّب مسح البحث أو تغيير فلاتر المقرر والنشاط.",
+    "clearFilters": "مسح الفلاتر",
+    "errorTitle": "تعذّر تحميل قائمة الطلاب",
+    "errorBody": "يرجى المحاولة مرة أخرى بعد قليل.",
+    "forbiddenTitle": "الوصول مرفوض",
+    "forbiddenBody": "ليست لديك صلاحية لعرض قائمة الطلاب هذه."
+  },
+  "detail": {
+    "title": "ملف الطالب",
+    "unavailable": "تفاصيل الطالب غير متاحة حالياً على هذا الخادم.",
+    "lastActivity": "آخر نشاط: {{time}}",
+    "noActivityYet": "لا يوجد نشاط مسجّل بعد",
+    "notFoundTitle": "الطالب غير موجود",
+    "notFoundBody": "هذا الطالب غير مسجل في أي من مقرراتك.",
+    "errorTitle": "تعذّر تحميل تفاصيل الطالب",
+    "errorBody": "يرجى المحاولة مرة أخرى بعد قليل.",
+    "forbiddenTitle": "الوصول مرفوض",
+    "forbiddenBody": "يمكنك فقط عرض الطلاب المسجلين في مقرراتك.",
+    "progress": {
+      "title": "التقدم في المقررات",
+      "listLabel": "التقدم حسب المقرر",
+      "lessonsCount": "شاهد {{watched}} من {{available}} درس",
+      "emptyTitle": "لا يوجد تقدم مسجّل بعد",
+      "emptyBody": "سيظهر التقدم بمجرد بدء الطالب في مشاهدة الدروس."
+    },
+    "assessments": {
+      "title": "التقييمات معك",
+      "quizzes": "الاختبارات القصيرة",
+      "exams": "الامتحانات",
+      "homework": "الواجبات",
+      "score": "{{score}} / {{total}} ({{percent}}%)",
+      "emptyTitle": "لا توجد تقييمات مكتملة بعد",
+      "emptyBody": "ستظهر هنا نتائج الاختبارات والامتحانات والواجبات في مقرراتك."
+    },
+    "purchases": {
+      "title": "المشتريات معك",
+      "tableLabel": "مشتريات الطالب من هذا المعلم",
+      "columns": {
+        "order": "الطلب",
+        "product": "المنتج",
+        "amount": "المبلغ",
+        "status": "الحالة",
+        "date": "التاريخ"
+      },
+      "statuses": {
+        "awaiting_payment": "بانتظار الدفع",
+        "pending_review": "قيد المراجعة",
+        "completed": "مكتمل",
+        "rejected": "مرفوض",
+        "cancelled": "ملغى"
+      },
+      "emptyTitle": "لا توجد مشتريات بعد",
+      "emptyBody": "ستظهر هنا الطلبات المدفوعة لهذا الطالب على منتجاتك."
+    },
+    "grants": {
+      "title": "منح الوصول المجاني",
+      "grantAction": "منح وصول مجاني",
+      "unavailable": "منح الوصول المجاني غير متاحة حالياً على هذا الخادم.",
+      "badge": "منحة معلم",
+      "grantedAt": "مُنحت في {{time}}",
+      "emptyTitle": "لا توجد منح مجانية بعد",
+      "emptyBody": "يمكنك منح وصول مجاني لأحد دروسك أو باقاتك عند الحاجة.",
+      "errorTitle": "تعذّر تحميل المنح المجانية",
+      "errorBody": "يرجى المحاولة مرة أخرى بعد قليل."
+    }
+  },
+  "grantDialog": {
+    "title": "منح وصول مجاني",
+    "description": "اختر أحد منتجاتك واكتب سبب منح الوصول المجاني للطالب {{student}}.",
+    "searchLabel": "تصفية منتجاتك",
+    "searchPlaceholder": "ابحث عن درس أو باقة…",
+    "productGroupLabel": "منتجاتك",
+    "productType": {
+      "lesson": "درس",
+      "package": "باقة"
+    },
+    "noProducts": "لا توجد منتجات مطابقة.",
+    "productsError": "تعذّر تحميل منتجاتك.",
+    "reasonLabel": "سبب المنحة المجانية",
+    "reasonPlaceholder": "اكتب سبب منح الوصول المجاني (3 أحرف على الأقل)…",
+    "reasonHelper": "مطلوب. 3 أحرف على الأقل.",
+    "reasonTooShort": "أدخل سبباً لا يقل عن 3 أحرف.",
+    "selectProductError": "اختر منتجاً للمنح.",
+    "continueAction": "مراجعة المنحة",
+    "confirmTitle": "تأكيد منح الوصول المجاني",
+    "confirmBody": "هل تريد منح {{student}} وصولاً مجانياً إلى {{product}}؟ السبب: {{reason}}",
+    "confirmAction": "تأكيد المنحة",
+    "successToast": "تم منح الوصول المجاني بنجاح.",
+    "errors": {
+      "alreadyExists": "يمتلك هذا الطالب وصولاً إلى هذا المنتج بالفعل.",
+      "notOwned": "يمكنك فقط منح الوصول لمنتجاتك الخاصة.",
+      "studentNotFound": "تعذّر العثور على حساب الطالب.",
+      "generic": "تعذّر منح الوصول المجاني. يرجى المحاولة مرة أخرى."
+    }
+  }
+}

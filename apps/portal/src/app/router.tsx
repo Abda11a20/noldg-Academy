@@ -215,6 +215,18 @@ const routes: RouteObject[] = [
         })),
       ),
       lazyRoute(
+        "students",
+        lazyWithNamespace("teacherStudents", async () => ({
+          Component: (await import("../features/teacher-students")).TeacherStudentsPage,
+        })),
+      ),
+      lazyRoute(
+        "students/:studentId",
+        lazyWithNamespace("teacherStudents", async () => ({
+          Component: (await import("../features/teacher-students")).TeacherStudentDetailPage,
+        })),
+      ),
+      lazyRoute(
         "notifications",
         lazyWithNamespace("notifications", async () => ({
           Component: (await import("../features/notifications")).NotificationsPage,

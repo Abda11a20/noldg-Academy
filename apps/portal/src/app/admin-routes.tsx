@@ -73,6 +73,24 @@ export const adminRouteObject: RouteObject = {
       })),
     ),
     lazyRoute(
+      "students",
+      lazyWithNamespace("adminStudents", async () => ({
+        Component: (await import("../features/admin-students")).AdminStudentsPage,
+      })),
+    ),
+    lazyRoute(
+      "students/:studentId",
+      lazyWithNamespace("adminStudents", async () => ({
+        Component: (await import("../features/admin-students")).AdminStudentDetailPage,
+      })),
+    ),
+    lazyRoute(
+      "device-requests",
+      lazyWithNamespace("adminStudents", async () => ({
+        Component: (await import("../features/admin-students")).AdminDeviceRequestsPage,
+      })),
+    ),
+    lazyRoute(
       "notifications",
       lazyWithNamespace("notifications", async () => ({
         Component: (await import("../features/notifications")).NotificationsPage,

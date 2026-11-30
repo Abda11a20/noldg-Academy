@@ -159,6 +159,22 @@ const navigationItems: readonly NavigationItem[] = [
     enabled: true,
   },
   {
+    id: "admin-students",
+    icon: "graduationCap",
+    labelKey: "navigation.adminStudents",
+    route: ROUTE_PATHS.adminStudents,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-device-requests",
+    icon: "lock",
+    labelKey: "navigation.adminDeviceRequests",
+    route: ROUTE_PATHS.adminDeviceRequests,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
     id: "admin-notifications",
     icon: "bell",
     labelKey: "navigation.notifications",

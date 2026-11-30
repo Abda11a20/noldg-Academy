@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AppShell, Topbar, type NavItemProps } from "@noldg/ui";
+import { AppShell, ToastProvider, Topbar, type NavItemProps } from "@noldg/ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { DeferredMobileAccountMenu } from "./DeferredMobileAccountMenu";
 import { useLocation } from "react-router";
@@ -98,25 +98,27 @@ export function PortalFrame(props: PortalFrameProps) {
     close: t("navigation.close"),
   });
   return (
-    <AppShell
-      sidebar={navigationSlots.sidebar}
-      mobileNavigation={null}
-      topbar={
-        <Topbar
-          notificationSlot={notificationSlot}
-          userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
-          mobileNavigationSlot={navigationSlots.mobileNavigation}
-          languageSwitchSlot={<LanguageSwitcher />}
-          logoAlt={t("logoAlt")}
-          {...(userName ? { userName } : {})}
-          {...(roleLabel ? { roleLabel } : {})}
-          {...(logoutLabel ? { logoutLabel } : {})}
-          {...(onLogout ? { onLogout } : {})}
-          {...(loggingOut ? { loggingOut } : {})}
-        />
-      }
-    >
-      {children}
-    </AppShell>
+    <ToastProvider dismissLabel={t("toastDismiss")} regionLabel={t("notificationsRegion")}>
+      <AppShell
+        sidebar={navigationSlots.sidebar}
+        mobileNavigation={null}
+        topbar={
+          <Topbar
+            notificationSlot={notificationSlot}
+            userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
+            mobileNavigationSlot={navigationSlots.mobileNavigation}
+            languageSwitchSlot={<LanguageSwitcher />}
+            logoAlt={t("logoAlt")}
+            {...(userName ? { userName } : {})}
+            {...(roleLabel ? { roleLabel } : {})}
+            {...(logoutLabel ? { logoutLabel } : {})}
+            {...(onLogout ? { onLogout } : {})}
+            {...(loggingOut ? { loggingOut } : {})}
+          />
+        }
+      >
+        {children}
+      </AppShell>
+    </ToastProvider>
   );
 }

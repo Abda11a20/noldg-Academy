@@ -1,11 +1,26 @@
 import { Outlet } from "react-router";
-import { PortalFrame } from "../../shared/navigation/PortalFrame";
+import { useTranslation } from "react-i18next";
+import { AppShell, Topbar } from "@noldg/ui";
+import { DeferredMobileAccountMenu } from "../../shared/navigation/DeferredMobileAccountMenu";
+import { LanguageSwitcher } from "../../shared/navigation/LanguageSwitcher";
 
-/** Renders the empty authentication shell used before the F2 auth module. */
+/** Renders the lightweight unauthenticated shell without loading role navigation bundles. */
 export function AuthLayout() {
+  const { t } = useTranslation("common");
   return (
-    <PortalFrame>
+    <AppShell
+      mobileNavigation={null}
+      sidebar={null}
+      topbar={
+        <Topbar
+          languageSwitchSlot={<LanguageSwitcher />}
+          logoAlt={t("logoAlt")}
+          mobileNavigationSlot={null}
+          userMenuSlot={<DeferredMobileAccountMenu />}
+        />
+      }
+    >
       <Outlet />
-    </PortalFrame>
+    </AppShell>
   );
 }

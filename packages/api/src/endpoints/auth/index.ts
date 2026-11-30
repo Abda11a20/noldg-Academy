@@ -31,6 +31,7 @@ import {
 import { adaptCurrentAuthError, createCapabilityError } from "../../adapters/auth/errors";
 import {
   adaptLegacyUser,
+  adaptTeacherEmailVerificationRequired,
   adaptStudentRegistrationResponse,
   LegacyActionResponseSchema,
   LegacyLoginResponseSchema,
@@ -141,7 +142,7 @@ export async function registerTeacher(input: TeacherRegistrationRequest) {
     return TeacherRegistrationResponseSchema.parse({
       userId: result.data.user.id ?? result.data.user._id,
       applicationStatus: result.data.application.approvalStatus,
-      emailVerificationRequired: false,
+      emailVerificationRequired: adaptTeacherEmailVerificationRequired(result),
     });
   } catch (error) {
     throw adaptCurrentAuthError(error, "register");

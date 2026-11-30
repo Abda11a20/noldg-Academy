@@ -61,8 +61,16 @@ export const LegacyRegistrationWireSchema = z
   .passthrough();
 export const LegacyTeacherSignupResponseSchema = z.object({
   success: z.literal(true),
+  emailVerificationRequired: z.boolean().optional(),
   data: z.object({
-    user: z.object({ id: z.string().optional(), _id: z.string().optional() }).passthrough(),
+    emailVerificationRequired: z.boolean().optional(),
+    user: z
+      .object({
+        id: z.string().optional(),
+        _id: z.string().optional(),
+        isVerified: z.boolean().optional(),
+      })
+      .passthrough(),
     application: z
       .object({ approvalStatus: z.enum(["pending", "approved", "rejected"]) })
       .passthrough(),
@@ -140,6 +148,17 @@ export function adaptStudentRegistrationResponse(
     emailVerificationRequired,
     ...(userId ? { userId } : {}),
   });
+}
+
+/** Reads the teacher signup email-verification state the backend reports; defaults to not required. */
+export function adaptTeacherEmailVerificationRequired(
+  result: z.infer<typeof LegacyTeacherSignupResponseSchema>,
+): boolean {
+  return (
+    result.data.emailVerificationRequired ??
+    result.emailVerificationRequired ??
+    (result.data.user.isVerified === undefined ? false : !result.data.user.isVerified)
+  );
 }
 
 /** Supplies the current backend's configured default lifetime when the response omits it. */

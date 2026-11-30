@@ -149,4 +149,52 @@ describe("FinanceStatementPage & FinanceTeacherStatementPage", () => {
     });
     expect(screen.getByText("Gross sales")).toBeTruthy();
   });
+
+  it("handles statement and teacher detail error, 403, and capability-off states", async () => {
+    nodeServer.use(
+      http.get(`${API_BASE_URL}/admin/finance/teachers/:teacherId`, () =>
+        HttpResponse.json({ code: "INTERNAL_ERROR", message: "boom" }, { status: 500 }),
+      ),
+    );
+    renderPage(
+      <Routes>
+        <Route
+          element={<FinanceTeacherStatementPage />}
+          path="/admin/finance/statement/teachers/:teacherId"
+        />
+      </Routes>,
+      undefined,
+      ["/admin/finance/statement/teachers/teacher-1?from=2026-11-01&to=2026-11-30"],
+    );
+    expect(await screen.findByText("Could not load finance data")).toBeTruthy();
+
+    cleanup();
+    const spyLedger = vi.spyOn(capabilities, "financeLedger", "get").mockReturnValue(false);
+    const spyBreakdown = vi.spyOn(capabilities, "financeBreakdown", "get").mockReturnValue(false);
+    renderPage(<FinanceStatementPage />, undefined, ["/admin/finance/statement"]);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Finance reporting is not enabled on the connected backend.",
+      }),
+    ).toBeTruthy();
+
+    cleanup();
+    renderPage(
+      <Routes>
+        <Route
+          element={<FinanceTeacherStatementPage />}
+          path="/admin/finance/statement/teachers/:teacherId"
+        />
+      </Routes>,
+      undefined,
+      ["/admin/finance/statement/teachers/teacher-1"],
+    );
+    expect(
+      await screen.findByRole("heading", {
+        name: "Finance reporting is not enabled on the connected backend.",
+      }),
+    ).toBeTruthy();
+    spyLedger.mockRestore();
+    spyBreakdown.mockRestore();
+  });
 });

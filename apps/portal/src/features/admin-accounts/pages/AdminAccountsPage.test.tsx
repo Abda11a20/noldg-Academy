@@ -61,9 +61,18 @@ describe("AdminAccountsPage", () => {
         "Copy this password now. It is shown once and cannot be retrieved after closing this dialog.",
       ),
     ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Copy password" }));
     await user.click(screen.getByRole("button", { name: "Done" }));
 
     expect((await screen.findAllByText("Karim Nabil")).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "Create admin" }));
+    await user.click(screen.getByRole("button", { name: "Create admin" }));
+    expect(screen.getByText("Enter a name (at least 2 characters).")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "a".repeat(80) } });
+    await user.click(screen.getByRole("button", { name: "Create admin" }));
+    expect(screen.getByText("Password exceeds the 72-byte UTF-8 limit.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     const suspendButtons = await screen.findAllByRole("button", { name: "Suspend" });
     await user.click(suspendButtons[0]!);
@@ -73,6 +82,16 @@ describe("AdminAccountsPage", () => {
     await user.click(screen.getByRole("button", { name: "Confirm suspend" }));
     await waitFor(() => {
       expect(screen.getByText("Admin account status updated.")).toBeTruthy();
+    });
+
+    const reactivateButtons = await screen.findAllByRole("button", { name: "Reactivate" });
+    await user.click(reactivateButtons[0]!);
+    fireEvent.change(screen.getByLabelText("Reason"), {
+      target: { value: "Access restored after audit" },
+    });
+    await user.click(screen.getByRole("button", { name: "Confirm reactivate" }));
+    await waitFor(() => {
+      expect(screen.getAllByText("Admin account status updated.").length).toBeGreaterThan(0);
     });
 
     cleanup();

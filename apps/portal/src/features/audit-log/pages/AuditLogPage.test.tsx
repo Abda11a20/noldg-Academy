@@ -54,11 +54,14 @@ describe("AuditLogPage", () => {
     expect(screen.getByRole("region", { name: "After" })).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.change(screen.getByLabelText("Actor ID"), { target: { value: "super-admin-id" } });
+    fireEvent.change(screen.getByLabelText("Entity ID"), { target: { value: "settings-1" } });
     fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-11-28" } });
     fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-11-20" } });
     expect(screen.getByRole("alert").textContent).toContain(
       "End date must be on or after the start date.",
     );
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
 
     cleanup();
     const spy = vi.spyOn(capabilities, "auditLog", "get").mockReturnValue(false);

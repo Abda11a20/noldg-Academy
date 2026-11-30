@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "@noldg/api/constants/http";
@@ -42,9 +42,15 @@ describe("TeacherEarningsPage", () => {
     expect(screen.queryByText(/payout/i)).toBeNull();
     expect(screen.queryByText(/held balance/i)).toBeNull();
 
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Last 7 days" }));
     await user.click(screen.getByRole("button", { name: "Custom range" }));
     expect(screen.getByLabelText("From date")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-11-28" } });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-11-20" } });
+    expect(screen.getByRole("alert").textContent).toContain(
+      "End date must be on or after the start date.",
+    );
 
     cleanup();
     const spy = vi.spyOn(capabilities, "teacherEarnings", "get").mockReturnValue(false);

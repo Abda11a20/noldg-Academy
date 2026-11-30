@@ -107,4 +107,28 @@ describe("PlatformSettingsPage", () => {
     ).toBeTruthy();
     spy.mockRestore();
   });
+
+  it("supports discarding unsaved changes, confirming device limit changes, and load error retry", async () => {
+    const user = userEvent.setup();
+    renderPage(<PlatformSettingsPage />, undefined, ["/admin/settings"]);
+
+    const maxDevicesInput = await screen.findByLabelText("Max devices per student");
+    fireEvent.change(maxDevicesInput, { target: { value: "4" } });
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByText("You have unsaved changes.")).toBeNull();
+
+    fireEvent.change(maxDevicesInput, { target: { value: "4" } });
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("The device limit applies at the next login.")).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "Cancel" })[0]!);
+
+    cleanup();
+    nodeServer.use(
+      http.get(`${API_BASE_URL}/admin/settings`, () =>
+        HttpResponse.json({ code: "INTERNAL_ERROR", message: "boom" }, { status: 500 }),
+      ),
+    );
+    renderPage(<PlatformSettingsPage />, undefined, ["/admin/settings"]);
+    expect(await screen.findByText("Could not load platform settings")).toBeTruthy();
+  });
 });

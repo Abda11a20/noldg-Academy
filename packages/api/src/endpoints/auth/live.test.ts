@@ -163,6 +163,8 @@ it("supports current recovery endpoints and rejects missing target-only capabili
     http.post(`${API_BASE_URL}/auth/reset-password`, () =>
       HttpResponse.json({ success: true, message: "Password updated" }),
     ),
+    http.post(`${API_BASE_URL}/auth/verify-email`, () => HttpResponse.json({ success: true })),
+    http.post(`${API_BASE_URL}/auth/resend-code`, () => HttpResponse.json({ success: true })),
   );
   await expect(authApi.forgotPassword({ email: "student@example.test" })).resolves.toMatchObject({
     success: true,
@@ -176,9 +178,9 @@ it("supports current recovery endpoints and rejects missing target-only capabili
   ).resolves.toMatchObject({ success: true });
   await expect(
     authApi.verifyEmail({ email: "student@example.test", code: "123456" }),
-  ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
-  await expect(authApi.resendCode({ email: "student@example.test" })).rejects.toMatchObject({
-    code: "CAPABILITY_UNAVAILABLE",
+  ).resolves.toMatchObject({ success: true });
+  await expect(authApi.resendCode({ email: "student@example.test" })).resolves.toMatchObject({
+    success: true,
   });
   await expect(authApi.refresh()).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
   await expect(authApi.createDeviceChangeRequest({})).rejects.toMatchObject({

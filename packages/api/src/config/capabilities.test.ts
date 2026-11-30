@@ -118,3 +118,13 @@ describe("mock catalog capability defaults", () => {
     });
   });
 });
+
+describe("live email OTP default", () => {
+  it("enables emailOtp in live mode when no override is set", async () => {
+    vi.resetModules();
+    vi.stubEnv("VITE_API_MODE", "live");
+    vi.stubEnv("VITE_AUTH_CAP_EMAIL_OTP", "");
+    const fresh = await import("./capabilities");
+    expect(fresh.capabilities.emailOtp).toBe(true);
+  });
+});

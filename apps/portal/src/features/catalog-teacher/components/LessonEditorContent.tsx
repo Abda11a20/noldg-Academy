@@ -75,7 +75,7 @@ export function LessonEditorContent(props: LessonEditorContentProps) {
     <section className="space-y-6">
       <Breadcrumbs
         items={[
-          { label: t("catalog:coursesTitle"), to: ROUTE_PATHS.teacher },
+          { label: t("catalog:coursesTitle"), to: ROUTE_PATHS.teacherCourses },
           { label: t("catalog:lessonsTitle"), to: getTeacherCoursePath(props.courseId) },
           { label: props.lesson ? props.lesson.title : t("catalog:createLesson") },
         ]}

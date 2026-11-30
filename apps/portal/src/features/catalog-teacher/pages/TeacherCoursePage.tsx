@@ -39,7 +39,7 @@ export function TeacherCoursePage() {
     <section className="space-y-6">
       <Breadcrumbs
         items={[
-          { label: t("coursesTitle"), to: ROUTE_PATHS.teacher },
+          { label: t("coursesTitle"), to: ROUTE_PATHS.teacherCourses },
           { label: course.subject.name },
         ]}
         label={t("courseBreadcrumb")}

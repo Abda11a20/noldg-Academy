@@ -1,0 +1,169 @@
+{
+  "common": {
+    "lastUpdated": "Last updated: {{time}}",
+    "refresh": "Refresh",
+    "open": "Open",
+    "viewAll": "View all",
+    "notAvailableShort": "—",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "You do not have permission to view this dashboard.",
+    "errorTitle": "Could not load dashboard",
+    "errorBody": "Something went wrong while loading dashboard data. Please try again."
+  },
+  "student": {
+    "welcome": "Welcome, {{name}}",
+    "subtitle": "Your lessons, assessments, open orders, and teachers at a glance.",
+    "unavailable": "The student dashboard is currently unavailable on the connected server.",
+    "findTeachersAction": "Find teachers",
+    "viewLessonsAction": "View my lessons",
+    "stats": {
+      "lessonsWatched": "Lessons watched",
+      "lessonsAvailableNow": "Available now",
+      "avgQuizPercent": "Quiz average",
+      "avgExamPercent": "Exam average",
+      "examsSummary": "Taken: {{taken}} · Not taken: {{notTaken}}"
+    },
+    "continueWatching": {
+      "title": "Continue watching",
+      "listLabel": "Continue watching list",
+      "windowEnds": "Ends: {{time}}",
+      "emptyTitle": "No lessons in progress",
+      "emptyBody": "Start watching an available lesson or browse teachers."
+    },
+    "endingSoon": {
+      "title": "Ending soon",
+      "subtitle": "Owned lessons under the watch threshold ending within 48 hours.",
+      "emptyTitle": "No lessons ending soon",
+      "emptyBody": "All your active lessons still have plenty of time."
+    },
+    "openOrders": {
+      "title": "Open orders",
+      "expiresAt": "Expires: {{time}}",
+      "emptyTitle": "No open orders",
+      "emptyBody": "Browse teachers and packages to place a new order."
+    },
+    "upcomingAssessments": {
+      "title": "Upcoming assessments",
+      "windowEnds": "Closes: {{time}}",
+      "emptyTitle": "No upcoming assessments",
+      "emptyBody": "Upcoming exams and homework will appear here."
+    },
+    "recentResults": {
+      "title": "Recent results",
+      "score": "{{score}} / {{total}} ({{percent}}%)",
+      "emptyTitle": "No visible results yet",
+      "emptyBody": "Graded assessment results will appear here once released."
+    },
+    "myTeachers": {
+      "title": "My teachers",
+      "newLessons": "{{count}} new lessons",
+      "emptyTitle": "No teachers yet",
+      "emptyBody": "Discover teachers matching your study track."
+    }
+  },
+  "teacher": {
+    "title": "Teacher dashboard",
+    "subtitle": "Track students, sales, active lessons, assessments, and operational alerts.",
+    "unavailable": "The teacher dashboard is currently unavailable on the connected server.",
+    "openCoursesAction": "Open my courses",
+    "filters": {
+      "courseLabel": "Course",
+      "allCourses": "All courses",
+      "periodLabel": "Period",
+      "periods": {
+        "today": "Today",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days"
+      }
+    },
+    "stats": {
+      "students": "Students",
+      "newStudents": "New in period: {{count}}",
+      "grossSales": "Gross sales",
+      "platformFee": "Platform fee: {{amount}}",
+      "netAmount": "Net amount",
+      "publishedLessons": "Published lessons",
+      "assessmentsCounts": "Exams: {{exams}} · Homework: {{homework}}",
+      "rating": "Rating",
+      "ratingCount": "{{count}} ratings",
+      "notEnoughRatings": "Not enough ratings yet"
+    },
+    "alerts": {
+      "title": "Alerts",
+      "listLabel": "Teacher alerts",
+      "emptyTitle": "No active alerts",
+      "emptyBody": "Your lessons and assessments have no urgent issues.",
+      "types": {
+        "video_failed": "Lesson video processing failed: {{title}}",
+        "video_purge_soon": "Lesson video will be purged soon: {{title}}",
+        "assessment_closing_soon": "Assessment closing soon: {{title}}",
+        "orders_pending": "There are pending student orders"
+      }
+    },
+    "currentLessons": {
+      "title": "Current lessons",
+      "viewers": "{{count}} viewers",
+      "windowEnds": "Ends: {{time}}",
+      "emptyTitle": "No active lessons",
+      "emptyBody": "Create or publish a lesson from My courses."
+    },
+    "latestSales": {
+      "title": "Latest sales",
+      "tableLabel": "Latest sales table",
+      "columns": {
+        "student": "Student",
+        "product": "Product",
+        "amount": "Amount",
+        "fee": "Fee",
+        "net": "Net",
+        "date": "Date"
+      },
+      "emptyTitle": "No sales in this period",
+      "emptyBody": "Completed sales will appear here."
+    },
+    "lessonPerformance": {
+      "title": "Lesson performance",
+      "listLabel": "Lesson performance list",
+      "quizAvg": "Quiz average: {{percent}}%",
+      "noQuiz": "No quiz",
+      "emptyTitle": "No lesson performance data yet",
+      "emptyBody": "Threshold completion and quiz averages will appear here."
+    },
+    "recentAssessments": {
+      "title": "Recent assessment results",
+      "submitted": "Submitted: {{count}}",
+      "average": "Average: {{percent}}%",
+      "emptyTitle": "No assessment results yet",
+      "emptyBody": "Recent exam and homework summaries will appear here."
+    }
+  },
+  "admin": {
+    "title": "Admin dashboard",
+    "subtitle": "Operational queue counters, today's activity, and review turnaround.",
+    "unavailable": "The admin dashboard is currently unavailable on the connected server.",
+    "counters": {
+      "ordersAwaiting": "Orders awaiting review",
+      "oldestAge": "Oldest waiting: {{duration}}",
+      "ordersExpiringSoon": "Orders expiring within 6h",
+      "teacherApplicationsPending": "Pending teacher applications",
+      "deviceRequestsPending": "Pending device requests",
+      "openQueue": "Open queue"
+    },
+    "today": {
+      "title": "Today's activity",
+      "registrations": "New registrations",
+      "ordersCreated": "Orders created",
+      "ordersApproved": "Orders approved",
+      "ordersRejected": "Orders rejected",
+      "averageReview": "Average review time"
+    },
+    "shortcuts": {
+      "title": "Quick shortcuts",
+      "orders": "Order queue",
+      "teachers": "Teacher applications",
+      "students": "Students",
+      "deviceRequests": "Device requests",
+      "academic": "Academic structure"
+    }
+  }
+}

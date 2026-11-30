@@ -75,8 +75,8 @@ const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        lazy: lazyWithNamespace("browse", async () => ({
-          Component: (await import("../features/student-browse")).StudentHomePage,
+        lazy: lazyWithNamespace("dashboards", async () => ({
+          Component: (await import("../features/dashboards")).StudentDashboardPage,
         })),
       },
       {
@@ -174,10 +174,16 @@ const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        lazy: lazyWithNamespace("catalog", async () => ({
-          Component: (await import("../features/catalog-teacher")).TeacherCoursesPage,
+        lazy: lazyWithNamespace("dashboards", async () => ({
+          Component: (await import("../features/dashboards")).TeacherDashboardPage,
         })),
       },
+      lazyRoute(
+        "courses",
+        lazyWithNamespace("catalog", async () => ({
+          Component: (await import("../features/catalog-teacher")).TeacherCoursesPage,
+        })),
+      ),
       lazyRoute(
         "courses/:courseId",
         lazyWithNamespace(["catalog", "assessments"], async () => ({

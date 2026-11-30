@@ -5,6 +5,7 @@ import {
   formatCairoDate,
   formatCairoDateTime,
   formatCairoTime,
+  formatDurationFromSeconds,
   getCairoDayKey,
   isAfterNow,
   isBeforeNow,
@@ -50,5 +51,13 @@ describe("Cairo time conversion", () => {
     expect(getCairoDayKey("not-a-date")).toBe("invalid-date");
     expect(formatCairoDate("2026-11-29T22:30:00.000Z", "en-EG")).toContain("30");
     expect(formatCairoTime("2026-11-29T22:30:00.000Z", "en-EG")).toMatch(/12:30|00:30/);
+    expect(formatDurationFromSeconds(30, "en-EG")).toBe("< 1m");
+    expect(formatDurationFromSeconds(30, "ar-EG")).toBe("أقل من دقيقة");
+    expect(formatDurationFromSeconds(900, "en-EG")).toBe("15m");
+    expect(formatDurationFromSeconds(900, "ar-EG")).toBe("15 د");
+    expect(formatDurationFromSeconds(14400, "en-EG")).toBe("4h 0m");
+    expect(formatDurationFromSeconds(14400, "ar-EG")).toBe("4 س 0 د");
+    expect(formatDurationFromSeconds(93600, "en-EG")).toBe("1d 2h");
+    expect(formatDurationFromSeconds(93600, "ar-EG")).toBe("1 ي 2 س");
   });
 });

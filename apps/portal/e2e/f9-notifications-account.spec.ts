@@ -183,7 +183,10 @@ test("admin suspends and reactivates a student and revokes a registered device",
 }) => {
   await signInEnglish(page, "admin@example.test");
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: "Students", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Students", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/admin\/students$/);
   await expect(page.getByRole("heading", { name: "Students" })).toBeVisible();
   await page.screenshot({

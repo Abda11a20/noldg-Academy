@@ -16,7 +16,7 @@ test("admin opens academic and teacher administration at mobile and desktop widt
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
 
-  await page.getByRole("link", { name: "Academic structure" }).click();
+  await page.getByRole("link", { name: "Academic structure" }).first().click();
   await expect(page.getByRole("heading", { name: "Academic structure" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Tracks" })).toBeVisible();
   await page.getByRole("button", { name: "Add track" }).click();
@@ -60,7 +60,7 @@ test("admin opens academic and teacher administration at mobile and desktop widt
   const loginBody = (await loginResponse.json()) as { user?: { applicationStatus?: string } };
   expect(loginBody.user?.applicationStatus).toBe("approved");
   await expect(page).toHaveURL(/\/teacher$/);
-  await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Teacher dashboard" })).toBeVisible();
   await page.screenshot({
     path: resolve(REPORTS, "f3-approved-teacher-en-1280.png"),
     fullPage: true,

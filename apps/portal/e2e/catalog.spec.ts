@@ -28,6 +28,8 @@ test("approved teacher can publish a video lesson and create a bundle", async ({
     required: false,
   });
   await signInApprovedTeacher(page);
+  await page.getByRole("link", { name: "My courses", exact: true }).click();
+  await expect(page).toHaveURL(/\/teacher\/courses$/);
   await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
   const courseResponse = page.waitForResponse(
     (response) =>
@@ -115,6 +117,8 @@ test("teacher course views render in Arabic RTL at mobile width", async ({ page 
   await expect(page).toHaveURL(/\/teacher$/);
   await switchLanguage(page, "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByRole("link", { name: "فتح كورساتي" }).click();
+  await expect(page).toHaveURL(/\/teacher\/courses$/);
   await page.getByRole("link", { name: "فتح الكورس" }).click();
   await expect(page.getByRole("tab", { name: "الحصص" })).toBeVisible();
   await page.screenshot({

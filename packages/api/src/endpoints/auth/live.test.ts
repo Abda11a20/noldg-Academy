@@ -163,12 +163,8 @@ it("supports current recovery endpoints and rejects missing target-only capabili
     http.post(`${API_BASE_URL}/auth/reset-password`, () =>
       HttpResponse.json({ success: true, message: "Password updated" }),
     ),
-    http.post(`${API_BASE_URL}/auth/verify-email`, () =>
-      HttpResponse.json({ success: true, message: "Email verified" }),
-    ),
-    http.post(`${API_BASE_URL}/auth/resend-code`, () =>
-      HttpResponse.json({ success: true, message: "Code sent" }),
-    ),
+    http.post(`${API_BASE_URL}/auth/verify-email`, () => HttpResponse.json({ success: true })),
+    http.post(`${API_BASE_URL}/auth/resend-code`, () => HttpResponse.json({ success: true })),
   );
   await expect(authApi.forgotPassword({ email: "student@example.test" })).resolves.toMatchObject({
     success: true,

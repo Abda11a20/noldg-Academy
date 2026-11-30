@@ -66,7 +66,9 @@ const routes: RouteObject[] = [
   },
   {
     path: ROUTE_PATHS.student,
-    lazy: async () => ({ Component: (await import("./layouts/StudentLayout")).StudentLayout }),
+    lazy: lazyWithNamespace("notifications", async () => ({
+      Component: (await import("./layouts/StudentLayout")).StudentLayout,
+    })),
     HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
@@ -153,11 +155,19 @@ const routes: RouteObject[] = [
         })),
         errorElement: <RouteErrorPage />,
       },
+      lazyRoute(
+        "notifications",
+        lazyWithNamespace("notifications", async () => ({
+          Component: (await import("../features/notifications")).NotificationsPage,
+        })),
+      ),
     ],
   },
   {
     path: ROUTE_PATHS.teacher,
-    lazy: async () => ({ Component: (await import("./layouts/TeacherLayout")).TeacherLayout }),
+    lazy: lazyWithNamespace("notifications", async () => ({
+      Component: (await import("./layouts/TeacherLayout")).TeacherLayout,
+    })),
     HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
@@ -197,11 +207,19 @@ const routes: RouteObject[] = [
           Component: (await import("./AssessmentRouteDispatcher")).AssessmentRouteDispatcher,
         })),
       ),
+      lazyRoute(
+        "notifications",
+        lazyWithNamespace("notifications", async () => ({
+          Component: (await import("../features/notifications")).NotificationsPage,
+        })),
+      ),
     ],
   },
   {
     path: ROUTE_PATHS.admin,
-    lazy: async () => ({ Component: (await import("./layouts/AdminLayout")).AdminLayout }),
+    lazy: lazyWithNamespace("notifications", async () => ({
+      Component: (await import("./layouts/AdminLayout")).AdminLayout,
+    })),
     HydrateFallback: RouteHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
@@ -245,6 +263,12 @@ const routes: RouteObject[] = [
         "orders/:orderId",
         lazyWithNamespace("orders", async () => ({
           Component: (await import("../features/orders")).AdminOrderDetailPage,
+        })),
+      ),
+      lazyRoute(
+        "notifications",
+        lazyWithNamespace("notifications", async () => ({
+          Component: (await import("../features/notifications")).NotificationsPage,
         })),
       ),
     ],

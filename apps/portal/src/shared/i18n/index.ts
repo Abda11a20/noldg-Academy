@@ -47,6 +47,7 @@ declare module "i18next" {
       questions: typeof import("./locales/en/questions.json");
       assessments: typeof import("./locales/en/assessments.json");
       studentAssessments: typeof import("./locales/en/student-assessments.json");
+      notifications: typeof import("./locales/en/notifications.json");
       gallery: typeof import("./locales/en/gallery.json");
     };
     returnNull: false;

@@ -1,0 +1,97 @@
+{
+  "title": "Notifications",
+  "subtitle": "Stay up to date with orders, lessons, assessments, and account updates.",
+  "bellLabel": "Notifications",
+  "bellUnreadLabel": "Notifications ({{count}} unread)",
+  "popoverLabel": "Recent notifications",
+  "newAnnouncement": "New notification: {{title}}",
+  "markAllRead": "Mark all as read",
+  "markRead": "Mark as read",
+  "seeAll": "See all notifications",
+  "unreadBadge": "Unread",
+  "readBadge": "Read",
+  "openItem": "Open details",
+  "pollingNotice": "Live updates are currently unavailable; checking for new notifications every minute.",
+  "filters": {
+    "statusLabel": "Status",
+    "all": "All",
+    "unreadOnly": "Unread only",
+    "typeLabel": "Type",
+    "allTypes": "All types",
+    "reset": "Reset filters"
+  },
+  "states": {
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "Updates about your purchases, lessons, and assessments will appear here.",
+    "emptyFilteredTitle": "No matching notifications",
+    "emptyFilteredBody": "Try clearing your filters or viewing all notifications.",
+    "errorTitle": "Could not load notifications",
+    "errorBody": "Something went wrong while loading notifications. Please try again.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "You do not have permission to view these notifications."
+  },
+  "typeLabels": {
+    "orderCompleted": "Order completed",
+    "orderRejected": "Order rejected",
+    "orderCreated": "Order created",
+    "teacherApplicationApproved": "Teacher approved",
+    "teacherApplicationRejected": "Teacher rejected",
+    "teacherApplicationSubmitted": "Teacher application",
+    "lessonNew": "New lesson",
+    "lessonEnding": "Lesson ending soon",
+    "assessmentNew": "New assessment",
+    "assessmentClosing": "Assessment closing soon",
+    "deviceChangeDecided": "Device request decided",
+    "deviceChangeRequested": "Device change request"
+  },
+  "types": {
+    "orderCompleted": {
+      "title": "Purchase approved",
+      "body": "Order {{orderNumber}} for {{productName}} is now active."
+    },
+    "orderRejected": {
+      "title": "Purchase rejected",
+      "body": "Order {{orderNumber}} for {{productName}} could not be approved."
+    },
+    "orderCreated": {
+      "title": "New purchase order",
+      "body": "Order {{orderNumber}} was submitted for {{productName}}."
+    },
+    "teacherApplicationApproved": {
+      "title": "Teacher application approved",
+      "body": "You can now access your teacher workspace and publish courses."
+    },
+    "teacherApplicationRejected": {
+      "title": "Teacher application needs updates",
+      "body": "Review the admin feedback and resubmit your application."
+    },
+    "teacherApplicationSubmitted": {
+      "title": "New teacher application",
+      "body": "{{teacherName}} submitted a teacher application for review."
+    },
+    "lessonNew": {
+      "title": "New lesson available",
+      "body": "{{lessonTitle}} is now available in {{courseName}}."
+    },
+    "lessonEnding": {
+      "title": "Lesson window ending soon",
+      "body": "{{lessonTitle}} will close soon."
+    },
+    "assessmentNew": {
+      "title": "New assessment available",
+      "body": "{{assessmentTitle}} is now open in {{courseName}}."
+    },
+    "assessmentClosing": {
+      "title": "Assessment closing soon",
+      "body": "{{assessmentTitle}} closes soon."
+    },
+    "deviceChangeDecided": {
+      "title": "Device change request updated",
+      "body": "A decision has been made on your device change request."
+    },
+    "deviceChangeRequested": {
+      "title": "New device change request",
+      "body": "{{studentName}} requested a registered device replacement."
+    }
+  }
+}

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   cairoDateBoundaryToIso,
   cairoLocalToIso,
+  formatCairoDate,
   formatCairoDateTime,
+  formatCairoTime,
+  getCairoDayKey,
   isAfterNow,
   isBeforeNow,
   isoToCairoLocal,
@@ -38,9 +41,14 @@ describe("Cairo time conversion", () => {
     expect(() => cairoDateBoundaryToIso("2026-02-30", "startOfDay")).toThrow(RangeError);
   });
 
-  it("compares instants against the injected clock", () => {
+  it("compares instants against the injected clock and computes Cairo day keys", () => {
     const now = new Date("2024-03-01T00:00:00.000Z");
     expect(isBeforeNow("2024-02-29T23:59:59.000Z", now)).toBe(true);
     expect(isAfterNow("2024-03-01T00:00:01.000Z", now)).toBe(true);
+    // 22:30 UTC on Nov 29 is 00:30 Cairo (+02:00) on Nov 30!
+    expect(getCairoDayKey("2026-11-29T22:30:00.000Z")).toBe("2026-11-30");
+    expect(getCairoDayKey("not-a-date")).toBe("invalid-date");
+    expect(formatCairoDate("2026-11-29T22:30:00.000Z", "en-EG")).toContain("30");
+    expect(formatCairoTime("2026-11-29T22:30:00.000Z", "en-EG")).toMatch(/12:30|00:30/);
   });
 });

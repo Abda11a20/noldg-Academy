@@ -21,11 +21,13 @@ export const ROUTE_PATHS = {
   studentCheckout: "/student/checkout/:productId",
   studentPurchases: "/student/purchases",
   studentPurchaseDetail: "/student/purchases/:orderId",
+  studentNotifications: "/student/notifications",
   teacher: "/teacher",
   teacherQuestions: "/teacher/questions",
   teacherCourse: "/teacher/courses/:courseId",
   teacherLessonNew: "/teacher/courses/:courseId/lessons/new",
   teacherLessonEdit: "/teacher/courses/:courseId/lessons/:lessonId",
+  teacherNotifications: "/teacher/notifications",
   admin: "/admin",
   adminAcademic: "/admin/academic",
   adminTeachers: "/admin/teachers",
@@ -33,6 +35,11 @@ export const ROUTE_PATHS = {
   adminOrderDetail: "/admin/orders/:orderId",
   adminManualOrder: "/admin/orders/new",
   adminTeacherApplication: "/admin/teachers/applications/:applicationId",
+  adminStudents: "/admin/students",
+  adminStudentDetail: "/admin/students/:studentId",
+  adminDeviceRequests: "/admin/device-requests",
+  adminNotifications: "/admin/notifications",
+  account: "/account",
   notFound: "/not-found",
   uiGallery: "/__ui",
   catchAll: "*",
@@ -92,4 +99,26 @@ export function getTeacherLessonPath(courseId: string, lessonId: string): string
   return ROUTE_PATHS.teacherLessonEdit
     .replace(":courseId", encodeURIComponent(courseId))
     .replace(":lessonId", encodeURIComponent(lessonId));
+}
+
+/** Returns the role-scoped notifications center path. */
+export function getNotificationsPathForRole(
+  role: "student" | "teacher" | "admin" | "super_admin",
+): string {
+  if (role === "student") return ROUTE_PATHS.studentNotifications;
+  if (role === "teacher") return ROUTE_PATHS.teacherNotifications;
+  return ROUTE_PATHS.adminNotifications;
+}
+
+/** Builds an admin student detail route for an opaque student identifier. */
+export function getAdminStudentPath(studentId: string): string {
+  return ROUTE_PATHS.adminStudentDetail.replace(":studentId", encodeURIComponent(studentId));
+}
+
+/** Builds an admin teacher application detail route for an opaque application identifier. */
+export function getAdminTeacherApplicationPath(applicationId: string): string {
+  return ROUTE_PATHS.adminTeacherApplication.replace(
+    ":applicationId",
+    encodeURIComponent(applicationId),
+  );
 }

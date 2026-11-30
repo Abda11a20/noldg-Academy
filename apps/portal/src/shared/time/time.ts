@@ -177,6 +177,30 @@ export function formatCairoDateTime(value: Date | string, locale = "en-EG"): str
   }).format(value instanceof Date ? value : new Date(value));
 }
 
+/** Returns the YYYY-MM-DD calendar day key of an instant in the Africa/Cairo time zone. */
+export function getCairoDayKey(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(date.getTime())) return "invalid-date";
+  const parts = getCairoParts(date);
+  return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
+}
+
+/** Formats the Cairo calendar date (without time) for day-group headers. */
+export function formatCairoDate(value: Date | string, locale = "en-EG"): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: CAIRO_TIME_ZONE,
+  }).format(value instanceof Date ? value : new Date(value));
+}
+
+/** Formats the Cairo wall-clock time (hour and minute) for compact notification rows. */
+export function formatCairoTime(value: Date | string, locale = "en-EG"): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeStyle: "short",
+    timeZone: CAIRO_TIME_ZONE,
+  }).format(value instanceof Date ? value : new Date(value));
+}
+
 /** Returns whether an ISO timestamp precedes the injected clock value. */
 export function isBeforeNow(value: string, now: Date): boolean {
   return new Date(value).getTime() < now.getTime();

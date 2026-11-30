@@ -54,6 +54,7 @@ function createNavigationSlots(
 
 export interface PortalFrameProps {
   children: ReactNode;
+  notificationSlot?: ReactNode;
   userName?: string;
   roleLabel?: string;
   logoutLabel?: string;
@@ -62,16 +63,27 @@ export interface PortalFrameProps {
   userRole?: "student" | "teacher" | "admin" | "super_admin";
 }
 
+function buildMenuProps(props: PortalFrameProps) {
+  return {
+    ...(props.userRole ? { userRole: props.userRole } : {}),
+    ...(props.logoutLabel ? { logoutLabel: props.logoutLabel } : {}),
+    ...(props.onLogout ? { onLogout: props.onLogout } : {}),
+    ...(props.loggingOut ? { loggingOut: props.loggingOut } : {}),
+  };
+}
+
 /** Renders the shared empty portal header and page region. */
-export function PortalFrame({
-  children,
-  userName,
-  roleLabel,
-  logoutLabel,
-  onLogout,
-  loggingOut,
-  userRole,
-}: PortalFrameProps) {
+export function PortalFrame(props: PortalFrameProps) {
+  const {
+    children,
+    notificationSlot,
+    userName,
+    roleLabel,
+    logoutLabel,
+    onLogout,
+    loggingOut,
+    userRole,
+  } = props;
   const { t } = useTranslation("common");
   const location = useLocation();
   const navItems = (userRole ? getNavigationForRole(userRole) : []).map((item) => ({
@@ -91,13 +103,8 @@ export function PortalFrame({
       mobileNavigation={null}
       topbar={
         <Topbar
-          userMenuSlot={
-            <DeferredMobileAccountMenu
-              {...(logoutLabel ? { logoutLabel } : {})}
-              {...(onLogout ? { onLogout } : {})}
-              {...(loggingOut ? { loggingOut } : {})}
-            />
-          }
+          notificationSlot={notificationSlot}
+          userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
           mobileNavigationSlot={navigationSlots.mobileNavigation}
           languageSwitchSlot={<LanguageSwitcher />}
           logoAlt={t("logoAlt")}

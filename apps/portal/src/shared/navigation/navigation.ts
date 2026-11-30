@@ -17,7 +17,11 @@ export interface NavigationItem {
     | "navigation.studentLessons"
     | "navigation.studentAssessments"
     | "navigation.studentResults"
-    | "navigation.teacherQuestionBank";
+    | "navigation.teacherQuestionBank"
+    | "navigation.notifications"
+    | "navigation.account"
+    | "navigation.adminStudents"
+    | "navigation.adminDeviceRequests";
   route: string;
   allowedRoles: readonly PortalRole[];
   enabled: boolean;
@@ -75,6 +79,14 @@ const navigationItems: readonly NavigationItem[] = [
     enabled: true,
   },
   {
+    id: "student-notifications",
+    icon: "bell",
+    labelKey: "navigation.notifications",
+    route: ROUTE_PATHS.studentNotifications,
+    allowedRoles: ["student"],
+    enabled: true,
+  },
+  {
     id: "teacher-home",
     icon: "home",
     labelKey: "navigation.teacherHome",
@@ -87,6 +99,14 @@ const navigationItems: readonly NavigationItem[] = [
     icon: "book",
     labelKey: "navigation.teacherQuestionBank",
     route: ROUTE_PATHS.teacherQuestions,
+    allowedRoles: ["teacher"],
+    enabled: true,
+  },
+  {
+    id: "teacher-notifications",
+    icon: "bell",
+    labelKey: "navigation.notifications",
+    route: ROUTE_PATHS.teacherNotifications,
     allowedRoles: ["teacher"],
     enabled: true,
   },
@@ -119,6 +139,14 @@ const navigationItems: readonly NavigationItem[] = [
     icon: "wallet",
     labelKey: "navigation.adminOrders",
     route: ROUTE_PATHS.adminOrders,
+    allowedRoles: adminRoles,
+    enabled: true,
+  },
+  {
+    id: "admin-notifications",
+    icon: "bell",
+    labelKey: "navigation.notifications",
+    route: ROUTE_PATHS.adminNotifications,
     allowedRoles: adminRoles,
     enabled: true,
   },

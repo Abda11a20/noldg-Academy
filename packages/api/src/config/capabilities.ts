@@ -82,7 +82,7 @@ const modeDefault = apiMode === "mock";
 
 /** Exposes target-auth capabilities with safe current-backend defaults and public Vite overrides. */
 export const capabilities: AuthCapabilities = {
-  emailOtp: resolveCapability(import.meta.env.VITE_AUTH_CAP_EMAIL_OTP, modeDefault),
+  emailOtp: resolveCapability(import.meta.env.VITE_AUTH_CAP_EMAIL_OTP, true),
   refreshCookie: resolveCapability(import.meta.env.VITE_AUTH_CAP_REFRESH_COOKIE, modeDefault),
   studentProfileFields: resolveCapability(
     import.meta.env.VITE_AUTH_CAP_STUDENT_PROFILE_FIELDS,

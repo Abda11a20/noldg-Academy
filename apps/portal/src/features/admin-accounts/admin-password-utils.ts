@@ -3,12 +3,11 @@ const PASSWORD_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456
 const GENERATED_PASSWORD_LENGTH = 16;
 
 /** Returns the UTF-8 byte length of a string (for bcrypt 72-byte validation). */
-export function getUtf8ByteLength(value: string): number {
+function getUtf8ByteLength(value: string): number {
   return new TextEncoder().encode(value).length;
 }
 
-/** Returns true when a password exceeds the 72-byte UTF-8 bcrypt limit. */
-export function isPasswordTooLong(password: string): boolean {
+function isPasswordTooLong(password: string): boolean {
   return getUtf8ByteLength(password) > MAX_BCRYPT_UTF8_BYTES;
 }
 

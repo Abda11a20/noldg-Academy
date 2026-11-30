@@ -7,8 +7,6 @@
   "languageEnglish": "English",
   "notFoundTitle": "الصفحة غير موجودة",
   "notFoundBody": "تعذر العثور على الصفحة المطلوبة.",
-  "superAdminOnlyTitle": "صلاحية غير متوفرة",
-  "superAdminOnlyBody": "هذا القسم مخصص للمشرفين العامين فقط.",
   "routeErrorTitle": "حدث خطأ أثناء فتح الصفحة",
   "continue": "متابعة",
   "retry": "إعادة المحاولة",

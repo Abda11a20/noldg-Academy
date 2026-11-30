@@ -204,7 +204,7 @@ function PlatformSettingsForm({
 }
 
 function PlatformSettingsContent() {
-  const { t } = useTranslation(["platformSettings", "common"]);
+  const { t } = useTranslation(["platformSettings", "common", "errors"]);
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: SETTINGS_QUERY_KEY,
@@ -232,10 +232,7 @@ function PlatformSettingsContent() {
   if (query.error instanceof AppError && query.error.status === 403) {
     return (
       <Container size="md">
-        <ErrorState
-          description={t("common:superAdminOnlyBody")}
-          title={t("common:superAdminOnlyTitle")}
-        />
+        <ErrorState description={t("errors:forbidden")} title={t("errors:forbidden")} />
       </Container>
     );
   }

@@ -33,7 +33,7 @@ export function ChartHeader({
   );
 }
 
-export interface ChartTableRow {
+interface ChartTableRow {
   id: string;
   label: string;
   formattedValue: string;

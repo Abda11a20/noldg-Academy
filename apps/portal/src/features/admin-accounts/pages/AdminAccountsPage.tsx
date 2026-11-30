@@ -179,7 +179,7 @@ function AdminAccountsTable({
 }
 
 function AdminAccountsContent() {
-  const { t, i18n } = useTranslation(["adminAccounts", "common"]);
+  const { t, i18n } = useTranslation(["adminAccounts", "common", "errors"]);
   const { notify } = useToast();
   const queryClient = useQueryClient();
   const locale = getFormattingLocale(i18n.language);
@@ -225,10 +225,7 @@ function AdminAccountsContent() {
   if (query.error instanceof AppError && query.error.status === 403) {
     return (
       <Container size="md">
-        <ErrorState
-          description={t("common:superAdminOnlyBody")}
-          title={t("common:superAdminOnlyTitle")}
-        />
+        <ErrorState description={t("errors:forbidden")} title={t("errors:forbidden")} />
       </Container>
     );
   }

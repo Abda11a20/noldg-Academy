@@ -76,7 +76,7 @@ function isForbidden(error: unknown): boolean {
 }
 
 function AuditLogContent() {
-  const { t, i18n } = useTranslation(["auditLog", "common"]);
+  const { t, i18n } = useTranslation(["auditLog", "common", "errors"]);
   const locale = getFormattingLocale(i18n.language);
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -111,10 +111,7 @@ function AuditLogContent() {
   if (isForbidden(query.error)) {
     return (
       <Container size="md">
-        <ErrorState
-          description={t("common:superAdminOnlyBody")}
-          title={t("common:superAdminOnlyTitle")}
-        />
+        <ErrorState description={t("errors:forbidden")} title={t("errors:forbidden")} />
       </Container>
     );
   }

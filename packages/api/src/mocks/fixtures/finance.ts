@@ -24,7 +24,7 @@ export const MOCK_FINANCE_TEACHERS = [
   { id: "teacher-15", name: "أ. إسلام مجدي — Islam Magdy", system: "al_azhar" },
 ] as const;
 
-export const MOCK_FINANCE_STUDENTS = [
+const MOCK_FINANCE_STUDENTS = [
   { id: "student-id", name: "منى علي — Mona Ali" },
   { id: "student-youssef", name: "يوسف كريم — Youssef Karim" },
   { id: "student-tarek", name: "طارق سمير — Tarek Samir" },

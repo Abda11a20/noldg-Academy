@@ -92,7 +92,7 @@ function FinanceSummarySlot({
   data: ReturnType<typeof useFinanceDashboardQueries>["summary"]["data"];
   onRetry: () => void;
 }) {
-  const { t } = useTranslation(["finance", "common"]);
+  const { t } = useTranslation(["finance", "common", "errors"]);
   if (isError) {
     return (
       <ErrorState
@@ -140,7 +140,7 @@ function extractDashboardBreakdowns(queries: ReturnType<typeof useFinanceDashboa
 }
 
 function FinanceDashboardContent() {
-  const { t } = useTranslation(["finance", "common"]);
+  const { t } = useTranslation(["finance", "common", "errors"]);
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = parseFinanceFilters(searchParams);
   const queries = useFinanceDashboardQueries(filters);
@@ -165,10 +165,7 @@ function FinanceDashboardContent() {
   if (isForbiddenError(queries.summary.error)) {
     return (
       <Container size="md">
-        <ErrorState
-          description={t("common:superAdminOnlyBody")}
-          title={t("common:superAdminOnlyTitle")}
-        />
+        <ErrorState description={t("errors:forbidden")} title={t("errors:forbidden")} />
       </Container>
     );
   }

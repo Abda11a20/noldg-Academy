@@ -36,7 +36,9 @@ describe("AuditLogPage", () => {
   it("blocks plain admin with a clean permission state", async () => {
     setAuthenticatedUser(PLAIN_ADMIN);
     renderPage(<AuditLogPage />, undefined, ["/admin/audit"]);
-    expect(await screen.findByText("Permission required")).toBeTruthy();
+    expect(
+      (await screen.findAllByText("You do not have access to this page.")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("loads append-only entries, validates date range, and opens before/after DetailBlock dialog", async () => {

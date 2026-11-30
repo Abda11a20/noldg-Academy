@@ -78,7 +78,7 @@ function TeacherStatementSlot({
   isLoading: boolean;
   onRetry: () => void;
 }) {
-  const { t } = useTranslation(["finance", "common"]);
+  const { t } = useTranslation(["finance", "common", "errors"]);
   if (isError) {
     return (
       <ErrorState
@@ -97,7 +97,7 @@ function TeacherStatementSlot({
 }
 
 function FinanceTeacherStatementContent() {
-  const { t } = useTranslation(["finance", "common"]);
+  const { t } = useTranslation(["finance", "common", "errors"]);
   const { teacherId = "" } = useParams();
   const [searchParams] = useSearchParams();
   const from = searchParams.get("from");
@@ -130,10 +130,7 @@ function FinanceTeacherStatementContent() {
   if (query.error instanceof AppError && query.error.status === 403) {
     return (
       <Container size="md">
-        <ErrorState
-          description={t("common:superAdminOnlyBody")}
-          title={t("common:superAdminOnlyTitle")}
-        />
+        <ErrorState description={t("errors:forbidden")} title={t("errors:forbidden")} />
       </Container>
     );
   }

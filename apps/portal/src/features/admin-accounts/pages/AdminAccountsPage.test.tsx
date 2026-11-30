@@ -36,7 +36,9 @@ describe("AdminAccountsPage", () => {
   it("blocks plain admin with a clean permission state", async () => {
     setAuthenticatedUser(PLAIN_ADMIN);
     renderPage(<AdminAccountsPage />, undefined, ["/admin/admins"]);
-    expect(await screen.findByText("Permission required")).toBeTruthy();
+    expect(
+      (await screen.findAllByText("You do not have access to this page.")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("creates an admin with generated password shown once, suspends with reason, and has no delete button", async () => {

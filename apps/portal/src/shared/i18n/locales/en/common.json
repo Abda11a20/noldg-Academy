@@ -7,8 +7,6 @@
   "languageEnglish": "English",
   "notFoundTitle": "Page not found",
   "notFoundBody": "We could not find the requested page.",
-  "superAdminOnlyTitle": "Permission required",
-  "superAdminOnlyBody": "This section is restricted to super administrators.",
   "routeErrorTitle": "The page could not be opened",
   "continue": "Continue",
   "retry": "Retry",

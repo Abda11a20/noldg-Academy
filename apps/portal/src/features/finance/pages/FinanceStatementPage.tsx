@@ -109,7 +109,7 @@ function useStatementQueries(parsed: ReturnType<typeof parseStatementParams>) {
 }
 
 function FinanceStatementContent() {
-  const { t } = useTranslation(["finance", "common"]);
+  const { t } = useTranslation(["finance", "common", "errors"]);
   const [searchParams, setSearchParams] = useSearchParams();
   const parsed = parseStatementParams(searchParams);
   const { filters, tab, entryType, studentId, orderNumber, page } = parsed;
@@ -146,10 +146,7 @@ function FinanceStatementContent() {
   if (forbidden) {
     return (
       <Container size="md">
-        <ErrorState
-          description={t("common:superAdminOnlyBody")}
-          title={t("common:superAdminOnlyTitle")}
-        />
+        <ErrorState description={t("errors:forbidden")} title={t("errors:forbidden")} />
       </Container>
     );
   }

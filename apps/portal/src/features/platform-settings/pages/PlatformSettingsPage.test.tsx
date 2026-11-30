@@ -42,7 +42,9 @@ describe("PlatformSettingsPage", () => {
   it("blocks plain admin with a clean permission state", async () => {
     setAuthenticatedUser(PLAIN_ADMIN);
     renderPage(<PlatformSettingsPage />, undefined, ["/admin/settings"]);
-    expect(await screen.findByText("Permission required")).toBeTruthy();
+    expect(
+      (await screen.findAllByText("You do not have access to this page.")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("validates ranges client-side, requires confirmation for commission changes, and shows updatedBy", async () => {

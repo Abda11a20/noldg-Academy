@@ -7,7 +7,7 @@ import {
   type FinancePeriodPreset,
 } from "../period-utils";
 
-export interface TeacherOption {
+interface TeacherOption {
   id: string;
   name: string;
 }

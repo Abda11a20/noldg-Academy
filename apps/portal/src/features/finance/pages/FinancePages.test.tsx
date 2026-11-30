@@ -65,8 +65,9 @@ describe("FinanceDashboardPage", () => {
   it("blocks plain admin with a clean permission state without firing finance requests", async () => {
     setAuthenticatedUser(PLAIN_ADMIN);
     renderPage(<FinanceDashboardPage />, undefined, ["/admin/finance"]);
-    expect(await screen.findByText("Permission required")).toBeTruthy();
-    expect(screen.getByText("This section is restricted to super administrators.")).toBeTruthy();
+    expect(
+      (await screen.findAllByText("You do not have access to this page.")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("loads summary, charts, tables, presets, custom range validation, and capability-off state", async () => {

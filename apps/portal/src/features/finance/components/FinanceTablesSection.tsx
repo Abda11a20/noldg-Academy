@@ -25,7 +25,7 @@ import { formatCairoDateTime } from "../../../shared/time/time";
 import { buildStatementLink, type FinanceFilterState } from "../period-utils";
 
 /** Maps a finance ledger entry type to a semantic badge tone. */
-export function getLedgerTypeTone(type: FinanceLedgerEntryType): "success" | "info" | "neutral" {
+function getLedgerTypeTone(type: FinanceLedgerEntryType): "success" | "info" | "neutral" {
   if (type === "sale") return "success";
   if (type === "platform_fee") return "info";
   return "neutral";

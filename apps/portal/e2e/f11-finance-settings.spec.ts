@@ -147,7 +147,7 @@ test("plain admin cannot see super-admin nav items and receives clean permission
 
   for (const path of ["/admin/finance", "/admin/settings", "/admin/audit", "/admin/admins"]) {
     await navigateClient(page, path);
-    await expect(page.getByText("Permission required")).toBeVisible();
+    await expect(page.getByText("You do not have access to this page.").first()).toBeVisible();
   }
 });
 

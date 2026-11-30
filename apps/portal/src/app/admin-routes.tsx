@@ -109,6 +109,12 @@ export const adminRouteObject: RouteObject = {
       })),
     ),
     lazyRoute(
+      "settings",
+      lazyWithNamespace("platformSettings", async () => ({
+        Component: (await import("../features/platform-settings")).PlatformSettingsPage,
+      })),
+    ),
+    lazyRoute(
       "notifications",
       lazyWithNamespace("notifications", async () => ({
         Component: (await import("../features/notifications")).NotificationsPage,

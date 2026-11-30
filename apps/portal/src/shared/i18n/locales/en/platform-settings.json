@@ -1,0 +1,66 @@
+{
+  "title": "Platform settings",
+  "subtitle": "Configure commission, device and order limits, content retention, and support instructions.",
+  "unavailable": "Platform settings are not enabled on the connected backend.",
+  "errorTitle": "Could not load platform settings",
+  "errorBody": "An error occurred while loading platform settings. Please try again.",
+  "save": "Save changes",
+  "saving": "Saving...",
+  "discard": "Discard changes",
+  "unsavedNotice": "You have unsaved changes.",
+  "savedToast": "Platform settings saved.",
+  "saveError": "Could not save settings. Review the highlighted fields.",
+  "lastUpdated": "Last updated by {{actor}} on {{date}}",
+  "lastUpdatedUnknown": "Last updated on {{date}}",
+  "sections": {
+    "commission": {
+      "title": "Commission",
+      "description": "Commission changes apply to new orders only; existing orders keep their snapshot."
+    },
+    "devicesAndOrders": {
+      "title": "Devices and orders",
+      "description": "Control maximum devices per student, order expiry, and open order limits."
+    },
+    "content": {
+      "title": "Content",
+      "description": "Configure video retention days and quiz unlock watch percentage."
+    },
+    "supportAndPayments": {
+      "title": "Support and payments",
+      "description": "Support WhatsApp contact and transfer instructions in Arabic and English."
+    }
+  },
+  "fields": {
+    "platformCommissionPercent": "Platform commission (%)",
+    "platformCommissionHint": "Between 0 and 100 (up to 2 decimal places).",
+    "maxDevicesPerStudent": "Max devices per student",
+    "maxDevicesHint": "Between 1 and 5 devices.",
+    "orderExpiryHours": "Order expiry (hours)",
+    "orderExpiryHint": "Between 1 and 168 hours.",
+    "maxOpenOrdersPerStudent": "Max open orders per student",
+    "maxOpenOrdersHint": "Between 1 and 10 orders.",
+    "videoRetentionDays": "Video retention (days)",
+    "videoRetentionHint": "Between 1 and 365 days.",
+    "quizUnlockPercent": "Quiz unlock watch threshold (%)",
+    "quizUnlockHint": "Between 1 and 100%.",
+    "supportWhatsappNumber": "Support WhatsApp number",
+    "transferInstructionsAr": "Transfer instructions (Arabic)",
+    "transferInstructionsEn": "Transfer instructions (English)"
+  },
+  "validation": {
+    "commissionRange": "Commission must be between 0 and 100 with up to 2 decimal places.",
+    "maxDevicesRange": "Max devices must be an integer between 1 and 5.",
+    "orderExpiryRange": "Order expiry must be an integer between 1 and 168 hours.",
+    "maxOpenOrdersRange": "Max open orders must be an integer between 1 and 10.",
+    "videoRetentionRange": "Video retention must be an integer between 1 and 365 days.",
+    "quizUnlockRange": "Quiz unlock percent must be an integer between 1 and 100.",
+    "required": "This field is required."
+  },
+  "confirm": {
+    "title": "Confirm sensitive settings change",
+    "commissionEffect": "A commission change applies to new orders only; existing orders keep their snapshot.",
+    "devicesEffect": "The device limit applies at the next login.",
+    "confirmButton": "Confirm and save",
+    "cancelButton": "Cancel"
+  }
+}

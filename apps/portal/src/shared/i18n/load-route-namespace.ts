@@ -60,6 +60,10 @@ const namespaceLoaders: Record<RouteNamespace, Record<SupportedLanguage, Resourc
     ar: () => import("./locales/ar/finance.json"),
     en: () => import("./locales/en/finance.json"),
   },
+  platformSettings: {
+    ar: () => import("./locales/ar/platform-settings.json"),
+    en: () => import("./locales/en/platform-settings.json"),
+  },
 };
 
 export type RouteNamespace =
@@ -76,7 +80,8 @@ export type RouteNamespace =
   | "adminStudents"
   | "dashboards"
   | "teacherStudents"
-  | "finance";
+  | "finance"
+  | "platformSettings";
 
 /** Namespaces deferred from the initial authentication route. */
 export const DEFERRED_ROUTE_NAMESPACES = [
@@ -94,6 +99,7 @@ export const DEFERRED_ROUTE_NAMESPACES = [
   "dashboards",
   "teacherStudents",
   "finance",
+  "platformSettings",
 ] as const;
 
 const loadedNamespaces = new Set<RouteNamespace>();

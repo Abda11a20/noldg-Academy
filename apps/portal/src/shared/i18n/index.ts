@@ -53,6 +53,7 @@ declare module "i18next" {
       dashboards: typeof import("./locales/en/dashboards.json");
       teacherStudents: typeof import("./locales/en/teacher-students.json");
       finance: typeof import("./locales/en/finance.json");
+      platformSettings: typeof import("./locales/en/platform-settings.json");
       gallery: typeof import("./locales/en/gallery.json");
     };
     returnNull: false;

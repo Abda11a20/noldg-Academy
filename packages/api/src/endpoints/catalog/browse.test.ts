@@ -32,8 +32,13 @@ it("supports an unfiltered list request and search with each server sort", async
   expect(unfiltered.items.length).toBeGreaterThan(0);
   const missing = await listBrowseTeachers({ q: "no matching teacher", sort: "newest" });
   expect(missing.items).toEqual([]);
+  const byRating = await listBrowseTeachers({ q: "", sort: "rating" });
   const ascending = await listBrowseTeachers({ q: "", sort: "priceAsc" });
   const descending = await listBrowseTeachers({ q: "", sort: "priceDesc" });
+  expect(byRating.items.length).toBeGreaterThan(1);
   expect(ascending.items.length).toBeGreaterThan(0);
   expect(descending.items.length).toBeGreaterThan(0);
+  const avatar = await fetch("https://res.cloudinary.com/demo/image/upload/v1/sample.jpg");
+  expect(avatar.status).toBe(200);
+  expect(avatar.headers.get("content-type")).toContain("image/svg+xml");
 });

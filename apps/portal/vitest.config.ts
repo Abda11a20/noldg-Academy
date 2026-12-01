@@ -16,10 +16,10 @@ export default defineConfig({
     coverage: {
       ...vitestPreset.coverage,
       thresholds: {
-        statements: 88.65,
-        branches: 76.25,
-        functions: 82.65,
-        lines: 90.9,
+        statements: 88.9,
+        branches: 76.7,
+        functions: 82.95,
+        lines: 91.15,
       },
     },
   },

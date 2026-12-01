@@ -11,6 +11,9 @@ interface ImportMetaEnv {
   readonly VITE_API_MODE?: "mock" | "live";
   readonly VITE_E2E_MOCKS?: CapabilityFlag;
   readonly VITE_DEMO_MODE?: CapabilityFlag;
+  readonly VITE_SENTRY_DSN?: string;
+  readonly VITE_APP_RELEASE?: string;
+  readonly VITE_APP_ENV?: string;
   readonly VITE_INCLUDE_UI_GALLERY?: CapabilityFlag;
   readonly VITE_AUTH_STORAGE?: "memory" | "session";
   readonly VITE_AUTH_HEADER_STRATEGY?: "target" | "legacy";

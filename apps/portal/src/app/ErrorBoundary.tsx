@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@noldg/ui/shell";
 import i18n from "../shared/i18n";
+import { reportUnexpectedError } from "../shared/observability/error-reporting";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -20,6 +21,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
+    void reportUnexpectedError(error);
     this.props.onError?.(error, info);
   }
 

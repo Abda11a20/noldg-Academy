@@ -27,6 +27,7 @@ const LOGIN_EXCLUDED_ROUTE_KEYS = [
   "src/app/layouts/TeacherLayout.tsx",
   "src/app/layouts/AdminLayout.tsx",
   "src/shared/i18n/load-route-namespace.ts",
+  "src/shared/observability/sentry-client.ts",
 ];
 const LOGIN_EXCLUDED_CHUNK_PATTERNS = [
   /RegisterChoicePage-/,
@@ -43,6 +44,8 @@ const LOGIN_EXCLUDED_CHUNK_PATTERNS = [
   /AuthenticatedLayout-/,
   /load-route-namespace-/,
   /navigation-/,
+  /sentry-client-/,
+  /@sentry/,
 ];
 export const MAX_LAZY_ROUTE_GZIP_BYTES = 80_000;
 export const MAX_INITIAL_GZIP_BYTES = 200_000;

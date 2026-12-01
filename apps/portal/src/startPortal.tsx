@@ -6,6 +6,7 @@ import { Providers } from "./app/Providers";
 import { router } from "./app/router";
 import { clearAuthSession } from "./shared/auth/auth-store";
 import { ROUTE_PATHS } from "./shared/navigation/routes";
+import { scheduleErrorReportingInit } from "./shared/observability/error-reporting";
 import "./shared/i18n";
 import "./shell.css";
 
@@ -27,10 +28,12 @@ export async function startPortal(): Promise<void> {
     void router.navigate(`${ROUTE_PATHS.login}${returnTo}`, { replace: true });
   });
   const root = document.getElementById("root");
-  if (root)
+  if (root) {
     createRoot(root).render(
       <Providers>
         <RouterProvider router={router} />
       </Providers>,
     );
+    scheduleErrorReportingInit();
+  }
 }

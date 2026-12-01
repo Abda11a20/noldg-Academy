@@ -91,4 +91,25 @@ test("fails when /login pulls in a role subtree or deferred namespace loader, or
     sizeOf: sizeMap({ "assets/FinanceDashboardPage-fff.js": 80_001 }),
   });
   assert.ok(oversizedLazy.violations.some((item) => item.includes("exceeds 80 kB gzip")));
+
+  const leakedSentry = evaluateBundleBudgets({
+    manifest: createManifest({
+      "src/shared/observability/sentry-client.ts": {
+        file: "assets/sentry-client-ggg.js",
+        isDynamicEntry: true,
+        imports: [],
+      },
+      "src/startPortal.tsx": {
+        file: "assets/startPortal-bbb.js",
+        imports: ["src/shared/observability/sentry-client.ts"],
+      },
+    }),
+    initialRouteBaselineGzipBytes: 190_000,
+    sizeOf: sizeMap({ "assets/sentry-client-ggg.js": 200 }),
+  });
+  assert.ok(
+    leakedSentry.violations.some((item) =>
+      item.includes("src/shared/observability/sentry-client.ts"),
+    ),
+  );
 });

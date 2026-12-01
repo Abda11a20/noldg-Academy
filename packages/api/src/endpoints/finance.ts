@@ -6,7 +6,6 @@ import {
   adaptFinanceSeries,
   adaptFinanceSummary,
   adaptFinanceTeacherStatement,
-  adaptLiveLedgerList,
   adaptTeacherEarnings,
 } from "../adapters/finance";
 import { capabilities } from "../config/capabilities";
@@ -29,7 +28,6 @@ import {
   type TeacherEarningsQuery,
 } from "../contracts/finance";
 import { request } from "../http/client";
-import { apiMode } from "../mocks/mode";
 
 const unknownSchema = z.unknown();
 
@@ -96,24 +94,6 @@ export async function listFinanceLedger(
 ): Promise<FinanceLedgerList> {
   if (!capabilities.financeLedger) throw createCapabilityError("financeLedger");
   const parsed = FinanceLedgerQuerySchema.parse(query ?? {});
-  if (apiMode === "live") {
-    const params = new URLSearchParams({
-      page: String(parsed.page),
-      limit: String(parsed.pageSize),
-      type: "sale",
-    });
-    appendOptional(params, {
-      from: parsed.from,
-      to: parsed.to,
-      teacherId: parsed.teacherId,
-      studentId: parsed.studentId,
-      referenceNumber: parsed.orderNumber,
-    });
-    const raw = await request(`/ledger?${params.toString()}`, unknownSchema, {
-      ...(signal ? { signal } : {}),
-    });
-    return adaptLiveLedgerList(raw);
-  }
   const params = new URLSearchParams({
     page: String(parsed.page),
     pageSize: String(parsed.pageSize),

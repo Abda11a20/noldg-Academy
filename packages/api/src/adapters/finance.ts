@@ -8,7 +8,6 @@ import {
   FinanceTeacherStatementSchema,
   TeacherEarningsSchema,
   type FinanceBreakdown,
-  type FinanceLedgerEntry,
   type FinanceLedgerList,
   type FinanceSeries,
   type FinanceSummary,
@@ -30,28 +29,6 @@ function parseStrict<T>(schema: z.ZodType<T>, payload: unknown): T {
   return parsed.data;
 }
 
-const LegacyLedgerRowSchema = z.object({
-  id: z.string().min(1),
-  type: z.string().min(1),
-  amount: z.union([z.number(), z.string()]),
-  referenceNumber: z.string().min(1),
-  teacher: z.object({ id: z.string().min(1), name: z.string().min(1) }).optional(),
-  teacherId: z.string().min(1).optional(),
-  student: z.object({ id: z.string().min(1), name: z.string().min(1) }).optional(),
-  occurredAt: z.string().min(1),
-});
-
-const LegacyLedgerEnvelopeSchema = z.object({
-  data: z.array(LegacyLedgerRowSchema),
-  pagination: z
-    .object({
-      page: z.number().int().positive(),
-      limit: z.number().int().positive(),
-      total: z.number().int().nonnegative(),
-    })
-    .optional(),
-});
-
 /** Validates server-computed super-admin finance summary response. */
 export function adaptFinanceSummary(payload: unknown): FinanceSummary {
   return parseStrict(FinanceSummarySchema, payload);
@@ -70,38 +47,6 @@ export function adaptFinanceBreakdown(payload: unknown): FinanceBreakdown {
 /** Validates target append-only ledger list response. */
 export function adaptFinanceLedgerList(payload: unknown): FinanceLedgerList {
   return parseStrict(FinanceLedgerListSchema, payload);
-}
-
-function adaptLegacyLedgerRow(
-  row: z.infer<typeof LegacyLedgerRowSchema>,
-): FinanceLedgerEntry | null {
-  if (row.type !== "sale") return null;
-  const numericAmount = typeof row.amount === "number" ? row.amount : Number(row.amount);
-  if (!Number.isFinite(numericAmount) || numericAmount < 0) return null;
-  return {
-    id: row.id,
-    type: "sale",
-    amount: numericAmount,
-    orderNumber: row.referenceNumber,
-    teacher: row.teacher ?? { id: row.teacherId ?? "unknown", name: "—" },
-    studentDisplayName: row.student?.name ?? "—",
-    createdAt: row.occurredAt,
-  };
-}
-
-/** Adapts legacy `GET /api/ledger` rows, filtering out out-of-scope `teacher_payout` movements. */
-export function adaptLiveLedgerList(payload: unknown): FinanceLedgerList {
-  const legacy = parseStrict(LegacyLedgerEnvelopeSchema, payload);
-  const items = legacy.data
-    .map(adaptLegacyLedgerRow)
-    .filter((entry): entry is FinanceLedgerEntry => entry !== null);
-  const pagination = legacy.pagination;
-  return parseStrict(FinanceLedgerListSchema, {
-    items,
-    page: pagination?.page ?? 1,
-    pageSize: pagination?.limit ?? 20,
-    total: pagination?.total ?? items.length,
-  });
 }
 
 /** Validates per-teacher student statement response. */

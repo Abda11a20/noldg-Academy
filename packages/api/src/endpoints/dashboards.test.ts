@@ -66,6 +66,9 @@ describe("dashboard endpoints (mock mode)", () => {
 
   it("blocks all dashboard endpoints cleanly in live mode when capabilities are disabled", async () => {
     vi.stubEnv("VITE_API_MODE", "live");
+    vi.stubEnv("VITE_DASHBOARD_CAP_STUDENT", "false");
+    vi.stubEnv("VITE_DASHBOARD_CAP_TEACHER", "false");
+    vi.stubEnv("VITE_DASHBOARD_CAP_ADMIN", "false");
     vi.resetModules();
     const live = await import("./dashboards");
     await expect(live.getStudentDashboard()).rejects.toMatchObject({

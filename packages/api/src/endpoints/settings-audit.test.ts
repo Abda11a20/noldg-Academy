@@ -6,7 +6,6 @@ import {
   adaptAdminAccountList,
   adaptAuditLogDetail,
   adaptAuditLogList,
-  adaptLiveAuditLogList,
   adaptPlatformSettings,
   adaptSettingsError,
 } from "../adapters/settings-audit";
@@ -60,13 +59,14 @@ describe("settings, audit, and admin accounts contracts and adapters", () => {
     expect(PlatformSettingsPatchSchema.safeParse({}).success).toBe(false);
   });
 
-  it("adapts legacy live audit logs, wrapped admin accounts, and domain errors", () => {
-    const liveAudit = adaptLiveAuditLogList({
+  it("adapts strict audit logs, wrapped admin accounts, and domain errors", () => {
+    const strictAudit = adaptAuditLogList({
       items: [
         {
           id: "a-1",
-          actorId: "super-1",
+          actor: { id: "super-1", name: "Super", role: "super_admin" },
           action: "settings_updated",
+          entityType: "platform_settings",
           entityId: "platform",
           createdAt: "2026-11-30T10:00:00.000Z",
         },
@@ -75,7 +75,7 @@ describe("settings, audit, and admin accounts contracts and adapters", () => {
       pageSize: 20,
       total: 1,
     });
-    expect(liveAudit.items[0]?.entityType).toBe("record");
+    expect(strictAudit.items[0]?.entityType).toBe("platform_settings");
 
     const wrappedAdmin = adaptAdminAccount({
       data: {

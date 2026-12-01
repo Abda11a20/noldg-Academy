@@ -33,21 +33,6 @@ function parseStrict<T>(schema: z.ZodType<T>, payload: unknown): T {
   return parsed.data;
 }
 
-const LegacyAuditItemSchema = z.object({
-  id: z.string().min(1),
-  actorId: z.string().min(1),
-  action: z.string().min(1),
-  entityId: z.string().min(1),
-  createdAt: z.string().min(1),
-});
-
-const LegacyAuditListSchema = z.object({
-  items: z.array(LegacyAuditItemSchema),
-  page: z.number().int().positive(),
-  pageSize: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-});
-
 const LegacyAdminUserSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -86,24 +71,6 @@ export function adaptSettingsError(error: unknown): AppError {
 /** Validates target append-only audit log list response. */
 export function adaptAuditLogList(payload: unknown): AuditLogList {
   return parseStrict(AuditLogListSchema, payload);
-}
-
-/** Adapts legacy `GET /api/audit-logs` items into the target list shape. */
-export function adaptLiveAuditLogList(payload: unknown): AuditLogList {
-  const legacy = parseStrict(LegacyAuditListSchema, payload);
-  return parseStrict(AuditLogListSchema, {
-    items: legacy.items.map((row) => ({
-      id: row.id,
-      actor: { id: row.actorId, name: row.actorId, role: "super_admin" as const },
-      action: row.action,
-      entityType: "record",
-      entityId: row.entityId,
-      createdAt: row.createdAt,
-    })),
-    page: legacy.page,
-    pageSize: legacy.pageSize,
-    total: legacy.total,
-  });
 }
 
 /** Validates single audit log detail response with plain-JSON `before`/`after`. */

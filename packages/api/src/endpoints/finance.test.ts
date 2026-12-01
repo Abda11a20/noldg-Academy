@@ -6,7 +6,6 @@ import {
   adaptFinanceSeries,
   adaptFinanceSummary,
   adaptFinanceTeacherStatement,
-  adaptLiveLedgerList,
   adaptTeacherEarnings,
 } from "../adapters/finance";
 import { tokenStore } from "../auth/token-store";
@@ -70,48 +69,35 @@ describe("finance contracts and adapters", () => {
     ).toThrow();
   });
 
-  it("adapts legacy live /ledger rows, filtering out teacher_payout and parsing decimals", () => {
-    const adapted = adaptLiveLedgerList({
-      data: [
+  it("validates strict target ledger responses across all three entry types", () => {
+    const adapted = adaptFinanceLedgerList({
+      items: [
         {
-          id: "l-1",
+          id: "l-1:sale",
           type: "sale",
-          amount: "500.50",
-          referenceNumber: "ORD-1",
+          amount: 500.5,
+          orderNumber: "ORD-1",
           teacher: { id: "t-1", name: "Ahmed" },
-          student: { id: "s-1", name: "Mona" },
-          occurredAt: "2026-11-30T10:00:00.000Z",
+          studentDisplayName: "Mona",
+          createdAt: "2026-11-30T10:00:00.000Z",
         },
         {
-          id: "l-2",
-          type: "teacher_payout",
-          amount: "200.00",
-          referenceNumber: "PAY-1",
-          teacherId: "t-1",
-          occurredAt: "2026-11-30T11:00:00.000Z",
-        },
-        {
-          id: "l-3",
-          type: "sale",
-          amount: -10,
-          referenceNumber: "ORD-BAD",
-          teacherId: "t-1",
-          occurredAt: "2026-11-30T12:00:00.000Z",
-        },
-        {
-          id: "l-4",
-          type: "sale",
-          amount: 150,
-          referenceNumber: "ORD-2",
-          occurredAt: "2026-11-30T12:30:00.000Z",
+          id: "l-1:fee",
+          type: "platform_fee",
+          amount: 75.08,
+          orderNumber: "ORD-1",
+          teacher: { id: "t-1", name: "Ahmed" },
+          studentDisplayName: "Mona",
+          createdAt: "2026-11-30T10:00:00.000Z",
         },
       ],
-      pagination: { page: 1, limit: 20, total: 2 },
+      page: 1,
+      pageSize: 20,
+      total: 2,
     });
     expect(adapted.items).toHaveLength(2);
     expect(adapted.items[0]?.amount).toBe(500.5);
-    expect(adapted.items[1]?.teacher.id).toBe("unknown");
-    expect(adaptLiveLedgerList({ data: [] }).total).toBe(0);
+    expect(adapted.items[1]?.type).toBe("platform_fee");
   });
 });
 

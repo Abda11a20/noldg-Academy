@@ -6,7 +6,6 @@ import {
   adaptAdminAccountList,
   adaptAuditLogDetail,
   adaptAuditLogList,
-  adaptLiveAuditLogList,
   adaptPlatformSettings,
   adaptSettingsError,
 } from "../adapters/settings-audit";
@@ -27,7 +26,6 @@ import {
   type UpdateAdminAccountStatusInput,
 } from "../contracts/settings-audit";
 import { request } from "../http/client";
-import { apiMode } from "../mocks/mode";
 
 const unknownSchema = z.unknown();
 
@@ -71,12 +69,10 @@ export async function listAuditLogs(
   })) {
     if (value) params.set(key, value);
   }
-  const path =
-    apiMode === "live"
-      ? `/audit-logs?${params.toString()}`
-      : `/admin/audit-logs?${params.toString()}`;
-  const raw = await request(path, unknownSchema, { ...(signal ? { signal } : {}) });
-  return apiMode === "live" ? adaptLiveAuditLogList(raw) : adaptAuditLogList(raw);
+  const raw = await request(`/admin/audit-logs?${params.toString()}`, unknownSchema, {
+    ...(signal ? { signal } : {}),
+  });
+  return adaptAuditLogList(raw);
 }
 
 /** Fetches one audit log entry with plain-JSON `before` and `after` details. */

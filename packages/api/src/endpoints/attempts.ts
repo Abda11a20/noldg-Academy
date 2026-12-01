@@ -87,6 +87,10 @@ export async function getStudentAssessment(assessmentId: string, signal?: AbortS
   return StudentAssessmentDetailSchema.parse(extractData(payload));
 }
 
+function supportsTargetAttempts(): boolean {
+  return apiMode === "mock" || capabilities.resultsVisibility || capabilities.attemptTabLeaves;
+}
+
 /** Starts a new attempt or resumes an existing open attempt; the server owns order and deadline.
  * @param assessmentId Assessment identifier to start or resume.
  */
@@ -97,6 +101,8 @@ export async function startStudentAttempt(assessmentId: string) {
     body,
   });
   const data = extractData(payload);
+  const target = StudentAttemptSchema.safeParse(data);
+  if (target.success) return target.data;
   return apiMode === "live"
     ? adaptLegacyStartAttempt(data, nowIso())
     : StudentAttemptSchema.parse(data);
@@ -108,7 +114,8 @@ export async function startStudentAttempt(assessmentId: string) {
  */
 export async function saveAttemptAnswers(attemptId: string, input: AutosaveAnswersInput) {
   const values = AutosaveAnswersInputSchema.parse(input);
-  const body = apiMode === "live" ? toLegacyAutosaveBody(values) : values;
+  const body =
+    apiMode === "mock" || capabilities.attemptTabLeaves ? values : toLegacyAutosaveBody(values);
   const payload = await request(
     `attempts/${encodeURIComponent(attemptId)}/answers`,
     unknownResponseSchema,
@@ -118,6 +125,8 @@ export async function saveAttemptAnswers(attemptId: string, input: AutosaveAnswe
     },
   );
   const data = extractData(payload);
+  const target = AutosaveAnswersResponseSchema.safeParse(data);
+  if (target.success) return target.data;
   return apiMode === "live"
     ? adaptLegacyAutosaveResponse(data, nowIso())
     : AutosaveAnswersResponseSchema.parse(data);
@@ -129,7 +138,7 @@ export async function saveAttemptAnswers(attemptId: string, input: AutosaveAnswe
  */
 export async function submitStudentAttempt(attemptId: string, input: SubmitAttemptInput = {}) {
   const values = SubmitAttemptInputSchema.parse(input);
-  const body = apiMode === "live" ? toLegacySubmitBody(values) : values;
+  const body = supportsTargetAttempts() ? values : toLegacySubmitBody(values);
   const payload = await request(
     `attempts/${encodeURIComponent(attemptId)}/submit`,
     unknownResponseSchema,
@@ -139,6 +148,8 @@ export async function submitStudentAttempt(attemptId: string, input: SubmitAttem
     },
   );
   const data = extractData(payload);
+  const target = SubmitAttemptResponseSchema.safeParse(data);
+  if (target.success) return target.data;
   return apiMode === "live"
     ? adaptLegacySubmitResponse(data, nowIso())
     : SubmitAttemptResponseSchema.parse(data);
@@ -155,6 +166,8 @@ export async function getStudentAttempt(attemptId: string, signal?: AbortSignal)
     signalOption(signal),
   );
   const data = extractData(payload);
+  const target = StudentAttemptDetailSchema.safeParse(data);
+  if (target.success) return target.data;
   return apiMode === "live"
     ? adaptLegacyAttemptDetail(data, nowIso())
     : StudentAttemptDetailSchema.parse(data);

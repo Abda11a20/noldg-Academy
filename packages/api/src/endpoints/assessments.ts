@@ -38,10 +38,10 @@ function unavailable(): AppError {
   });
 }
 
-function queryString(query: AssessmentListQuery, legacy: boolean): string {
+function queryString(query: AssessmentListQuery, targetContract: boolean): string {
   const params = new URLSearchParams({
     page: String(query.page),
-    [legacy ? "limit" : "pageSize"]: String(query.pageSize),
+    [targetContract ? "pageSize" : "limit"]: String(query.pageSize),
   });
   if (query.courseId) params.set("courseId", query.courseId);
   if (query.lessonId) params.set("lessonId", query.lessonId);
@@ -51,14 +51,15 @@ function queryString(query: AssessmentListQuery, legacy: boolean): string {
   return `?${params.toString()}`;
 }
 
-/** Lists teacher assessments, adapting the backend's page/limit envelope in live mode.
+/** Lists teacher assessments, adapting both target and legacy envelopes in live mode.
  * @param query Validated course, type, status, and paging filters.
  * @param signal Optional cancellation signal.
  */
 export async function listAssessments(query: AssessmentListQuery, signal?: AbortSignal) {
   const values = AssessmentListQuerySchema.parse(query);
+  const target = apiMode === "mock" || capabilities.assessmentTargeting;
   const payload = await request(
-    `assessments/my${queryString(values, apiMode === "live")}`,
+    `assessments/my${queryString(values, target)}`,
     unknownResponseSchema,
     signalOption(signal),
   );
@@ -92,12 +93,12 @@ export async function getAssessment(assessmentId: string, signal?: AbortSignal) 
   return apiMode === "live" ? adaptAssessment(data) : AssessmentSchema.parse(data);
 }
 
-/** Creates a target draft in mock mode; live creation is disabled because legacy requires an unspecified point weight per question.
+/** Creates a target assessment draft when target assessment writes are enabled.
  * @param input Validated target assessment input.
  */
 export async function createAssessment(input: AssessmentInput) {
   const values = AssessmentInputSchema.parse(input);
-  if (apiMode === "live") throw unavailable();
+  if (apiMode === "live" && !capabilities.assessmentTargeting) throw unavailable();
   const payload = await request("assessments", unknownResponseSchema, {
     method: "POST",
     body: values,
@@ -105,13 +106,13 @@ export async function createAssessment(input: AssessmentInput) {
   return AssessmentSchema.parse(extractData(payload));
 }
 
-/** Updates a draft assessment using target fields.
+/** Updates a draft assessment or extends a locked assessment window.
  * @param assessmentId Assessment identifier.
  * @param input Partial validated target changes.
  */
 export async function updateAssessment(assessmentId: string, input: AssessmentUpdateInput) {
   const values = AssessmentUpdateInputSchema.parse(input);
-  if (apiMode === "live") throw unavailable();
+  if (apiMode === "live" && !capabilities.assessmentTargeting) throw unavailable();
   const payload = await request(
     `assessments/${encodeURIComponent(assessmentId)}`,
     unknownResponseSchema,
@@ -151,7 +152,7 @@ export function closeAssessment(assessmentId: string) {
  * @param assessmentId Assessment identifier.
  */
 export async function archiveAssessment(assessmentId: string) {
-  if (apiMode === "live") throw unavailable();
+  if (apiMode === "live" && !capabilities.assessmentTargeting) throw unavailable();
   const payload = await request(
     `assessments/${encodeURIComponent(assessmentId)}/archive`,
     unknownResponseSchema,

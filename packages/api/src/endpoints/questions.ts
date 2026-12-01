@@ -28,12 +28,17 @@ function legacyQuestionBody(input: QuestionUpdateInput): Record<string, unknown>
   };
 }
 
-function queryString(query: QuestionListQuery, live: boolean): string {
+function supportsTargetQuestionBody(): boolean {
+  return apiMode === "mock" || capabilities.questionMetadata || capabilities.questionImages;
+}
+
+function queryString(query: QuestionListQuery): string {
+  const targetFilters = apiMode === "mock" || capabilities.questionBankFilters;
   const params = new URLSearchParams({
     page: String(query.page),
-    [live ? "limit" : "pageSize"]: String(query.pageSize),
+    [targetFilters ? "pageSize" : "limit"]: String(query.pageSize),
   });
-  if (!live) {
+  if (targetFilters) {
     if (query.subjectId) params.set("subjectId", query.subjectId);
     if (query.lessonId) params.set("lessonId", query.lessonId);
     if (query.difficulty) params.set("difficulty", query.difficulty);
@@ -51,7 +56,7 @@ function queryString(query: QuestionListQuery, live: boolean): string {
 export async function listQuestions(query: QuestionListQuery, signal?: AbortSignal) {
   const values = QuestionListQuerySchema.parse(query);
   const payload = await request(
-    `questions/my${queryString(values, apiMode === "live")}`,
+    `questions/my${queryString(values)}`,
     unknownResponseSchema,
     signalOption(signal),
   );
@@ -75,21 +80,21 @@ export async function getQuestion(questionId: string, signal?: AbortSignal) {
     : QuestionSchema.parse(extractData(payload));
 }
 
-/** Creates a target MCQ while dropping fields unsupported by the current live API.
+/** Creates a target MCQ while falling back to legacy fields only when metadata/images are off.
  * @param input Validated target question fields.
  */
 export async function createQuestion(input: QuestionInput) {
   const values = QuestionInputSchema.parse(input);
   const payload = await request("questions", unknownResponseSchema, {
     method: "POST",
-    body: apiMode === "live" ? legacyQuestionBody(values) : values,
+    body: supportsTargetQuestionBody() ? values : legacyQuestionBody(values),
   });
   return apiMode === "live"
     ? adaptLegacyQuestion(extractData(payload))
     : QuestionSchema.parse(extractData(payload));
 }
 
-/** Updates a target question; live mode sends only legacy-supported MCQ fields.
+/** Updates a target question; falls back to legacy MCQ fields only when metadata/images are off.
  * @param questionId Question identifier.
  * @param input Partial validated question changes.
  */
@@ -100,7 +105,7 @@ export async function updateQuestion(questionId: string, input: Partial<Question
     unknownResponseSchema,
     {
       method: "PATCH",
-      body: apiMode === "live" ? legacyQuestionBody(values) : values,
+      body: supportsTargetQuestionBody() ? values : legacyQuestionBody(values),
     },
   );
   return apiMode === "live"

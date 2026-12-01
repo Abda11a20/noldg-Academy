@@ -17,6 +17,7 @@
     "@noldg/ui": "workspace:*",
     "@fontsource/ibm-plex-sans-arabic": "catalog:",
     "@hookform/resolvers": "catalog:",
+    "@sentry/browser": "catalog:",
     "@tanstack/react-query": "catalog:",
     "i18next": "catalog:",
     "react": "catalog:",

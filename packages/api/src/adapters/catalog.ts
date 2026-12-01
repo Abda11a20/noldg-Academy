@@ -83,6 +83,15 @@ function readOptionalDuration(record: Record<string, unknown>): number | undefin
   return typeof record.duration === "number" && record.duration >= 0 ? record.duration : undefined;
 }
 
+function readScheduleLocks(source: Record<string, unknown>) {
+  return {
+    ...(typeof source.startLocked === "boolean" ? { startLocked: source.startLocked } : {}),
+    ...(typeof source.minimumAllowedEnd === "string"
+      ? { minimumAllowedEnd: source.minimumAllowedEnd }
+      : {}),
+  };
+}
+
 /** Adapts legacy lesson field names and video metadata to the target lesson contract. */
 export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
   if (mode === "mock") return parseMock(CatalogLessonSchema, value);
@@ -103,6 +112,7 @@ export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
     videoState: source.video ? "ready" : "none",
     video,
     attachments: Array.isArray(source.attachments) ? source.attachments : [],
+    ...readScheduleLocks(source),
   });
   if (!parsed.success)
     throw new AppError({
@@ -124,6 +134,11 @@ function adaptLegacyVideo(
   return { publicId: record.publicId, format, ...(duration === undefined ? {} : { duration }) };
 }
 
+function readProductLessonIds(source: Record<string, unknown>): string[] | undefined {
+  if (!Array.isArray(source.lessonIds)) return undefined;
+  return source.lessonIds.filter((id): id is string => typeof id === "string");
+}
+
 /** Maps a legacy product model to the target package product contract. */
 export function adaptProduct(value: unknown, mode: "mock" | "live" = "mock") {
   if (mode === "mock") return parseMock(CatalogProductSchema, value);
@@ -135,6 +150,7 @@ export function adaptProduct(value: unknown, mode: "mock" | "live" = "mock") {
     });
   const source = normalizeLegacyIds(value) as Record<string, unknown>;
   const courseId = nestedId(source.courseId);
+  const lessonIds = readProductLessonIds(source);
   const parsed = CatalogProductSchema.safeParse({
     id: source.id,
     courseId,
@@ -143,6 +159,7 @@ export function adaptProduct(value: unknown, mode: "mock" | "live" = "mock") {
     price: source.price,
     ...(typeof source.lessonId === "string" ? { lessonId: source.lessonId } : {}),
     announcedLessonCount: source.announcedLessonCount,
+    ...(lessonIds !== undefined ? { lessonIds } : {}),
     status: source.isActive === false ? "archived" : "active",
   });
   if (!parsed.success)

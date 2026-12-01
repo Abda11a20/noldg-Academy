@@ -35,68 +35,60 @@ function liveProductBody(values: PossiblyUndefined<ProductInput>): Record<string
     ...(values.announcedLessonCount !== undefined
       ? { announcedLessonCount: values.announcedLessonCount }
       : {}),
+    ...(values.lessonIds !== undefined ? { lessonIds: values.lessonIds } : {}),
     ...(values.status !== undefined ? { isActive: values.status === "active" } : {}),
+  };
+}
+
+function parseProductWithPricing(data: unknown) {
+  if (typeof data !== "object" || data === null || !("product" in data) || !("pricing" in data)) {
+    throw new AppError({
+      code: "RESPONSE_VALIDATION_FAILED",
+      status: 502,
+      message_key: "errors:invalidResponse",
+    });
+  }
+  const record = data as Record<string, unknown>;
+  return {
+    product: CatalogProductSchema.parse(adaptProduct(record.product, apiMode)),
+    pricing: ProductPricingSchema.parse(record.pricing),
   };
 }
 
 /** Lists teacher products and adapts the server-computed pricing preview. */
 export async function listTeacherProducts(signal?: AbortSignal) {
   const payload = await request("products/my", unknownResponseSchema, signalOption(signal));
-  const rawItems = asArray(unwrapCatalogData(payload));
-  const adapted = rawItems.map((item) => {
-    if (typeof item !== "object" || item === null || !("product" in item))
-      throw new AppError({
-        code: "RESPONSE_VALIDATION_FAILED",
-        status: 502,
-        message_key: "errors:invalidResponse",
-      });
-    const record = item as Record<string, unknown>;
+  return asArray(unwrapCatalogData(payload)).map(parseProductWithPricing);
+}
+
+function buildCreateProductBody(values: ProductInput, lessonId?: string): Record<string, unknown> {
+  if (apiMode === "mock") {
     return {
-      product: CatalogProductSchema.parse(adaptProduct(record.product, apiMode)),
-      pricing: ProductPricingSchema.parse(record.pricing),
+      ...values,
+      type: lessonId ? "lesson" : "package",
+      ...(lessonId ? { lessonId } : {}),
     };
-  });
-  return adapted;
+  }
+  if (lessonId) {
+    return { courseId: values.courseId, type: "lesson", lessonId, price: values.price };
+  }
+  return {
+    courseId: values.courseId,
+    type: "package",
+    name: values.name,
+    price: values.price,
+    announcedLessonCount: values.announcedLessonCount,
+    ...(capabilities.bundleLessons ? { lessonIds: values.lessonIds } : {}),
+  };
 }
 
 /** Creates a lesson or package product using the authoritative backend price. */
 export async function createLessonProduct(input: ProductInput & { lessonId?: string }) {
   const values = ProductInputWithLessonLimitSchema.parse(input);
   requireCapability(capabilities.bundleLessons || values.lessonIds.length === 0);
-  const body =
-    apiMode === "mock"
-      ? {
-          ...values,
-          type: input.lessonId ? "lesson" : "package",
-          ...(input.lessonId ? { lessonId: input.lessonId } : {}),
-        }
-      : input.lessonId
-        ? {
-            courseId: values.courseId,
-            type: "lesson",
-            lessonId: input.lessonId,
-            price: values.price,
-          }
-        : {
-            courseId: values.courseId,
-            type: "package",
-            name: values.name,
-            price: values.price,
-            announcedLessonCount: values.announcedLessonCount,
-          };
+  const body = buildCreateProductBody(values, input.lessonId);
   const payload = await request("products", unknownResponseSchema, { method: "POST", body });
-  const data = unwrapCatalogData(payload);
-  if (typeof data !== "object" || data === null || !("product" in data) || !("pricing" in data))
-    throw new AppError({
-      code: "RESPONSE_VALIDATION_FAILED",
-      status: 502,
-      message_key: "errors:invalidResponse",
-    });
-  const record = data as Record<string, unknown>;
-  return {
-    product: CatalogProductSchema.parse(adaptProduct(record.product, apiMode)),
-    pricing: ProductPricingSchema.parse(record.pricing),
-  };
+  return parseProductWithPricing(unwrapCatalogData(payload));
 }
 
 /** Updates a package product after validating its target input shape. */
@@ -113,19 +105,7 @@ export async function updatePackageProduct(productId: string, input: Partial<Pro
       body,
     },
   );
-  const data = unwrapCatalogData(payload);
-  if (typeof data !== "object" || data === null || !("product" in data) || !("pricing" in data)) {
-    throw new AppError({
-      code: "RESPONSE_VALIDATION_FAILED",
-      status: 502,
-      message_key: "errors:invalidResponse",
-    });
-  }
-  const record = data as Record<string, unknown>;
-  return {
-    product: CatalogProductSchema.parse(adaptProduct(record.product, apiMode)),
-    pricing: ProductPricingSchema.parse(record.pricing),
-  };
+  return parseProductWithPricing(unwrapCatalogData(payload));
 }
 
 /** Loads a product's server-computed current student price. */
@@ -135,16 +115,5 @@ export async function getProductPricing(productId: string, signal?: AbortSignal)
     unknownResponseSchema,
     signalOption(signal),
   );
-  const data = unwrapCatalogData(payload);
-  if (typeof data !== "object" || data === null || !("product" in data) || !("pricing" in data))
-    throw new AppError({
-      code: "RESPONSE_VALIDATION_FAILED",
-      status: 502,
-      message_key: "errors:invalidResponse",
-    });
-  const record = data as Record<string, unknown>;
-  return {
-    product: CatalogProductSchema.parse(adaptProduct(record.product, apiMode)),
-    pricing: ProductPricingSchema.parse(record.pricing),
-  };
+  return parseProductWithPricing(unwrapCatalogData(payload));
 }

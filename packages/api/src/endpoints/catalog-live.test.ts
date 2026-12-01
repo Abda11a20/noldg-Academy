@@ -25,16 +25,19 @@ const legacyLesson = {
   video: null,
   attachments: [],
 };
-const pricing = {
+const lockedLesson = {
+  ...legacyLesson,
+  startLocked: true,
+  minimumAllowedEnd: "2027-01-01T00:00:00.000Z",
+};
+const publicPricing = {
   fullPrice: 100,
   currentPrice: 80,
   announcedLessonCount: 1,
   remainingLessonCount: 1,
-  commissionPercentage: 20,
-  platformAmount: 20,
-  teacherAmount: 80,
   isPurchasable: true,
 };
+const pricing = { ...publicPricing, teacherAmount: 64 };
 
 describe("catalog endpoints in legacy live mode", () => {
   afterEach(() => {
@@ -81,7 +84,10 @@ describe("catalog endpoints in legacy live mode", () => {
         }),
       ),
       http.get(`${API_BASE_URL}/lessons/courses/:courseId`, () =>
-        HttpResponse.json({ data: [legacyLesson] }),
+        HttpResponse.json({ data: [lockedLesson], page: 1, pageSize: 10, total: 1 }),
+      ),
+      http.get(`${API_BASE_URL}/lessons/:lessonId`, () =>
+        HttpResponse.json({ data: lockedLesson }),
       ),
       http.post(`${API_BASE_URL}/lessons/courses/:courseId`, async ({ request }) => {
         lessonBody = (await request.json()) as Record<string, unknown>;
@@ -109,7 +115,7 @@ describe("catalog endpoints in legacy live mode", () => {
         return HttpResponse.json({ data: { product: legacyProduct, pricing } });
       }),
       http.get(`${API_BASE_URL}/products/:productId/pricing`, () =>
-        HttpResponse.json({ data: { product: legacyProduct, pricing } }),
+        HttpResponse.json({ data: { product: legacyProduct, pricing: publicPricing } }),
       ),
     );
 
@@ -167,8 +173,16 @@ describe("catalog endpoints in legacy live mode", () => {
     });
     expect(lessonPatchBody).toMatchObject({ type: "recorded", isFree: false });
     await catalog.updateCourseLessonStatus("lesson-live", "archived");
-    await catalog.updatePackageProduct("product-live", { name: "Renamed", status: "archived" });
-    expect(productPatchBody).toMatchObject({ name: "Renamed", isActive: false });
+    await catalog.updatePackageProduct("product-live", {
+      name: "Renamed",
+      status: "archived",
+      lessonIds: ["lesson-live"],
+    });
+    expect(productPatchBody).toMatchObject({
+      name: "Renamed",
+      isActive: false,
+      lessonIds: ["lesson-live"],
+    });
   });
 });
 
@@ -284,5 +298,14 @@ describe("catalog endpoints with updated live contract", () => {
     });
     expect(published.status).toBe("published");
     expect(calls).toEqual(["create-lesson", "publish-lesson", "create-product"]);
+
+    const pkg = await catalog.createLessonProduct({
+      courseId: "course-page-2",
+      name: "Month 1",
+      price: 300,
+      announcedLessonCount: 4,
+      lessonIds: ["lesson-draft-1"],
+    });
+    expect(pkg.product.price).toBe(150);
   });
 });

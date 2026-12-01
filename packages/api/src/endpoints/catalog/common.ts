@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AppError } from "../../errors/app-error";
 import { apiMode } from "../../mocks/mode";
-import type { CatalogLesson, LessonInput } from "../../contracts/catalog";
+import type { LessonInput } from "../../contracts/catalog";
 import type { ListUrlState } from "../../contracts/common";
 
 type PossiblyUndefined<T> = { [Key in keyof T]?: T[Key] | undefined };
@@ -35,7 +35,7 @@ export function asArray(value: unknown): unknown[] {
 }
 
 /** Builds a client-sliced page when a legacy endpoint returns an unpaginated list. */
-export function makePage<T>(items: T[], state: ListUrlState) {
+function makePage<T>(items: T[], state: ListUrlState) {
   const offset = (state.page - 1) * state.pageSize;
   return {
     items: items.slice(offset, offset + state.pageSize),
@@ -59,29 +59,6 @@ export function serverCoursePage<T>(payload: unknown, items: T[], state: ListUrl
     }
   }
   return makePage(items, state);
-}
-
-function matchesAvailability(
-  lesson: CatalogLesson,
-  availability: string | undefined,
-  now: number,
-): boolean {
-  if (!availability || availability === "all") return true;
-  const isAvailable =
-    new Date(lesson.availableFrom).getTime() <= now &&
-    new Date(lesson.availableUntil).getTime() > now;
-  return availability === "available" ? isAvailable : !isAvailable;
-}
-
-/** Filters course lessons locally when the live endpoint returns all course lessons. */
-export function matchesLesson(lesson: CatalogLesson, state: ListUrlState, now: number): boolean {
-  const filters = state.filters;
-  return (
-    (!filters.status || lesson.status === filters.status) &&
-    (!filters.access || lesson.access === filters.access) &&
-    matchesAvailability(lesson, filters.availability, now) &&
-    (!state.search || lesson.title.toLowerCase().includes(state.search.toLowerCase()))
-  );
 }
 
 /** Maps target lesson editor fields to the live backend request payload. */

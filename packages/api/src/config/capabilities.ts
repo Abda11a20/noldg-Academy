@@ -105,7 +105,7 @@ export const capabilities: AuthCapabilities = {
   ),
   teacherApplicationsApi: resolveCapability(import.meta.env.VITE_TEACHER_APPLICATIONS_API, true),
   adminSearchAndPagination: resolveCapability(import.meta.env.VITE_ADMIN_SEARCH_PAGINATION, true),
-  bundleLessons: resolveCapability(import.meta.env.VITE_CATALOG_CAP_BUNDLE_LESSONS, modeDefault),
+  bundleLessons: resolveCapability(import.meta.env.VITE_CATALOG_CAP_BUNDLE_LESSONS, true),
   liveLessons: resolveCapability(import.meta.env.VITE_CATALOG_CAP_LIVE_LESSONS, false),
   lessonWindowRules: resolveCapability(import.meta.env.VITE_CATALOG_CAP_LESSON_WINDOW_RULES, true),
   lessonDrafts: resolveCapability(import.meta.env.VITE_CATALOG_CAP_LESSON_DRAFTS, true),

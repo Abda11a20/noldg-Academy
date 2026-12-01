@@ -23,7 +23,7 @@ describe("live backend capability overrides", () => {
       adminAcademicAdminWrites: true,
       teacherApplicationsApi: true,
       adminSearchAndPagination: true,
-      bundleLessons: false,
+      bundleLessons: true,
       liveLessons: false,
       lessonWindowRules: true,
       lessonDrafts: true,

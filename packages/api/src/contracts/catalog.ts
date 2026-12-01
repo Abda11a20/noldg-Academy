@@ -45,7 +45,14 @@ export const CatalogLessonSchema = z.object({
       duration: z.number().nonnegative().optional(),
     })
     .optional(),
-  attachments: z.array(z.object({ publicId: z.string(), name: z.string(), format: z.string() })),
+  attachments: z.array(
+    z.object({
+      id: z.string().optional(),
+      publicId: z.string(),
+      name: z.string(),
+      format: z.string(),
+    }),
+  ),
   startLocked: z.boolean().default(false),
   minimumAllowedEnd: IsoTimestampSchema.optional(),
 });
@@ -81,9 +88,9 @@ export const ProductPricingSchema = z.object({
   currentPrice: z.number().int().min(0).max(MAX_CATALOG_PRICE_EGP),
   announcedLessonCount: z.number().int().min(MINIMUM_ANNOUNCED_LESSON_COUNT),
   remainingLessonCount: z.number().int().nonnegative(),
-  commissionPercentage: z.number().nonnegative(),
-  platformAmount: z.union([MoneySchema, z.number().nonnegative()]),
-  teacherAmount: z.union([MoneySchema, z.number().nonnegative()]),
+  commissionPercentage: z.number().nonnegative().optional(),
+  platformAmount: z.union([MoneySchema, z.number().nonnegative()]).optional(),
+  teacherAmount: z.union([MoneySchema, z.number().nonnegative()]).optional(),
   isPurchasable: z.boolean(),
 });
 

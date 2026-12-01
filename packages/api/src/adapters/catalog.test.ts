@@ -85,13 +85,23 @@ describe("catalog adapters", () => {
           isFree: true,
           video: { publicId: "protected-video" },
           attachments: [],
+          startLocked: true,
+          minimumAllowedEnd: "2027-01-01T00:00:00.000Z",
         },
         "live",
       ),
-    ).toMatchObject({ kind: "recorded", access: "free", videoState: "ready" });
+    ).toMatchObject({
+      kind: "recorded",
+      access: "free",
+      videoState: "ready",
+      startLocked: true,
+      minimumAllowedEnd: "2027-01-01T00:00:00.000Z",
+    });
   });
+});
 
-  it("maps package activity but leaves unrepresented package membership absent", () => {
+describe("catalog product and upload ticket adapters", () => {
+  it("maps package activity and explicit package lesson membership", () => {
     expect(
       adaptProduct(
         {
@@ -101,11 +111,16 @@ describe("catalog adapters", () => {
           name: "Package",
           price: 120,
           announcedLessonCount: 3,
+          lessonIds: ["lesson-1", "lesson-2"],
           isActive: true,
         },
         "live",
       ),
-    ).toMatchObject({ courseId: "course-1", status: "active" });
+    ).toMatchObject({
+      courseId: "course-1",
+      status: "active",
+      lessonIds: ["lesson-1", "lesson-2"],
+    });
     expect(
       adaptProduct(
         {

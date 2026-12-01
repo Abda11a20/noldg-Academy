@@ -21,8 +21,6 @@ import {
   asArray,
   catalogListPath,
   liveLessonBody,
-  makePage,
-  matchesLesson,
   requireCapability,
   serverCoursePage,
   signalOption,
@@ -87,22 +85,10 @@ async function addServerPrice(lesson: CatalogLesson, signal?: AbortSignal): Prom
 
 /** Lists a teacher's courses and normalizes the current backend response shape. */
 export async function listTeacherCourses(state: ListUrlState, signal?: AbortSignal) {
-  const path =
-    apiMode === "live"
-      ? `courses/my?page=${state.search ? 1 : state.page}&pageSize=${state.search ? COURSE_LOOKUP_PAGE_SIZE : state.pageSize}`
-      : catalogListPath("courses/my", state);
+  const path = catalogListPath("courses/my", state);
   const payload = await request(path, unknownResponseSchema, signalOption(signal));
   if (apiMode === "mock") return CourseListSchema.parse(payload);
   const items = asArray(unwrapCatalogData(payload)).map((item) => adaptCourse(item, apiMode));
-  if (state.search) {
-    const term = state.search.toLocaleLowerCase();
-    const filtered = items.filter(
-      (course) =>
-        course.subject.name.toLocaleLowerCase().includes(term) ||
-        course.track.name.toLocaleLowerCase().includes(term),
-    );
-    return CourseListSchema.parse(makePage(filtered, state));
-  }
   return CourseListSchema.parse(serverCoursePage(payload, items, state));
 }
 
@@ -117,10 +103,9 @@ export async function listCourseLessons(
     unknownResponseSchema,
     signalOption(signal),
   );
+  if (apiMode === "mock") return LessonListSchema.parse(payload);
   const items = asArray(unwrapCatalogData(payload)).map((item) => adaptLesson(item, apiMode));
-  const now = Date.now();
-  const filtered = items.filter((lesson) => matchesLesson(lesson, state, now));
-  return LessonListSchema.parse(apiMode === "mock" ? payload : makePage(filtered, state));
+  return LessonListSchema.parse(serverCoursePage(payload, items, state));
 }
 
 async function publishAndPriceLiveLesson(
@@ -132,7 +117,11 @@ async function publishAndPriceLiveLesson(
   if (apiMode === "live" && values.status === "published" && saved.status !== "published") {
     saved = await updateCourseLessonStatus(saved.id, "published");
   }
-  if (values.access === "paid" && values.price !== undefined && saved.status === "published") {
+  if (
+    values.access === "paid" &&
+    values.price !== undefined &&
+    (saved.status === "published" || saved.status === "draft")
+  ) {
     await createLessonProduct({
       courseId,
       lessonId: saved.id,
@@ -200,13 +189,6 @@ async function syncLessonProduct(
     await updatePackageProduct(product.id, { price, status: "active" });
     return;
   }
-  if (apiMode === "live" && lesson.status !== "published") {
-    throw new AppError({
-      code: "CAPABILITY_UNAVAILABLE",
-      status: 501,
-      message_key: "errors:capabilityUnavailable",
-    });
-  }
   await createLessonProduct({
     courseId: lesson.courseId,
     lessonId: lesson.id,
@@ -258,14 +240,24 @@ export {
   updatePackageProduct,
 } from "./products";
 
-/** Gets a lesson from its owning course list because the current backend has no lesson detail route. */
+/** Loads one teacher-owned lesson directly in live mode or from paginated course lessons in mock mode. */
 export async function getCourseLesson(
   courseId: string,
   lessonId: string,
   signal?: AbortSignal,
   includeProductPricing = false,
 ) {
-  const lesson = await findLessonOnPages(courseId, lessonId, signal);
+  let lesson: CatalogLesson | undefined;
+  if (apiMode === "live") {
+    const payload = await request(
+      `lessons/${encodeURIComponent(lessonId)}`,
+      unknownResponseSchema,
+      signalOption(signal),
+    );
+    lesson = CatalogLessonSchema.parse(adaptLesson(unwrapCatalogData(payload), apiMode));
+  } else {
+    lesson = await findLessonOnPages(courseId, lessonId, signal);
+  }
   if (!lesson)
     throw new AppError({ code: "NOT_FOUND", status: 404, message_key: "errors:requestFailed" });
   if (!includeProductPricing) return lesson;

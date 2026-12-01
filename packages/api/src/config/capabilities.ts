@@ -90,17 +90,14 @@ const modeDefault = apiMode === "mock";
 
 /** Exposes target-auth capabilities with safe current-backend defaults and public Vite overrides. */
 export const capabilities: AuthCapabilities = {
-  emailOtp: resolveCapability(import.meta.env.VITE_AUTH_CAP_EMAIL_OTP, modeDefault),
-  refreshCookie: resolveCapability(import.meta.env.VITE_AUTH_CAP_REFRESH_COOKIE, modeDefault),
+  emailOtp: resolveCapability(import.meta.env.VITE_AUTH_CAP_EMAIL_OTP, false),
+  refreshCookie: resolveCapability(import.meta.env.VITE_AUTH_CAP_REFRESH_COOKIE, true),
   studentProfileFields: resolveCapability(
     import.meta.env.VITE_AUTH_CAP_STUDENT_PROFILE_FIELDS,
     true,
   ),
   publicCatalog: resolveCapability(import.meta.env.VITE_AUTH_CAP_PUBLIC_CATALOG, true),
-  deviceChangeRequest: resolveCapability(
-    import.meta.env.VITE_AUTH_CAP_DEVICE_CHANGE_REQUEST,
-    modeDefault,
-  ),
+  deviceChangeRequest: resolveCapability(import.meta.env.VITE_AUTH_CAP_DEVICE_CHANGE_REQUEST, true),
   adminAcademicAccess: resolveCapability(import.meta.env.VITE_ADMIN_ACADEMIC_ACCESS, true),
   adminAcademicAdminWrites: resolveCapability(
     import.meta.env.VITE_ADMIN_ACADEMIC_ADMIN_WRITES,
@@ -171,15 +168,12 @@ export const capabilities: AuthCapabilities = {
   notificationUnreadCount: resolveCapability(import.meta.env.VITE_NOTIF_CAP_UNREAD_COUNT, true),
   notificationData: resolveCapability(import.meta.env.VITE_NOTIF_CAP_DATA, modeDefault),
   profileUpdate: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_PROFILE_UPDATE, true),
-  changePassword: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_CHANGE_PASSWORD, modeDefault),
+  changePassword: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_CHANGE_PASSWORD, true),
   teacherProfileUpdate: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_TEACHER_PROFILE, true),
   devicesMe: resolveCapability(import.meta.env.VITE_ACCOUNT_CAP_DEVICES_ME, true),
-  adminDeviceRequests: resolveCapability(
-    import.meta.env.VITE_ADMIN_CAP_DEVICE_REQUESTS,
-    modeDefault,
-  ),
+  adminDeviceRequests: resolveCapability(import.meta.env.VITE_ADMIN_CAP_DEVICE_REQUESTS, true),
   adminStudents: resolveCapability(import.meta.env.VITE_ADMIN_CAP_STUDENTS, modeDefault),
-  deviceRevoke: resolveCapability(import.meta.env.VITE_ADMIN_CAP_DEVICE_REVOKE, modeDefault),
+  deviceRevoke: resolveCapability(import.meta.env.VITE_ADMIN_CAP_DEVICE_REVOKE, true),
   dashboardStudent: resolveCapability(import.meta.env.VITE_DASHBOARD_CAP_STUDENT, modeDefault),
   dashboardTeacher: resolveCapability(import.meta.env.VITE_DASHBOARD_CAP_TEACHER, modeDefault),
   dashboardAdmin: resolveCapability(import.meta.env.VITE_DASHBOARD_CAP_ADMIN, modeDefault),

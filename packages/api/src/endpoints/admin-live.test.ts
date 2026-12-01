@@ -106,7 +106,7 @@ function installLegacyAdminHandlers(
           {
             id: "legacy-teacher",
             name: "Salma Hassan",
-            email: "salma@example.test",
+            phone: "01022223333",
             status: "ACTIVE",
           },
         ],
@@ -123,8 +123,7 @@ function installLegacyAdminHandlers(
     http.put(`${API_BASE_URL}/teachers/me/application`, async ({ request }) => {
       const body = await request.formData();
       expect(body.get("name")).toBe("Salma Hassan");
-      expect(body.get("email")).toBe("salma@example.test");
-      expect(body.get("phone")).toBe("+201000000001");
+      expect(body.get("phone")).toBe("01022223333");
       expect(body.get("bio")).toBe("Updated bio");
       return HttpResponse.json({ data: legacyApplication });
     }),
@@ -151,8 +150,7 @@ it("normalizes the current admin endpoints when live capabilities are enabled", 
     userId: {
       id: "legacy-teacher",
       name: "Salma Hassan",
-      email: "salma@example.test",
-      phone: "+201000000001",
+      phone: "01022223333",
     },
     bio: "Experienced teacher",
     approvalStatus: "pending",
@@ -213,7 +211,7 @@ it("normalizes the current admin endpoints when live capabilities are enabled", 
         await adminApi.getMyTeacherApplication({
           id: "legacy-teacher",
           name: "Salma Hassan",
-          email: "salma@example.test",
+          phone: "01022223333",
         })
       ).id,
     ).toBe("legacy-application");
@@ -231,8 +229,7 @@ it("normalizes the current admin endpoints when live capabilities are enabled", 
     );
     const form = new FormData();
     form.set("name", "Salma Hassan");
-    form.set("email", "salma@example.test");
-    form.set("phone", "+201000000001");
+    form.set("phone", "01022223333");
     form.set("bio", "Updated bio");
     form.set(
       "offerings",
@@ -243,7 +240,7 @@ it("normalizes the current admin endpoints when live capabilities are enabled", 
         await adminApi.resubmitTeacherApplication(form, {
           id: "legacy-teacher",
           name: "Salma Hassan",
-          email: "salma@example.test",
+          phone: "01022223333",
         })
       ).id,
     ).toBe("legacy-application");

@@ -99,11 +99,6 @@ function AdminAccountsTable({
       columns={[
         { id: "name", header: t("adminAccounts:table.name"), render: (row) => row.name },
         {
-          id: "email",
-          header: t("adminAccounts:table.email"),
-          render: (row) => <span className="font-latin">{row.email}</span>,
-        },
-        {
           id: "phone",
           header: t("adminAccounts:table.phone"),
           render: (row) => <span className="font-latin">{row.phone}</span>,

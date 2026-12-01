@@ -14,12 +14,10 @@ const rejectedApplication = {
   userId: {
     id: "teacher-id",
     name: "Salma Hassan",
-    email: "teacher-pending@example.test",
-    phone: "+201000000001",
+    phone: "01022223333",
   },
   name: "Salma Hassan",
-  email: "teacher-pending@example.test",
-  phone: "+201000000001",
+  phone: "01022223333",
   bio: "Experienced mathematics teacher",
   status: "rejected",
   rejectionReason: "Please add more teaching details.",
@@ -52,7 +50,7 @@ const rejectedApplication = {
 const teacher: AuthUser = {
   id: "teacher-id",
   name: "Salma Hassan",
-  email: "teacher-pending@example.test",
+  phone: "01022223333",
   role: "teacher",
   status: "active",
   emailVerified: true,

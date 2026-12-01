@@ -9,8 +9,6 @@
   },
   "profile": {
     "title": "البيانات الشخصية",
-    "emailLabel": "البريد الإلكتروني",
-    "emailReadOnlyHint": "تغيير البريد الإلكتروني غير متاح من هذه الصفحة.",
     "nameLabel": "الاسم الكامل",
     "phoneLabel": "رقم الهاتف",
     "parentPhoneLabel": "رقم هاتف ولي الأمر",

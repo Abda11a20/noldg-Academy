@@ -19,14 +19,13 @@ const DemoQuickLogin =
       )
     : null;
 
-/** Renders the login form and localized links to account creation and recovery. */
+/** Renders the phone + password login form and localized links to registration and WhatsApp recovery. */
 export function LoginPage() {
   const { t } = useTranslation("auth");
   const location = useLocation();
   const notice = location.state as {
-    verified?: boolean;
+    registered?: boolean;
     passwordReset?: boolean;
-    verificationUnavailable?: boolean;
   } | null;
   const [searchParams] = useSearchParams();
   const { form, submit, pending, errorKey, secondsRemaining } = useLoginForm();
@@ -40,18 +39,17 @@ export function LoginPage() {
         <LoginNotices
           error={loginError}
           passwordReset={notice?.passwordReset === true}
+          registered={notice?.registered === true}
           returnTo={Boolean(returnTo)}
           secondsRemaining={secondsRemaining}
-          verificationUnavailable={notice?.verificationUnavailable === true}
-          verified={notice?.verified === true}
         />
         <TextField
-          autoComplete="username"
-          {...fieldErrorProps(form.formState.errors.email)}
-          id="login-email"
-          inputMode="email"
-          label={t("login.email")}
-          {...form.register("email")}
+          autoComplete="tel"
+          {...fieldErrorProps(form.formState.errors.phone)}
+          id="login-phone"
+          inputMode="tel"
+          label={t("login.phone")}
+          {...form.register("phone")}
         />
         <PasswordField
           autoComplete="current-password"

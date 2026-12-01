@@ -60,7 +60,6 @@ export function getMockAdminAccounts(): AdminAccount[] {
 
 export function addMockAdminAccount(input: {
   name: string;
-  email: string;
   phone: string;
   actor: { id: string; name: string };
 }): AdminAccount {
@@ -68,7 +67,6 @@ export function addMockAdminAccount(input: {
   const created: AdminAccount = {
     id: `admin-${nextSequence++}`,
     name: input.name,
-    email: input.email.toLowerCase(),
     phone: input.phone,
     role: "admin",
     status: "active",
@@ -81,7 +79,7 @@ export function addMockAdminAccount(input: {
     action: "admin_created",
     entityType: "user",
     entityId: created.id,
-    details: { before: null, after: { email: created.email, role: "admin", status: "active" } },
+    details: { before: null, after: { phone: created.phone, role: "admin", status: "active" } },
     createdAt: now,
   });
   return structuredClone(created);

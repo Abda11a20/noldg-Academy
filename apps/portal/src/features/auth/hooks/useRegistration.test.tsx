@@ -5,6 +5,7 @@ import { renderHook } from "../../../shared/testing/render-hook";
 import { renderPage } from "../../../shared/testing/render-page";
 import { useStudentRegistration, useTeacherRegistration } from "./useRegistration";
 import { StudentRegistrationFields } from "../components/StudentRegistrationFields";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { describe, expect, it } from "vitest";
 
 function RouterWrapper({ children }: PropsWithChildren) {
@@ -51,9 +52,8 @@ describe("registration hooks", () => {
     expect(hook.result.tracksForSystem("general").length).toBeGreaterThanOrEqual(2);
     act(() => {
       hook.result.form.setValue("name", "Mona Ali");
-      hook.result.form.setValue("email", "student-register@example.test");
-      hook.result.form.setValue("phone", "+٢٠١١١١١١١١١١");
-      hook.result.form.setValue("parentPhone", "+201111111112");
+      hook.result.form.setValue("phone", "٠١١١١١١١١١١");
+      hook.result.form.setValue("parentPhone", "01111111112");
       hook.result.form.setValue("password", "Aa1!pass");
       hook.result.form.setValue("passwordConfirmation", "Aa1!pass");
       hook.result.form.setValue("trackId", "track-secondary-1");
@@ -69,16 +69,15 @@ describe("registration hooks", () => {
     const hook = renderHook(() => useStudentRegistration(), { wrapper: RouterWrapper });
     act(() => {
       hook.result.form.setValue("name", "Mona Ali");
-      hook.result.form.setValue("email", "validation-error@example.test");
-      hook.result.form.setValue("phone", "+201111111111");
-      hook.result.form.setValue("parentPhone", "+201111111112");
+      hook.result.form.setValue("phone", AUTH_SCENARIO_PHONES.validationError);
+      hook.result.form.setValue("parentPhone", "01111111112");
       hook.result.form.setValue("password", "Aa1!pass");
       hook.result.form.setValue("passwordConfirmation", "Aa1!pass");
       hook.result.form.setValue("trackId", "track-secondary-1");
       hook.result.form.setValue("acceptTerms", true);
     });
     await act(async () => hook.result.submit());
-    expect(hook.result.form.getFieldState("email").error?.message).toBe("errors:fieldInvalid");
+    expect(hook.result.form.getFieldState("phone").error?.message).toBe("errors:fieldInvalid");
     expect(hook.result.form.getValues("password")).toBe("");
   });
 

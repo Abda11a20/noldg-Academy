@@ -19,14 +19,14 @@ let accounts = [
   {
     id: "teacher-id",
     name: "Salma Hassan",
-    email: "teacher-pending@example.test",
+    phone: "01022223333",
     role: "teacher",
     status: "active" as const,
   },
   {
     id: "teacher-user-2",
     name: "Omar Nabil",
-    email: "omar@example.test",
+    phone: "01044445555",
     role: "teacher",
     status: "suspended" as const,
   },
@@ -49,14 +49,14 @@ export function resetAdminMockState(): void {
     {
       id: "teacher-id",
       name: "Salma Hassan",
-      email: "teacher-pending@example.test",
+      phone: "01022223333",
       role: "teacher",
       status: "active",
     },
     {
       id: "teacher-user-2",
       name: "Omar Nabil",
-      email: "omar@example.test",
+      phone: "01044445555",
       role: "teacher",
       status: "suspended",
     },
@@ -217,7 +217,6 @@ export const adminHandlers = [
     const application = applications[0];
     if (!application) return HttpResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
     application.name = String(body.get("name") ?? application.name);
-    application.email = String(body.get("email") ?? application.email);
     application.phone = String(body.get("phone") ?? application.phone);
     application.bio = String(body.get("bio") ?? application.bio);
     const rawOfferings = body.get("offerings");

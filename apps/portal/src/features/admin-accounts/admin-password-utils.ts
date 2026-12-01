@@ -20,7 +20,6 @@ export function generateStrongPassword(): string {
 
 export interface CreateAdminDraft {
   name: string;
-  email: string;
   phone: string;
   password: string;
 }
@@ -34,7 +33,6 @@ export function validateCreateAdminDraft(
   draft: CreateAdminDraft,
   messages: {
     nameRequired: string;
-    emailInvalid: string;
     phoneInvalid: string;
     passwordShort: string;
     passwordTooLong: string;
@@ -42,7 +40,6 @@ export function validateCreateAdminDraft(
 ): CreateAdminErrors {
   const errors: CreateAdminErrors = {};
   if (draft.name.trim().length < 2) errors.name = messages.nameRequired;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) errors.email = messages.emailInvalid;
   if (draft.phone.trim().length < 6) errors.phone = messages.phoneInvalid;
   if (draft.password.length < 8) errors.password = messages.passwordShort;
   else if (isPasswordTooLong(draft.password)) errors.password = messages.passwordTooLong;

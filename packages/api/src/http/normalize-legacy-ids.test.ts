@@ -161,14 +161,13 @@ it("adapts live _id payloads for browse, orders, and assessments", () => {
 it("isolates newly registered mock students with their own profile, orders, and empty history", async () => {
   await registerStudent({
     name: "Fresh Student",
-    email: "fresh-student@example.test",
-    phone: "+201099999999",
-    parentPhone: "+201088888888",
+    phone: "01099999999",
+    parentPhone: "01088888888",
     password: "Password1!",
     trackId: "track-secondary-1",
     acceptTerms: true,
   });
-  const session = await login({ email: "fresh-student@example.test", password: "Password1!" });
+  const session = await login({ phone: "01099999999", password: "Password1!" });
   expect(session.user.name).toBe("Fresh Student");
   expect(session.user.trackId).toBe("track-secondary-1");
 

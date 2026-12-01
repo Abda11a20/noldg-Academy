@@ -11,8 +11,7 @@ const LegacyUserSchema = z
     id: z.string().optional(),
     _id: z.string().optional(),
     name: z.string(),
-    email: z.string().email(),
-    phone: z.string().nullable().optional(),
+    phone: z.string().min(1),
     parentPhone: z.string().nullable().optional(),
     bio: z.string().nullable().optional(),
     avatarUrl: z.string().nullable().optional(),
@@ -59,15 +58,18 @@ export const LegacyRegistrationWireSchema = z
       .optional(),
   })
   .passthrough();
-export const LegacyTeacherSignupResponseSchema = z.object({
-  success: z.literal(true),
-  data: z.object({
-    user: z.object({ id: z.string().optional(), _id: z.string().optional() }).passthrough(),
-    application: z
-      .object({ approvalStatus: z.enum(["pending", "approved", "rejected"]) })
-      .passthrough(),
-  }),
-});
+export const LegacyTeacherSignupResponseSchema = z
+  .object({
+    success: z.literal(true),
+    emailVerificationRequired: z.boolean().optional(),
+    data: z.object({
+      user: z.object({ id: z.string().optional(), _id: z.string().optional() }).passthrough(),
+      application: z
+        .object({ approvalStatus: z.enum(["pending", "approved", "rejected"]) })
+        .passthrough(),
+    }),
+  })
+  .passthrough();
 export const LegacyTeacherApplicationResponseSchema = z.object({
   success: z.literal(true),
   data: z
@@ -80,7 +82,6 @@ export const LegacyTeacherApplicationResponseSchema = z.object({
 
 function optionalUserFields(user: z.infer<typeof LegacyUserSchema>) {
   return {
-    ...(user.phone ? { phone: user.phone } : {}),
     ...(user.parentPhone ? { parentPhone: user.parentPhone } : {}),
     ...(user.bio ? { bio: user.bio } : {}),
     ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
@@ -94,7 +95,7 @@ function createLegacyUserResult(user: z.infer<typeof LegacyUserSchema>) {
   return {
     id: user.id ?? user._id ?? "",
     name: user.name,
-    email: user.email,
+    phone: user.phone,
     role: user.role ?? user.roles ?? "student",
     status: user.status ?? "active",
     emailVerified: user.emailVerified ?? user.isVerified ?? true,
@@ -118,7 +119,7 @@ function addTeacherApplication(
   };
 }
 
-/** Maps the legacy profile fields and teacher review status into the target user contract. */
+/** Maps backend profile fields and teacher review status into the shared phone-based user contract. */
 export function adaptLegacyUser(value: unknown, application?: unknown): AuthUser {
   const user = LegacyUserSchema.parse(value);
   const result =

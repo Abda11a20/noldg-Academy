@@ -11,7 +11,7 @@ import {
 } from "@noldg/api/mocks/testing";
 import { tokenStore } from "@noldg/api/auth/token-store";
 import {
-  AUTH_SCENARIO_EMAILS,
+  AUTH_SCENARIO_PHONES,
   MOCK_ACCESS_TOKEN,
   MOCK_AUTH_USERS,
 } from "@noldg/api/mocks/fixtures/auth";
@@ -29,7 +29,7 @@ beforeEach(async () => {
   await loadRouteNamespace("notifications", "en");
   await i18n.changeLanguage("en");
   tokenStore.setSession({ accessToken: MOCK_ACCESS_TOKEN });
-  const student = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+  const student = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
   if (student) setAuthenticatedUser(student);
 });
 

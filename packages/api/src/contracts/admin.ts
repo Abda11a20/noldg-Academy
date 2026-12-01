@@ -93,7 +93,6 @@ export const OfferingSchema = z.object({
 });
 export const TeacherResubmissionSchema = z.object({
   name: z.string().trim().min(1),
-  email: z.string().email(),
   phone: z.string().min(1),
   bio: z.string().trim().min(1),
   offerings: z.array(OfferingSchema.pick({ trackId: true, subjectId: true })).min(1),
@@ -103,11 +102,9 @@ export const TeacherApplicationSchema = z.object({
   userId: z.object({
     id: IdSchema,
     name: z.string(),
-    email: z.string().email(),
     phone: z.string(),
   }),
   name: z.string(),
-  email: z.string().email(),
   phone: z.string(),
   bio: z.string(),
   imageUrl: z.string().url().optional(),
@@ -130,7 +127,7 @@ export const TeacherApplicationListSchema = ListEnvelopeSchema(TeacherApplicatio
 export const UserSummarySchema = z.object({
   id: IdSchema,
   name: z.string(),
-  email: z.string().email(),
+  phone: z.string(),
   role: z.string(),
   status: AccountStatusSchema,
 });

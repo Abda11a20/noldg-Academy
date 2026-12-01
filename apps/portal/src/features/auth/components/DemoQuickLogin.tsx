@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { login } from "@noldg/api/endpoints/auth";
-import { AUTH_SCENARIO_EMAILS } from "@noldg/api/mocks/fixtures/auth";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { Button, Heading, Stack, Text } from "@noldg/ui/shell";
 import { clearAuthSession, setAuthenticatedUser } from "../../../shared/auth/auth-store";
 import { ensureDemoTranslations } from "../../../shared/demo/demo-i18n";
@@ -16,14 +16,14 @@ const DEMO_MOCK_PASSWORD = "DemoUser1!";
 
 interface DemoRoleOption {
   readonly id: "student" | "teacher" | "admin" | "superAdmin";
-  readonly email: string;
+  readonly phone: string;
 }
 
 const DEMO_ROLE_OPTIONS: readonly DemoRoleOption[] = [
-  { id: "student", email: AUTH_SCENARIO_EMAILS.student },
-  { id: "teacher", email: AUTH_SCENARIO_EMAILS.approvedTeacher },
-  { id: "admin", email: AUTH_SCENARIO_EMAILS.admin },
-  { id: "superAdmin", email: AUTH_SCENARIO_EMAILS.superAdmin },
+  { id: "student", phone: AUTH_SCENARIO_PHONES.student },
+  { id: "teacher", phone: AUTH_SCENARIO_PHONES.approvedTeacher },
+  { id: "admin", phone: AUTH_SCENARIO_PHONES.admin },
+  { id: "superAdmin", phone: AUTH_SCENARIO_PHONES.superAdmin },
 ];
 
 /** Demo-only role quick-login buttons for visual review; tree-shaken from production builds. */
@@ -39,7 +39,7 @@ export function DemoQuickLogin() {
     try {
       clearAuthSession();
       queryClient.clear();
-      const result = await login({ email: option.email, password: DEMO_MOCK_PASSWORD });
+      const result = await login({ phone: option.phone, password: DEMO_MOCK_PASSWORD });
       setAuthenticatedUser(result.user);
       const destination = resolvePostLoginDestination(result.user, null);
       await navigate(destination, { replace: true });

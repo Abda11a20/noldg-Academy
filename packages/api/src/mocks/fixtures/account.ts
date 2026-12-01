@@ -30,9 +30,8 @@ export const MOCK_ADMIN_STUDENTS: readonly AdminStudentDetail[] = [
   {
     id: "student-id",
     name: "Mona Ali",
-    email: "student@example.test",
-    phone: "+201011112222",
-    parentPhone: "+201099998888",
+    phone: "01011112222",
+    parentPhone: "01099998888",
     status: "active",
     track: { id: "track-secondary-1", name: "First Secondary" },
     createdAt: "2026-09-01T09:00:00.000Z",
@@ -42,9 +41,8 @@ export const MOCK_ADMIN_STUDENTS: readonly AdminStudentDetail[] = [
   {
     id: "student-youssef",
     name: "يوسف كريم",
-    email: "youssef@example.test",
-    phone: "+201122334455",
-    parentPhone: "+201155443322",
+    phone: "01122334455",
+    parentPhone: "01155443322",
     status: "active",
     track: { id: "track-secondary-3", name: "Third Secondary" },
     createdAt: "2026-09-12T11:30:00.000Z",
@@ -69,9 +67,8 @@ export const MOCK_ADMIN_STUDENTS: readonly AdminStudentDetail[] = [
   {
     id: "student-sara",
     name: "سارة محمود",
-    email: "sara@example.test",
-    phone: "+201233445566",
-    parentPhone: "+201266554433",
+    phone: "01233445566",
+    parentPhone: "01266554433",
     status: "suspended",
     track: { id: "track-prep-3", name: "Third Preparatory" },
     createdAt: "2026-10-02T08:15:00.000Z",
@@ -89,9 +86,8 @@ export const MOCK_ADMIN_STUDENTS: readonly AdminStudentDetail[] = [
   {
     id: "student-tarek",
     name: "Tarek Samir",
-    email: "tarek@example.test",
-    phone: "+201511223344",
-    parentPhone: "+201544332211",
+    phone: "01511223344",
+    parentPhone: "01544332211",
     status: "active",
     track: { id: "track-secondary-2", name: "Second Secondary" },
     createdAt: "2026-10-20T16:40:00.000Z",
@@ -113,8 +109,7 @@ export const MOCK_DEVICE_CHANGE_REQUESTS: readonly AdminDeviceChangeRequest[] = 
     student: {
       id: "student-youssef",
       name: "يوسف كريم",
-      email: "youssef@example.test",
-      phone: "+201122334455",
+      phone: "01122334455",
     },
     currentDevices: [
       {
@@ -145,8 +140,7 @@ export const MOCK_DEVICE_CHANGE_REQUESTS: readonly AdminDeviceChangeRequest[] = 
     student: {
       id: "student-id",
       name: "Mona Ali",
-      email: "student@example.test",
-      phone: "+201011112222",
+      phone: "01011112222",
     },
     currentDevices: structuredClone(MOCK_STUDENT_DEVICES) as RegisteredDevice[],
   },
@@ -162,8 +156,7 @@ export const MOCK_DEVICE_CHANGE_REQUESTS: readonly AdminDeviceChangeRequest[] = 
     student: {
       id: "student-sara",
       name: "سارة محمود",
-      email: "sara@example.test",
-      phone: "+201233445566",
+      phone: "01233445566",
     },
     currentDevices: [
       {
@@ -187,8 +180,7 @@ export const MOCK_DEVICE_CHANGE_REQUESTS: readonly AdminDeviceChangeRequest[] = 
     student: {
       id: "student-tarek",
       name: "Tarek Samir",
-      email: "tarek@example.test",
-      phone: "+201511223344",
+      phone: "01511223344",
     },
     currentDevices: [],
   },

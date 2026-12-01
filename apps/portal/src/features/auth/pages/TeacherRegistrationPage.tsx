@@ -55,14 +55,6 @@ export function TeacherRegistrationPage() {
           {...state.form.register("name")}
         />
         <TextField
-          autoComplete="email"
-          {...fieldErrorProps(state.form.formState.errors.email)}
-          id="teacher-email"
-          inputMode="email"
-          label={t("teacher.email")}
-          {...state.form.register("email")}
-        />
-        <TextField
           autoComplete="tel"
           {...fieldErrorProps(state.form.formState.errors.phone)}
           id="teacher-phone"

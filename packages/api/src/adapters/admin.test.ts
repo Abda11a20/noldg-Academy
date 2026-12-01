@@ -113,11 +113,11 @@ describe("administrative adapters", () => {
         offerings: [{ trackId: "track-1", subjectId: "subject-1" }],
       },
       "live",
-      { id: "owner-id", name: "Owner", email: "owner@example.test" },
+      { id: "owner-id", name: "Owner", phone: "01022223333" },
     );
 
     expect(adapted).toMatchObject({
-      userId: { id: "owner-id", phone: "" },
+      userId: { id: "owner-id", phone: "01022223333" },
       name: "Owner",
       bio: "",
       status: "pending",

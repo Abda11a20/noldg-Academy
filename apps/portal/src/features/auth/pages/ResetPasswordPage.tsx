@@ -12,7 +12,7 @@ export function ResetPasswordPage() {
   const { t } = useTranslation("auth");
   const flow = useResetPasswordFlow();
   const code = flow.form.watch("code");
-  if (!flow.email) {
+  if (!flow.phone) {
     return (
       <AuthPanel title={t("reset.title")} subtitle={t("forgot.subtitle")}>
         <Link to={ROUTE_PATHS.forgotPassword}>{t("forgot.submit")}</Link>
@@ -22,10 +22,10 @@ export function ResetPasswordPage() {
   return (
     <AuthPanel title={t("reset.title")} subtitle={t("reset.subtitle")}>
       {flow.errorKey ? <Alert tone="danger">{translateAuthMessage(flow.errorKey)}</Alert> : null}
-      <Text tone="muted">{flow.email}</Text>
+      <Text tone="muted">{flow.phone}</Text>
       <OtpInput
         digitLabels={Array.from({ length: 6 }, (_, index) =>
-          t("verify.digitLabel", { number: index + 1 }),
+          t("reset.digitLabel", { number: index + 1 }),
         )}
         disabled={flow.pending}
         groupLabel={t("reset.code")}

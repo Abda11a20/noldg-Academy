@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
@@ -11,7 +12,7 @@ async function signInApprovedTeacherEn(page: Page): Promise<void> {
   await page.goto("/login");
   await switchLanguage(page, "ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await page.getByLabel("Email address").fill("teacher-approved@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/teacher$/u);
@@ -134,7 +135,7 @@ test("teacher navigates question bank and exam builder in Arabic RTL at 375px", 
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByLabel("البريد الإلكتروني").fill("teacher-approved@example.test");
+  await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page).toHaveURL(/\/teacher$/u);

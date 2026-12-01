@@ -83,8 +83,7 @@ const LegacyAdminUserItemSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
-    email: z.string().email(),
-    phone: z.string().nullable().optional(),
+    phone: z.string().min(1),
     parentPhone: z.string().nullable().optional(),
     status: z.enum(["active", "suspended"]).default("active"),
     createdAt: z.string().default("2026-01-01T00:00:00.000Z"),
@@ -135,11 +134,12 @@ export function deriveDeviceLabel(userAgent?: string | null): string {
   return browser ?? os ?? "Registered device";
 }
 
-/** Strips unsupported live profile fields (`parentPhone`) before calling `PUT /auth/update`. */
+/** Builds the live profile update payload (`name`, `phone`, `parentPhone`, `trackId`). */
 export function adaptLiveProfilePayload(input: UpdateProfileInput): Record<string, string> {
   return {
     ...(input.name ? { name: input.name } : {}),
     ...(input.phone ? { phone: input.phone } : {}),
+    ...(input.parentPhone ? { parentPhone: input.parentPhone } : {}),
     ...(input.trackId ? { trackId: input.trackId } : {}),
   };
 }
@@ -218,8 +218,7 @@ function adaptLegacyAdminStudentRow(row: z.infer<typeof LegacyAdminUserItemSchem
   return {
     id: row.id,
     name: row.name,
-    email: row.email,
-    ...(row.phone ? { phone: row.phone } : {}),
+    phone: row.phone,
     ...(row.parentPhone ? { parentPhone: row.parentPhone } : {}),
     status: row.status,
     track: null,
@@ -248,8 +247,7 @@ export function adaptLiveUserToStudentDetail(value: unknown): AdminStudentDetail
   return AdminStudentDetailSchema.parse({
     id: row.id,
     name: row.name,
-    email: row.email,
-    ...(row.phone ? { phone: row.phone } : {}),
+    phone: row.phone,
     ...(row.parentPhone ? { parentPhone: row.parentPhone } : {}),
     status: row.status,
     track: null,
@@ -266,6 +264,14 @@ export function adaptAccountError(error: unknown): AppError {
       code: "HTTP_ERROR",
       status: 500,
       message_key: "errors:requestFailed",
+    });
+  }
+  if (error.code === "INVALID_CREDENTIALS") {
+    return new AppError({
+      code: "PASSWORD_INCORRECT",
+      status: error.status,
+      message_key: "errors:passwordIncorrect",
+      details: error.details,
     });
   }
   const knownCodes = new Set([

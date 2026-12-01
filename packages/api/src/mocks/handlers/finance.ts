@@ -10,12 +10,12 @@ import {
   MOCK_TEACHER_EARNINGS_SALES,
   type MockLedgerRecord,
 } from "../fixtures/finance";
-import { getActiveMockUserEmail } from "./auth";
+import { getActiveMockUserPhone } from "./auth";
 
 function assertSuperAdmin() {
-  const email = getActiveMockUserEmail();
-  if (!email) return null;
-  const user = MOCK_AUTH_USERS[email];
+  const phone = getActiveMockUserPhone();
+  if (!phone) return null;
+  const user = MOCK_AUTH_USERS[phone];
   if (user && user.role !== "super_admin") {
     return HttpResponse.json(
       { error: { code: "FORBIDDEN", message: "Forbidden" } },

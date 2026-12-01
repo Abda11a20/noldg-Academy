@@ -89,7 +89,7 @@ export const MOCK_INITIAL_AUDIT_LOGS: readonly AuditLogDetail[] = [
     entityId: "admin-2",
     details: {
       before: null,
-      after: { email: "sara.admin@example.test", role: "admin", status: "active" },
+      after: { phone: "01002223344", role: "admin", status: "active" },
     },
     createdAt: "2026-11-25T10:00:00.000Z",
   },
@@ -123,8 +123,7 @@ export const MOCK_INITIAL_ADMIN_ACCOUNTS: readonly AdminAccount[] = [
   {
     id: "super-admin-id",
     name: "Super Admin",
-    email: "super-admin@example.test",
-    phone: "+201099990000",
+    phone: "01099990000",
     role: "super_admin",
     status: "active",
     createdAt: "2026-09-01T08:00:00.000Z",
@@ -132,8 +131,7 @@ export const MOCK_INITIAL_ADMIN_ACCOUNTS: readonly AdminAccount[] = [
   {
     id: "admin-id",
     name: "Admin User",
-    email: "admin@example.test",
-    phone: "+201055556666",
+    phone: "01055556666",
     role: "admin",
     status: "active",
     createdAt: "2026-09-15T10:00:00.000Z",
@@ -141,8 +139,7 @@ export const MOCK_INITIAL_ADMIN_ACCOUNTS: readonly AdminAccount[] = [
   {
     id: "admin-2",
     name: "سارة خالد — Sara Khaled",
-    email: "sara.admin@example.test",
-    phone: "+201002223344",
+    phone: "01002223344",
     role: "admin",
     status: "active",
     createdAt: "2026-10-10T10:00:00.000Z",
@@ -150,8 +147,7 @@ export const MOCK_INITIAL_ADMIN_ACCOUNTS: readonly AdminAccount[] = [
   {
     id: "admin-3",
     name: "محمود عادل — Mahmoud Adel",
-    email: "mahmoud.admin@example.test",
-    phone: "+201003334455",
+    phone: "01003334455",
     role: "admin",
     status: "suspended",
     createdAt: "2026-10-20T12:00:00.000Z",

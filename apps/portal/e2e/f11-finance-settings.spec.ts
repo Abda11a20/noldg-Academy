@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
@@ -14,10 +15,10 @@ async function navigateClient(page: Page, path: string): Promise<void> {
   }, path);
 }
 
-async function signInEnglish(page: Page, email: string): Promise<void> {
+async function signInEnglish(page: Page, phone: string): Promise<void> {
   await page.goto("/login");
   await page.getByRole("button", { name: "تغيير اللغة" }).click();
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
@@ -25,7 +26,7 @@ async function signInEnglish(page: Page, email: string): Promise<void> {
 test("super admin explores finance dashboard, statement, teacher breakdown, and RTL charts", async ({
   page,
 }) => {
-  await signInEnglish(page, "super-admin@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.superAdmin);
   await expect(page).toHaveURL(/\/admin$/);
 
   await expect(page.getByRole("link", { name: "Finance" })).toBeVisible();
@@ -80,7 +81,7 @@ test("super admin explores finance dashboard, statement, teacher breakdown, and 
 test("super admin updates commission with confirmation, inspects audit JSON, and manages admins", async ({
   page,
 }) => {
-  await signInEnglish(page, "super-admin@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.superAdmin);
   await expect(page).toHaveURL(/\/admin$/);
 
   await page.getByRole("link", { name: "Settings" }).click();
@@ -115,8 +116,7 @@ test("super admin updates commission with confirmation, inspects audit JSON, and
   await expect(page.getByRole("button", { name: /delete/i })).toHaveCount(0);
   await page.getByRole("button", { name: "Create admin" }).click();
   await page.getByLabel("Full name").fill("Tarek Mansour");
-  await page.getByLabel("Email").fill("tarek.admin@example.test");
-  await page.getByLabel("Phone").fill("+201055544433");
+  await page.getByLabel("Phone").fill("01055544433");
   await page.getByRole("button", { name: "Generate strong password" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Create admin" }).click();
   await expect(page.getByText("Admin account created")).toBeVisible();
@@ -136,7 +136,7 @@ test("super admin updates commission with confirmation, inspects audit JSON, and
 test("plain admin cannot see super-admin nav items and receives clean permission states", async ({
   page,
 }) => {
-  await signInEnglish(page, "admin@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
 
   await expect(page.getByRole("link", { name: "Orders" })).toBeVisible();
@@ -154,7 +154,7 @@ test("plain admin cannot see super-admin nav items and receives clean permission
 test("teacher views earnings without balances/payouts and mobile 375px RTL finance has no overflow", async ({
   page,
 }) => {
-  await signInEnglish(page, "teacher-approved@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.approvedTeacher);
   await expect(page).toHaveURL(/\/teacher$/);
 
   await page.getByRole("link", { name: "Earnings" }).click();
@@ -172,7 +172,7 @@ test("teacher views earnings without balances/payouts and mobile 375px RTL finan
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByLabel("Email address").fill("super-admin@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.superAdmin);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);

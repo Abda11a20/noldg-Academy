@@ -25,17 +25,18 @@ describe("account and device adapters", () => {
     expect(deriveDeviceLabel(null)).toBe("Registered device");
   });
 
-  it("strips parentPhone for live PUT /auth/update and adapts profile + teacher profile responses", () => {
+  it("preserves parentPhone for live PATCH /auth/me and adapts profile + teacher profile responses", () => {
     expect(
       adaptLiveProfilePayload({
         name: "Mona Ali",
-        phone: "+201011112222",
-        parentPhone: "+201099998888",
+        phone: "01011112222",
+        parentPhone: "01099998888",
         trackId: "track-secondary-1",
       }),
     ).toEqual({
       name: "Mona Ali",
-      phone: "+201011112222",
+      phone: "01011112222",
+      parentPhone: "01099998888",
       trackId: "track-secondary-1",
     });
 
@@ -44,16 +45,17 @@ describe("account and device adapters", () => {
       data: {
         id: "stu-1",
         name: "Mona Ali",
-        email: "mona@example.test",
         roles: "student",
-        phone: "+201011112222",
+        phone: "01011112222",
+        parentPhone: "01099998888",
         trackId: "track-secondary-1",
       },
     });
     expect(user).toMatchObject({
       id: "stu-1",
       role: "student",
-      phone: "+201011112222",
+      phone: "01011112222",
+      parentPhone: "01099998888",
       trackId: "track-secondary-1",
     });
 
@@ -107,8 +109,7 @@ describe("account and device adapters", () => {
         {
           id: "stu-1",
           name: "Mona Ali",
-          email: "mona@example.test",
-          phone: "+201011112222",
+          phone: "01011112222",
           status: "active",
           createdAt: "2026-09-01T00:00:00.000Z",
         },
@@ -121,7 +122,7 @@ describe("account and device adapters", () => {
       data: {
         id: "stu-1",
         name: "Mona Ali",
-        email: "mona@example.test",
+        phone: "01011112222",
         status: "active",
       },
     });

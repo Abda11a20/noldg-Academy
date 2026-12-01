@@ -1,21 +1,20 @@
 import type { AuthUser } from "../../contracts/auth";
 
-export const AUTH_SCENARIO_EMAILS = {
-  student: "student@example.test",
-  teacher: "teacher-pending@example.test",
-  approvedTeacher: "teacher-approved@example.test",
-  rejectedTeacher: "teacher-rejected@example.test",
-  admin: "admin@example.test",
-  superAdmin: "super-admin@example.test",
-  wrongPassword: "wrong-password@example.test",
-  suspended: "suspended@example.test",
-  deviceBlocked: "device-blocked@example.test",
-  rateLimited: "rate-limited@example.test",
-  emailTaken: "email-taken@example.test",
-  validationError: "validation-error@example.test",
-  phoneTaken: "+201000000000",
-  networkFailure: "network-failure@example.test",
-  sessionExpired: "expired-session@example.test",
+export const AUTH_SCENARIO_PHONES = {
+  student: "01011112222",
+  teacher: "01022223333",
+  approvedTeacher: "01033334444",
+  rejectedTeacher: "01044445555",
+  admin: "01055556666",
+  superAdmin: "01099990000",
+  wrongPassword: "01000000001",
+  suspended: "01000000002",
+  deviceBlocked: "01000000003",
+  rateLimited: "01000000004",
+  phoneTaken: "01000000005",
+  validationError: "01000000006",
+  networkFailure: "01000000007",
+  sessionExpired: "01000000008",
 } as const;
 
 export const AUTH_OTP_SCENARIOS = {
@@ -29,68 +28,62 @@ export const MOCK_ACCESS_TOKEN = "mock-auth-session-token";
 export const MOCK_EXPIRED_ACCESS_TOKEN = "expired-mock-auth-session-token";
 
 export const MOCK_AUTH_USERS: Readonly<Record<string, AuthUser>> = {
-  [AUTH_SCENARIO_EMAILS.student]: {
+  [AUTH_SCENARIO_PHONES.student]: {
     id: "student-id",
     name: "Mona Ali",
     role: "student",
     status: "active",
-    email: AUTH_SCENARIO_EMAILS.student,
+    phone: AUTH_SCENARIO_PHONES.student,
     emailVerified: true,
-    phone: "+201011112222",
-    parentPhone: "+201099998888",
+    parentPhone: "01099998888",
     trackId: "track-secondary-1",
   },
-  [AUTH_SCENARIO_EMAILS.teacher]: {
+  [AUTH_SCENARIO_PHONES.teacher]: {
     id: "teacher-id",
     name: "Salma Hassan",
     role: "teacher",
     status: "active",
-    email: AUTH_SCENARIO_EMAILS.teacher,
+    phone: AUTH_SCENARIO_PHONES.teacher,
     emailVerified: true,
-    phone: "+201022223333",
     bio: "Secondary mathematics teacher with 8 years of experience.",
     applicationStatus: "pending",
   },
-  [AUTH_SCENARIO_EMAILS.approvedTeacher]: {
+  [AUTH_SCENARIO_PHONES.approvedTeacher]: {
     id: "approved-teacher-id",
     name: "Ahmed Teacher",
     role: "teacher",
     status: "active",
-    email: AUTH_SCENARIO_EMAILS.approvedTeacher,
+    phone: AUTH_SCENARIO_PHONES.approvedTeacher,
     emailVerified: true,
-    phone: "+201033334444",
     bio: "Physics and calculus specialist for secondary grades.",
     applicationStatus: "approved",
   },
-  [AUTH_SCENARIO_EMAILS.rejectedTeacher]: {
+  [AUTH_SCENARIO_PHONES.rejectedTeacher]: {
     id: "rejected-teacher-id",
     name: "Omar Hassan",
     role: "teacher",
     status: "active",
-    email: AUTH_SCENARIO_EMAILS.rejectedTeacher,
+    phone: AUTH_SCENARIO_PHONES.rejectedTeacher,
     emailVerified: true,
-    phone: "+201044445555",
     bio: "Arabic literature instructor.",
     applicationStatus: "rejected",
     rejectionReason: "Please add more teaching experience.",
   },
-  [AUTH_SCENARIO_EMAILS.admin]: {
+  [AUTH_SCENARIO_PHONES.admin]: {
     id: "admin-id",
     name: "Admin User",
     role: "admin",
     status: "active",
-    email: AUTH_SCENARIO_EMAILS.admin,
+    phone: AUTH_SCENARIO_PHONES.admin,
     emailVerified: true,
-    phone: "+201055556666",
   },
-  [AUTH_SCENARIO_EMAILS.superAdmin]: {
+  [AUTH_SCENARIO_PHONES.superAdmin]: {
     id: "super-admin-id",
     name: "Super Admin",
     role: "super_admin",
     status: "active",
-    email: AUTH_SCENARIO_EMAILS.superAdmin,
+    phone: AUTH_SCENARIO_PHONES.superAdmin,
     emailVerified: true,
-    phone: "+201099990000",
   },
 };
 

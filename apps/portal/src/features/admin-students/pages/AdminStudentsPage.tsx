@@ -81,14 +81,7 @@ function useStudentColumns(): DataColumn<AdminStudentSummary>[] {
     {
       id: "name",
       header: t("students.columns.name"),
-      render: (row) => (
-        <Stack spacing="sm">
-          <Text className="font-medium">{row.name}</Text>
-          <Text size="sm" tone="muted">
-            {row.email}
-          </Text>
-        </Stack>
-      ),
+      render: (row) => <Text className="font-medium">{row.name}</Text>,
     },
     {
       id: "track",

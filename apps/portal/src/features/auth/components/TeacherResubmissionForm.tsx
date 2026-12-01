@@ -31,13 +31,6 @@ export function TeacherResubmissionForm({
         {...form.form.register("name")}
       />
       <TextField
-        id="resubmit-email"
-        label={t("teacher.email")}
-        inputMode="email"
-        autoComplete="email"
-        {...form.form.register("email")}
-      />
-      <TextField
         id="resubmit-phone"
         label={t("teacher.phone")}
         inputMode="tel"

@@ -67,7 +67,7 @@ it("exercises academic and teacher administration endpoints in mock mode", async
       await getMyTeacherApplication({
         id: "teacher-id",
         name: "Salma Hassan",
-        email: "teacher-pending@example.test",
+        phone: "01022223333",
       })
     ).id,
   ).toBe("application-1");
@@ -83,14 +83,13 @@ it("exercises academic and teacher administration endpoints in mock mode", async
   ).rejects.toThrow();
   const body = new FormData();
   body.set("name", "Salma Hassan");
-  body.set("email", "teacher-pending@example.test");
-  body.set("phone", "+201000000001");
+  body.set("phone", "01022223333");
   body.set("bio", "Experienced mathematics teacher");
   body.set("offerings", JSON.stringify([{ trackId: "track-1", subjectId: "subject-1" }]));
   await resubmitTeacherApplication(body, {
     id: "teacher-id",
     name: "Salma Hassan",
-    email: "teacher-pending@example.test",
+    phone: "01022223333",
   });
 
   expect((await listTeacherAccounts(defaultListState, "active")).items).toHaveLength(1);

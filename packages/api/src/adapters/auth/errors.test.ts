@@ -12,7 +12,7 @@ describe("auth contract adapters", () => {
         name: "Mona Ali",
         role: "student",
         status: "active",
-        email: "mona@example.test",
+        phone: "01011112222",
         emailVerified: true,
       }).role,
     ).toBe("student");
@@ -23,7 +23,7 @@ describe("auth contract adapters", () => {
       {
         _id: "teacher-id",
         name: "Salma Hassan",
-        email: "salma@example.test",
+        phone: "01022223333",
         roles: "teacher",
         isVerified: true,
         status: "active",
@@ -94,10 +94,10 @@ describe("auth contract adapters", () => {
           code: "HTTP_ERROR",
           status: 409,
           message_key: "errors:requestFailed",
-          details: { legacyMessage: "Email already exists" },
+          details: { legacyMessage: "Phone already exists" },
         }),
         "register",
       ).code,
-    ).toBe("EMAIL_TAKEN");
+    ).toBe("PHONE_TAKEN");
   });
 });

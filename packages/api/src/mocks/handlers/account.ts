@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { API_BASE_URL } from "../../constants/http";
 import { AUTH_PASSWORD_MAX_BYTES } from "../../constants/auth";
-import { AUTH_SCENARIO_EMAILS, MOCK_AUTH_USERS } from "../fixtures/auth";
+import { AUTH_SCENARIO_PHONES, MOCK_AUTH_USERS } from "../fixtures/auth";
 import { ACCOUNT_PASSWORD_SCENARIOS } from "../fixtures/account";
 import {
   applyMockProfileOverride,
@@ -13,7 +13,7 @@ import {
   syncLatestDeviceRequestDecision,
 } from "./account-store";
 import { pushMockNotification } from "./notifications-store";
-import { getActiveMockUserEmail } from "./auth";
+import { getActiveMockUserPhone } from "./auth";
 
 function apiError(code: string, status: number, details?: unknown) {
   return HttpResponse.json(
@@ -74,15 +74,15 @@ export const accountHandlers = [
       parentPhone?: string;
       trackId?: string;
     };
-    const email = getActiveMockUserEmail() ?? AUTH_SCENARIO_EMAILS.student;
-    const baseUser = MOCK_AUTH_USERS[email] ?? MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+    const phoneKey = getActiveMockUserPhone() ?? AUTH_SCENARIO_PHONES.student;
+    const baseUser = MOCK_AUTH_USERS[phoneKey] ?? MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
     if (!baseUser) return apiError("NOT_FOUND", 404);
     const patch: Record<string, string> = {};
     for (const key of ["name", "phone", "parentPhone", "trackId"] as const) {
       const value = body[key];
       if (value) patch[key] = value;
     }
-    setMockProfileOverride(email, patch);
+    setMockProfileOverride(phoneKey, patch);
     return HttpResponse.json(applyMockProfileOverride(baseUser));
   }),
   http.post(`${API_BASE_URL}/auth/change-password`, async ({ request }) => {
@@ -100,7 +100,7 @@ export const accountHandlers = [
   }),
   http.patch(`${API_BASE_URL}/teachers/me/profile`, async ({ request }) => {
     const form = await request.formData();
-    const email = getActiveMockUserEmail() ?? AUTH_SCENARIO_EMAILS.approvedTeacher;
+    const phoneKey = getActiveMockUserPhone() ?? AUTH_SCENARIO_PHONES.approvedTeacher;
     const patch: Record<string, string> = {};
     for (const key of ["name", "phone", "bio"] as const) {
       const value = form.get(key);
@@ -110,7 +110,7 @@ export const accountHandlers = [
     if (image instanceof File) {
       patch.avatarUrl = `https://res.cloudinary.com/demo/image/upload/${image.name}`;
     }
-    setMockProfileOverride(email, patch);
+    setMockProfileOverride(phoneKey, patch);
     return HttpResponse.json(patch);
   }),
   http.get(`${API_BASE_URL}/devices/me`, () =>
@@ -125,13 +125,12 @@ export const accountHandlers = [
     const filtered = getMockStudents().filter((student) => {
       if (trackId && student.track?.id !== trackId) return false;
       if (status && student.status !== status) return false;
-      return matchesQuery(q, [student.name, student.email, student.phone, student.parentPhone]);
+      return matchesQuery(q, [student.name, student.phone, student.parentPhone]);
     });
     const summaries = filtered.map((student) => ({
       id: student.id,
       name: student.name,
-      email: student.email,
-      ...(student.phone ? { phone: student.phone } : {}),
+      phone: student.phone,
       ...(student.parentPhone ? { parentPhone: student.parentPhone } : {}),
       status: student.status,
       track: student.track ?? null,
@@ -170,7 +169,6 @@ export const accountHandlers = [
       if (status && item.status !== status) return false;
       return matchesQuery(q, [
         item.student.name,
-        item.student.email,
         item.student.phone,
         item.newDeviceLabel,
         item.reason,

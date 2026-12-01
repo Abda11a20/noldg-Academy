@@ -176,7 +176,6 @@ export function DeviceRequestDetailDialog({
           <DescriptionList
             columns={2}
             items={[
-              { term: t("studentDetail.email"), description: request.student.email },
               { term: t("studentDetail.phone"), description: request.student.phone ?? "—" },
               { term: t("deviceRequests.reasonLabel"), description: request.reason },
               {

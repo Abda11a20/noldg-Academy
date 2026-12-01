@@ -5,7 +5,7 @@ import { API_BASE_URL } from "@noldg/api/constants/http";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { ACCOUNT_PASSWORD_SCENARIOS } from "@noldg/api/mocks/fixtures/account";
 import {
-  AUTH_SCENARIO_EMAILS,
+  AUTH_SCENARIO_PHONES,
   MOCK_ACCESS_TOKEN,
   MOCK_AUTH_USERS,
 } from "@noldg/api/mocks/fixtures/auth";
@@ -32,15 +32,13 @@ afterEach(() => {
 
 describe("AccountPage profile flows by role", () => {
   it("validates and saves student profile with track change confirmation and handles failure", async () => {
-    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
     if (student) setAuthenticatedUser(student);
     const user = userEvent.setup();
     renderPage(<AccountPage />, undefined, ["/account"]);
 
-    const emailField = await screen.findByLabelText("Email address");
-    expect((emailField as HTMLInputElement).disabled).toBe(true);
-
-    const nameField = screen.getByLabelText(/Full name/i);
+    expect(screen.queryByLabelText("Email address")).toBeNull();
+    const nameField = await screen.findByLabelText(/Full name/i);
     await user.clear(nameField);
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Full name is required.")).toBeTruthy();
@@ -71,7 +69,7 @@ describe("AccountPage profile flows by role", () => {
   });
 
   it("supports teacher bio and photo upload validation and hides Devices tab for non-students", async () => {
-    const teacher = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.approvedTeacher];
+    const teacher = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.approvedTeacher];
     if (teacher) setAuthenticatedUser(teacher);
     const user = userEvent.setup();
     renderPage(<AccountPage />, undefined, ["/account"]);
@@ -110,7 +108,7 @@ describe("AccountPage profile flows by role", () => {
   });
 
   it("updates admin name and phone without student or teacher fields", async () => {
-    const admin = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.admin];
+    const admin = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.admin];
     if (admin) setAuthenticatedUser(admin);
     const user = userEvent.setup();
     renderPage(<AccountPage />, undefined, ["/account"]);
@@ -126,7 +124,7 @@ describe("AccountPage profile flows by role", () => {
 
 describe("AccountPage security and devices flows", () => {
   it("validates 72-byte limit, maps PASSWORD_INCORRECT, succeeds, and clears sensitive inputs", async () => {
-    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
     if (student) setAuthenticatedUser(student);
     const user = userEvent.setup();
     renderPage(<AccountPage />, undefined, ["/account?tab=security"]);
@@ -189,7 +187,7 @@ describe("AccountPage security and devices flows", () => {
   });
 
   it("shows registered devices, empty/error states, and capability-off degradation", async () => {
-    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
     if (student) setAuthenticatedUser(student);
     const user = userEvent.setup();
     renderPage(<AccountPage />, undefined, ["/account?tab=devices"]);

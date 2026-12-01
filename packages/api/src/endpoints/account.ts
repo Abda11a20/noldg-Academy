@@ -1,6 +1,7 @@
 import { apiMode } from "../mocks/mode";
 import { capabilities } from "../config/capabilities";
 import { request } from "../http/client";
+import { tokenStore } from "../auth/token-store";
 import { AppError } from "../errors/app-error";
 import { createCapabilityError } from "../adapters/auth/errors";
 import { AuthUserSchema, DeviceChangeRequestSchema, type AuthUser } from "../contracts/auth";
@@ -30,7 +31,7 @@ import {
   LegacyTeacherProfileWireSchema,
 } from "../adapters/account";
 
-/** Updates the authenticated user's profile fields (excluding email). */
+/** Updates the authenticated user's profile fields (`name`, `phone`, and student-only `parentPhone`/`trackId`). */
 export async function updateMyProfile(input: UpdateProfileInput): Promise<AuthUser> {
   if (!capabilities.profileUpdate) throw createCapabilityError("profileUpdate");
   const values = UpdateProfileInputSchema.parse(input);
@@ -39,8 +40,8 @@ export async function updateMyProfile(input: UpdateProfileInput): Promise<AuthUs
       return await request("/auth/me", AuthUserSchema, { method: "PATCH", body: values });
     }
     const payload = adaptLiveProfilePayload(values);
-    const raw = await request("/auth/update", LegacyProfileUpdateWireSchema, {
-      method: "PUT",
+    const raw = await request("/auth/me", LegacyProfileUpdateWireSchema, {
+      method: "PATCH",
       body: payload,
     });
     return adaptLiveProfileResponse(raw);
@@ -49,16 +50,19 @@ export async function updateMyProfile(input: UpdateProfileInput): Promise<AuthUs
   }
 }
 
-/** Changes the authenticated user's password without triggering logout on wrong current password. */
+/** Changes the authenticated user's password and stores any rotated access token cleanly. */
 export async function changePassword(input: ChangePasswordInput): Promise<void> {
   if (!capabilities.changePassword) throw createCapabilityError("changePassword");
   const values = ChangePasswordInputSchema.parse(input);
   try {
-    await request("/auth/change-password", ChangePasswordResponseSchema, {
+    const result = await request("/auth/change-password", ChangePasswordResponseSchema, {
       method: "POST",
       body: values,
       preserveSessionOnUnauthorized: true,
     });
+    if (result?.accessToken) {
+      tokenStore.setSession({ accessToken: result.accessToken });
+    }
   } catch (error) {
     throw adaptAccountError(error);
   }
@@ -103,7 +107,7 @@ export async function getMyDevices(): Promise<MyDevicesResponse> {
   if (apiMode === "mock") {
     return request("/devices/me", MyDevicesResponseSchema);
   }
-  const raw = await request("/users/devices", LegacyDevicesWireSchema);
+  const raw = await request("/devices/me", LegacyDevicesWireSchema);
   return adaptLiveDevicesResponse(raw);
 }
 

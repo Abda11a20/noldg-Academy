@@ -1,4 +1,4 @@
-import { AUTH_OTP_SCENARIOS, AUTH_SCENARIO_EMAILS } from "@noldg/api/mocks/fixtures/auth";
+import { AUTH_OTP_SCENARIOS, AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -11,18 +11,13 @@ async function switchToEnglish(page: Page): Promise<void> {
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 }
 
-async function fillStudentRegistration(
-  page: Page,
-  email: string,
-  phone = "+201111111111",
-): Promise<void> {
+async function fillStudentRegistration(page: Page, phone = "01111111111"): Promise<void> {
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByRole("link", { name: "Join as a student" }).click();
   await expect(page.getByRole("heading", { name: "Student registration" })).toBeVisible();
   await page.getByLabel("Full name").fill("Mona Ali");
-  await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Mobile number", { exact: true }).fill(phone);
-  await page.getByLabel("Parent or guardian mobile number").fill("+201111111112");
+  await page.getByLabel("Parent or guardian mobile number").fill("01111111112");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill(PASSWORD);
   await page.getByRole("combobox", { name: "Education stage" }).click();
@@ -43,33 +38,33 @@ async function enterCode(page: Page, code: string): Promise<void> {
 const LOGIN_SCENARIOS = [
   {
     name: "wrong password",
-    email: AUTH_SCENARIO_EMAILS.wrongPassword,
-    message: "The email or password is incorrect.",
+    phone: AUTH_SCENARIO_PHONES.wrongPassword,
+    message: "The phone number or password is incorrect.",
     route: "/login",
     expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/login$/u, status: 401 },
   },
   {
     name: "pending teacher",
-    email: AUTH_SCENARIO_EMAILS.teacher,
+    phone: AUTH_SCENARIO_PHONES.teacher,
     message: "Your application is waiting for approval.",
     route: "/teacher/pending",
   },
   {
     name: "rejected teacher",
-    email: AUTH_SCENARIO_EMAILS.rejectedTeacher,
+    phone: AUTH_SCENARIO_PHONES.rejectedTeacher,
     message: "Please add more teaching experience.",
     route: "/teacher/pending",
   },
   {
     name: "suspended account",
-    email: AUTH_SCENARIO_EMAILS.suspended,
+    phone: AUTH_SCENARIO_PHONES.suspended,
     message: "This account is suspended. Contact support for help.",
     route: "/account-suspended",
     expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/login$/u, status: 403 },
   },
   {
     name: "device not registered",
-    email: AUTH_SCENARIO_EMAILS.deviceBlocked,
+    phone: AUTH_SCENARIO_PHONES.deviceBlocked,
     message:
       "Your account is linked to another device. You can request a device change or sign out.",
     route: "/device-blocked",
@@ -77,14 +72,14 @@ const LOGIN_SCENARIOS = [
   },
   {
     name: "429 response",
-    email: AUTH_SCENARIO_EMAILS.rateLimited,
+    phone: AUTH_SCENARIO_PHONES.rateLimited,
     message: "Too many attempts. Wait 30 seconds and try again.",
     route: "/login",
     expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/login$/u, status: 429 },
   },
   {
     name: "network failure",
-    email: AUTH_SCENARIO_EMAILS.networkFailure,
+    phone: AUTH_SCENARIO_PHONES.networkFailure,
     message: "The request could not be completed. Try again.",
     route: "/login",
     expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/login$/u, status: "network" },
@@ -94,7 +89,7 @@ const LOGIN_SCENARIOS = [
 for (const scenario of LOGIN_SCENARIOS) {
   test(`auth page handles ${scenario.name}`, async ({ page, declareExpectedApiFailure }) => {
     if (scenario.expectedFailure) declareExpectedApiFailure(scenario.expectedFailure);
-    if (scenario.email === AUTH_SCENARIO_EMAILS.deviceBlocked) {
+    if (scenario.phone === AUTH_SCENARIO_PHONES.deviceBlocked) {
       declareExpectedApiFailure({
         method: "GET",
         urlPattern: DEVICE_STATUS_PATH,
@@ -102,10 +97,10 @@ for (const scenario of LOGIN_SCENARIOS) {
       });
     }
     await switchToEnglish(page);
-    await page.getByLabel("Email address").fill(scenario.email);
+    await page.getByLabel("Mobile number").fill(scenario.phone);
     await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     const deviceStatusRequest =
-      scenario.email === AUTH_SCENARIO_EMAILS.deviceBlocked
+      scenario.phone === AUTH_SCENARIO_PHONES.deviceBlocked
         ? page.waitForResponse(
             (response) =>
               response.request().method() === "GET" &&
@@ -125,20 +120,8 @@ for (const scenario of LOGIN_SCENARIOS) {
 
 const REGISTRATION_SCENARIOS = [
   {
-    name: "email already taken",
-    email: AUTH_SCENARIO_EMAILS.emailTaken,
-    phone: "+201111111113",
-    message: "An account already uses this email address.",
-    expectedFailure: {
-      method: "POST",
-      urlPattern: /\/api\/auth\/register\/student$/u,
-      status: 409,
-    },
-  },
-  {
     name: "phone already taken",
-    email: "new-student@example.test",
-    phone: AUTH_SCENARIO_EMAILS.phoneTaken,
+    phone: AUTH_SCENARIO_PHONES.phoneTaken,
     message: "An account already uses this phone number.",
     expectedFailure: {
       method: "POST",
@@ -148,8 +131,7 @@ const REGISTRATION_SCENARIOS = [
   },
   {
     name: "validation details",
-    email: AUTH_SCENARIO_EMAILS.validationError,
-    phone: "+201111111114",
+    phone: AUTH_SCENARIO_PHONES.validationError,
     message: "Check the information and try again.",
     expectedFailure: {
       method: "POST",
@@ -165,12 +147,11 @@ for (const scenario of REGISTRATION_SCENARIOS) {
     declareExpectedApiFailure,
   }) => {
     await switchToEnglish(page);
-    await fillStudentRegistration(page, scenario.email, scenario.phone);
+    await fillStudentRegistration(page, scenario.phone);
     declareExpectedApiFailure(scenario.expectedFailure);
     await page.getByRole("button", { name: "Create student account" }).click();
     await expect(page.getByText(scenario.message)).toBeVisible();
     if (scenario.name === "validation details") {
-      await expect(page.locator("#student-email")).toHaveAttribute("aria-invalid", "true");
       await expect(page.locator("#student-phone")).toHaveAttribute("aria-invalid", "true");
     }
   });
@@ -181,34 +162,37 @@ const OTP_SCENARIOS = [
     name: "invalid code",
     code: AUTH_OTP_SCENARIOS.invalid,
     message: "The code is incorrect.",
-    expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/verify-email$/u, status: 400 },
+    expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/reset-password$/u, status: 400 },
   },
   {
     name: "expired code",
     code: AUTH_OTP_SCENARIOS.expired,
     message: "The code has expired. Request a new one.",
-    expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/verify-email$/u, status: 400 },
+    expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/reset-password$/u, status: 400 },
   },
   {
     name: "rate limited code",
     code: AUTH_OTP_SCENARIOS.rateLimited,
     message: "Too many code attempts. Wait before trying again.",
-    expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/verify-email$/u, status: 429 },
+    expectedFailure: { method: "POST", urlPattern: /\/api\/auth\/reset-password$/u, status: 429 },
   },
 ] as const;
 
 for (const scenario of OTP_SCENARIOS) {
-  test(`email verification handles ${scenario.name}`, async ({
+  test(`WhatsApp password recovery handles ${scenario.name}`, async ({
     page,
     declareExpectedApiFailure,
   }) => {
     await switchToEnglish(page);
-    await fillStudentRegistration(page, `otp-${scenario.name.replaceAll(" ", "-")}@example.test`);
-    await page.getByRole("button", { name: "Create student account" }).click();
-    await expect(page).toHaveURL(/\/verify-email$/);
+    await page.getByRole("link", { name: "Forgot your password?" }).click();
+    await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.student);
+    await page.getByRole("button", { name: "Send recovery code" }).click();
+    await expect(page).toHaveURL(/\/reset-password$/);
     await enterCode(page, scenario.code);
+    await page.getByLabel("New password", { exact: true }).fill(PASSWORD);
+    await page.getByLabel("Confirm new password").fill(PASSWORD);
     declareExpectedApiFailure(scenario.expectedFailure);
-    await page.getByRole("button", { name: "Verify email" }).click();
+    await page.getByRole("button", { name: "Save new password" }).click();
     await expect(page.getByText(scenario.message)).toBeVisible();
   });
 }

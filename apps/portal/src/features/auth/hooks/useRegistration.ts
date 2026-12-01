@@ -41,14 +41,13 @@ function useRegistrationCatalog() {
   return { catalog, loading, unavailable, loadCatalog, tracksForSystem };
 }
 
-/** Manages student registration, catalog selections, and navigation to email verification. */
+/** Manages student registration, catalog selections, and navigation to sign-in. */
 export function useStudentRegistration() {
   const navigate = useNavigate();
   const supportsStudentProfileFields = capabilities.studentProfileFields;
   const form = useForm<StudentRegistrationFormValues>({
     defaultValues: {
       name: "",
-      email: "",
       phone: "",
       parentPhone: "",
       password: "",
@@ -83,11 +82,10 @@ export function useStudentRegistration() {
     try {
       const identity = {
         name: values.name,
-        email: values.email,
         phone: normalizeArabicDigits(values.phone),
         password: values.password,
       };
-      const result = await registerStudent(
+      await registerStudent(
         supportsStudentProfileFields
           ? {
               ...identity,
@@ -98,16 +96,12 @@ export function useStudentRegistration() {
           : identity,
       );
       form.reset();
-      await navigate(
-        result.emailVerificationRequired ? ROUTE_PATHS.verifyEmail : ROUTE_PATHS.login,
-        {
-          replace: true,
-          state: {
-            email: values.email,
-            verificationUnavailable: !result.emailVerificationRequired,
-          },
+      await navigate(ROUTE_PATHS.login, {
+        replace: true,
+        state: {
+          registered: true,
         },
-      );
+      });
     } catch (error) {
       // Reset sensitive values before mapping server errors so field errors remain visible.
       form.reset({
@@ -153,7 +147,6 @@ export function useTeacherRegistration() {
   const form = useForm<TeacherRegistrationFormValues>({
     defaultValues: {
       name: "",
-      email: "",
       phone: "",
       password: "",
       passwordConfirmation: "",
@@ -234,9 +227,8 @@ export function useTeacherRegistration() {
     state.setPending(true);
     state.setErrorKey(null);
     try {
-      const result = await registerTeacher({
+      await registerTeacher({
         name: values.name,
-        email: values.email,
         phone: normalizeArabicDigits(values.phone),
         password: values.password,
         bio: values.bio,
@@ -246,10 +238,10 @@ export function useTeacherRegistration() {
       });
       form.reset();
       setSelectedImage(undefined);
-      await navigate(
-        result.emailVerificationRequired ? ROUTE_PATHS.verifyEmail : ROUTE_PATHS.teacherPending,
-        { replace: true, state: { email: values.email, teacherRegistrationReceived: true } },
-      );
+      await navigate(ROUTE_PATHS.teacherPending, {
+        replace: true,
+        state: { teacherRegistrationReceived: true },
+      });
     } catch (error) {
       form.reset({ ...values, password: "", passwordConfirmation: "" });
       state.onFailure(error);

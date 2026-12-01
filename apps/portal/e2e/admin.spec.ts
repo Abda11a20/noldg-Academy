@@ -1,3 +1,4 @@
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 import { mkdirSync } from "node:fs";
@@ -11,7 +12,7 @@ test("admin opens academic and teacher administration at mobile and desktop widt
 }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "تغيير اللغة" }).click();
-  await page.getByLabel("Email address").fill("admin@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.admin);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
@@ -50,7 +51,7 @@ test("admin opens academic and teacher administration at mobile and desktop widt
     window.history.pushState({}, "", "/login");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  await page.getByLabel("Email address").fill("teacher-pending@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.teacher);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   const loginResponsePromise = page.waitForResponse((response) =>
     response.url().includes("/auth/login"),
@@ -81,7 +82,7 @@ test("admin opens academic and teacher administration at mobile and desktop widt
 test("admin rejects a teacher application and the same teacher resubmits", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "تغيير اللغة" }).click();
-  await page.getByLabel("Email address").fill("admin@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.admin);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
@@ -101,7 +102,7 @@ test("admin rejects a teacher application and the same teacher resubmits", async
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
 
-  await page.getByLabel("Email address").fill("teacher-pending@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.teacher);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/teacher\/pending$/);

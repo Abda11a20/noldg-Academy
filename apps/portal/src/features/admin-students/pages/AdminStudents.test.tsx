@@ -73,7 +73,7 @@ describe("AdminStudentDetailPage", () => {
     renderDetail("student-id");
 
     expect(await screen.findByRole("heading", { name: "Mona Ali" })).toBeTruthy();
-    expect(screen.getByText("+201011112222")).toBeTruthy();
+    expect(screen.getAllByText("01011112222").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: /View student orders/i }).getAttribute("href")).toBe(
       "/admin/orders?q=Mona%20Ali",
     );

@@ -6,7 +6,7 @@ import {
   UpdateAdminAccountStatusInputSchema,
 } from "../../contracts/settings-audit";
 import { MOCK_AUTH_USERS } from "../fixtures/auth";
-import { getActiveMockUserEmail } from "./auth";
+import { getActiveMockUserPhone } from "./auth";
 import {
   addMockAdminAccount,
   getMockAdminAccounts,
@@ -24,9 +24,9 @@ function apiError(code: string, status: number, details?: unknown) {
 }
 
 function getSuperAdminActor() {
-  const email = getActiveMockUserEmail();
-  if (!email) return { id: "super-admin-id", name: "Super Admin" };
-  const user = MOCK_AUTH_USERS[email];
+  const phone = getActiveMockUserPhone();
+  if (!phone) return { id: "super-admin-id", name: "Super Admin" };
+  const user = MOCK_AUTH_USERS[phone];
   if (user && user.role !== "super_admin") return null;
   return { id: user?.id ?? "super-admin-id", name: user?.name ?? "Super Admin" };
 }
@@ -113,15 +113,11 @@ export const settingsAuditHandlers = [
       return apiError(tooLong ? "PASSWORD_TOO_LONG" : "VALIDATION_ERROR", 400);
     }
     const existing = getMockAdminAccounts();
-    if (existing.some((a) => a.email.toLowerCase() === parsed.data.email.toLowerCase())) {
-      return apiError("EMAIL_TAKEN", 409);
-    }
     if (existing.some((a) => a.phone === parsed.data.phone)) {
       return apiError("PHONE_TAKEN", 409);
     }
     const created = addMockAdminAccount({
       name: parsed.data.name,
-      email: parsed.data.email,
       phone: parsed.data.phone,
       actor,
     });

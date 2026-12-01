@@ -2,9 +2,8 @@ import { Alert, Text } from "@noldg/ui/shell";
 import { useTranslation } from "react-i18next";
 
 export interface LoginNoticesProps {
-  verified: boolean;
+  registered: boolean;
   passwordReset: boolean;
-  verificationUnavailable: boolean;
   returnTo: boolean;
   error?: string | undefined;
   secondsRemaining: number;
@@ -12,9 +11,8 @@ export interface LoginNoticesProps {
 
 /** Renders translated one-time login status messages and cooldown information. @param props Flow results without credentials. */
 export function LoginNotices({
-  verified,
+  registered,
   passwordReset,
-  verificationUnavailable,
   returnTo,
   error,
   secondsRemaining,
@@ -22,11 +20,8 @@ export function LoginNotices({
   const { t } = useTranslation("auth");
   return (
     <>
-      {verified ? <Alert tone="success">{t("verify.success")}</Alert> : null}
+      {registered ? <Alert tone="success">{t("student.success")}</Alert> : null}
       {passwordReset ? <Alert tone="success">{t("reset.success")}</Alert> : null}
-      {verificationUnavailable ? (
-        <Alert tone="warning">{t("student.verificationUnavailable")}</Alert>
-      ) : null}
       {returnTo ? <Text tone="muted">{t("login.returnTo")}</Text> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {secondsRemaining > 0 ? (

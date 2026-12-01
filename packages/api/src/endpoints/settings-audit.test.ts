@@ -25,7 +25,7 @@ import {
   updateAdminAccountStatus,
   updateAdminSettings,
 } from "./settings-audit";
-import { AUTH_SCENARIO_EMAILS, MOCK_ACCESS_TOKEN } from "../mocks/fixtures/auth";
+import { AUTH_SCENARIO_PHONES, MOCK_ACCESS_TOKEN } from "../mocks/fixtures/auth";
 import { resetAuthMockState } from "../mocks/handlers/auth";
 import { resetSettingsAuditMockState } from "../mocks/handlers/settings-audit-store";
 import { nodeServer } from "../mocks/node";
@@ -171,26 +171,15 @@ describe("settings, audit, and admin accounts endpoints (mock mode)", () => {
 
     const created = await createAdminAccount({
       name: "New Ops Admin",
-      email: "ops.new@example.test",
-      phone: "+201098765432",
+      phone: "01098765432",
       password: "StrongPassword!2026",
     });
     expect(created.status).toBe("active");
 
     await expect(
       createAdminAccount({
-        name: "Dup Email",
-        email: "ops.new@example.test",
-        phone: "+201098765433",
-        password: "StrongPassword!2026",
-      }),
-    ).rejects.toMatchObject({ code: "EMAIL_TAKEN", message_key: "errors:emailTaken" });
-
-    await expect(
-      createAdminAccount({
         name: "Dup Phone",
-        email: "ops.other@example.test",
-        phone: "+201098765432",
+        phone: "01098765432",
         password: "StrongPassword!2026",
       }),
     ).rejects.toMatchObject({ code: "PHONE_TAKEN", message_key: "errors:phoneTaken" });
@@ -198,8 +187,7 @@ describe("settings, audit, and admin accounts endpoints (mock mode)", () => {
     await expect(
       createAdminAccount({
         name: "Long Pass",
-        email: "ops.long@example.test",
-        phone: "+201098765434",
+        phone: "01098765434",
         password: "a".repeat(73),
       }),
     ).rejects.toThrow();
@@ -215,7 +203,7 @@ describe("settings, audit, and admin accounts endpoints (mock mode)", () => {
   });
 
   it("returns 403 for plain admin, maps SETTINGS_INVALID, and guards capabilities", async () => {
-    await login({ email: AUTH_SCENARIO_EMAILS.admin, password: "Password1!" });
+    await login({ phone: AUTH_SCENARIO_PHONES.admin, password: "Password1!" });
     await expect(getAdminSettings()).rejects.toMatchObject({ status: 403 });
     await expect(updateAdminSettings({ orderExpiryHours: 24 })).rejects.toMatchObject({
       status: 403,
@@ -226,8 +214,7 @@ describe("settings, audit, and admin accounts endpoints (mock mode)", () => {
     await expect(
       createAdminAccount({
         name: "Blocked",
-        email: "blocked@example.test",
-        phone: "+201000001111",
+        phone: "01000001111",
         password: "StrongPassword!2026",
       }),
     ).rejects.toMatchObject({ status: 403 });
@@ -276,8 +263,7 @@ describe("settings, audit, and admin accounts endpoints (mock mode)", () => {
       await expect(
         createAdminAccount({
           name: "Off",
-          email: "off@example.test",
-          phone: "+201000002222",
+          phone: "01000002222",
           password: "StrongPassword!2026",
         }),
       ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });

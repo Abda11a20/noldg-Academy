@@ -93,7 +93,6 @@ export function ApplicationDetailView({
               <Heading level={2} size="md">
                 {record.name}
               </Heading>
-              <p className="text-foreground-muted">{record.email}</p>
               <p className="text-foreground-muted">{record.phone}</p>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { createRequire } from "node:module";
@@ -56,7 +57,7 @@ async function expectAccessible(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("student signup, email verification, and login", async ({ page }) => {
+test("student signup auto-verifies and logs in with mobile number", async ({ page }) => {
   await switchToEnglish(page);
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
@@ -64,9 +65,8 @@ test("student signup, email verification, and login", async ({ page }) => {
   await page.screenshot({ path: resolve(screenshots, "f2-register.png"), fullPage: true });
   await page.getByRole("link", { name: "Join as a student" }).click();
   await page.getByLabel("Full name").fill("Mona Ali");
-  await page.getByLabel("Email address").fill("f2-student@example.test");
-  await page.getByLabel("Mobile number", { exact: true }).fill("+201111111111");
-  await page.getByLabel("Parent or guardian mobile number").fill("+201000000001");
+  await page.getByLabel("Mobile number", { exact: true }).fill("01111111111");
+  await page.getByLabel("Parent or guardian mobile number").fill("01000000001");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("combobox", { name: "Education stage" }).click();
@@ -79,12 +79,9 @@ test("student signup, email verification, and login", async ({ page }) => {
   await page.screenshot({ path: resolve(screenshots, "f2-register-student.png"), fullPage: true });
   await expectAccessible(page);
   await page.getByRole("button", { name: "Create student account" }).click();
-  await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
-  await expectAccessible(page);
-  await page.screenshot({ path: resolve(screenshots, "f2-verify-email.png"), fullPage: true });
-  await enterOtp(page);
-  await page.getByRole("button", { name: "Verify email" }).click();
-  await page.getByLabel("Email address").fill("f2-student@example.test");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText("Your account has been created. You can sign in now.")).toBeVisible();
+  await page.getByLabel("Mobile number").fill("01111111111");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/student$/);
@@ -98,8 +95,7 @@ test("teacher registration adds offerings and reaches pending review", async ({ 
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByRole("link", { name: "Apply as a teacher" }).click();
   await page.getByLabel("Full name").fill("Salma Teacher");
-  await page.getByLabel("Email address").fill("f2-teacher@example.test");
-  await page.getByLabel("Mobile number").fill("+201000000010");
+  await page.getByLabel("Mobile number").fill("01000000010");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.locator("input[type=file]").setInputFiles({
@@ -119,10 +115,10 @@ test("teacher registration adds offerings and reaches pending review", async ({ 
   await page.screenshot({ path: resolve(screenshots, "f2-register-teacher.png"), fullPage: true });
   await expectAccessible(page);
   await page.getByRole("button", { name: "Submit application" }).click();
+  await expect(page).toHaveURL(/\/teacher\/pending$/);
   await expect(page.getByText("Application received")).toBeVisible();
-  await enterOtp(page);
-  await page.getByRole("button", { name: "Verify email" }).click();
-  await page.getByLabel("Email address").fill("f2-teacher@example.test");
+  await navigateClient(page, "/login");
+  await page.getByLabel("Mobile number").fill("01000000010");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/teacher\/pending$/);
@@ -133,14 +129,14 @@ test("teacher registration adds offerings and reaches pending review", async ({ 
 
 test("student, teacher, and admin login redirects by role", async ({ page }) => {
   const accounts = [
-    { email: "student@example.test", path: "/student", role: "Student" },
-    { email: "teacher-approved@example.test", path: "/teacher", role: "Teacher" },
-    { email: "teacher-pending@example.test", path: "/teacher/pending", role: "Teacher" },
-    { email: "admin@example.test", path: "/admin", role: "Administrator" },
+    { phone: AUTH_SCENARIO_PHONES.student, path: "/student", role: "Student" },
+    { phone: AUTH_SCENARIO_PHONES.approvedTeacher, path: "/teacher", role: "Teacher" },
+    { phone: AUTH_SCENARIO_PHONES.teacher, path: "/teacher/pending", role: "Teacher" },
+    { phone: AUTH_SCENARIO_PHONES.admin, path: "/admin", role: "Administrator" },
   ];
   for (const account of accounts) {
     await switchToEnglish(page);
-    await page.getByLabel("Email address").fill(account.email);
+    await page.getByLabel("Mobile number").fill(account.phone);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect.poll(() => new URL(page.url()).pathname).toBe(account.path);
@@ -164,7 +160,7 @@ test("student, teacher, and admin login redirects by role", async ({ page }) => 
     }
   }
   await switchToEnglish(page);
-  await page.getByLabel("Email address").fill("teacher-rejected@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.rejectedTeacher);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/teacher\/pending$/);
@@ -178,7 +174,7 @@ test("wrong password remains generic, forgot and reset password never put a code
   declareExpectedApiFailure,
 }) => {
   await switchToEnglish(page);
-  await page.getByLabel("Email address").fill("wrong-password@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.wrongPassword);
   await page.getByLabel("Password", { exact: true }).fill(password);
   declareExpectedApiFailure({
     method: "POST",
@@ -186,13 +182,13 @@ test("wrong password remains generic, forgot and reset password never put a code
     status: 401,
   });
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("The email or password is incorrect.")).toBeVisible();
+  await expect(page.getByText("The phone number or password is incorrect.")).toBeVisible();
   await expectAccessible(page);
   await page.screenshot({ path: resolve(screenshots, "f2-login-error.png"), fullPage: true });
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expectAccessible(page);
   await page.screenshot({ path: resolve(screenshots, "f2-forgot-password.png"), fullPage: true });
-  await page.getByLabel("Email address").fill("student@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.student);
   await page.getByRole("button", { name: "Send recovery code" }).click();
   await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
   await expectAccessible(page);
@@ -212,7 +208,7 @@ test("guard preserves returnTo, logout clears session, and device-change request
   await switchToEnglish(page);
   await navigateClient(page, "/student?tab=lessons");
   await expect(page).toHaveURL(/\/login\?returnTo=%2Fstudent%3Ftab%3Dlessons$/);
-  await page.getByLabel("Email address").fill("student@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.student);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/student\?tab=lessons$/);
@@ -228,7 +224,7 @@ test("guard preserves returnTo, logout clears session, and device-change request
     urlPattern: /\/api\/devices\/change-requests\/me$/u,
     status: 404,
   });
-  await page.getByLabel("Email address").fill("device-blocked@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.deviceBlocked);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(
@@ -251,7 +247,7 @@ test("suspended account login routes to the suspended state", async ({
     urlPattern: /\/api\/auth\/login$/u,
     status: 403,
   });
-  await page.getByLabel("Email address").fill("suspended@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.suspended);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Account suspended" })).toBeVisible();
@@ -264,7 +260,7 @@ test("expired session redirects to login after a failed refresh", async ({
   declareExpectedApiFailure,
 }) => {
   await switchToEnglish(page);
-  await page.getByLabel("Email address").fill("expired-session@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.sessionExpired);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/student$/);

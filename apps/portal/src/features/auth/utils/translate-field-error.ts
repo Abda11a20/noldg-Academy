@@ -14,7 +14,6 @@ const VALIDATION_MESSAGE_KEYS: Readonly<Record<string, string>> = {
   bio: "auth:validation.bio",
   otp: "auth:validation.otp",
   file: "auth:validation.file",
-  email: "auth:validation.email",
   phone: "auth:validation.phone",
   "errors:fieldInvalid": "errors:fieldInvalid",
 };

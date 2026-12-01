@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 
 const SCREENSHOTS = resolve(process.cwd(), "../../docs/reports/screenshots");
@@ -13,16 +14,16 @@ async function navigateClient(page: Page, path: string): Promise<void> {
   }, path);
 }
 
-async function signIn(page: Page, email: string) {
+async function signIn(page: Page, phone: string) {
   await page.goto("/login");
   await page.getByRole("button", { name: "تغيير اللغة" }).click();
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
 test("student submits an order, sees its receipt, and finds it in purchases", async ({ page }) => {
-  await signIn(page, "student@example.test");
+  await signIn(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await navigateClient(page, "/student/checkout/product-introduction");
   await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
@@ -41,7 +42,7 @@ test("student submits an order, sees its receipt, and finds it in purchases", as
 });
 
 test("admin creates a manual cash order and approves a pending payment", async ({ page }) => {
-  await signIn(page, "admin@example.test");
+  await signIn(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await navigateClient(page, "/admin/orders/new");
   await page.getByLabel("Student ID").fill("student-mona");
@@ -60,7 +61,7 @@ test("admin creates a manual cash order and approves a pending payment", async (
 });
 
 test("student cancels a pending order after confirming", async ({ page }) => {
-  await signIn(page, "student@example.test");
+  await signIn(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await navigateClient(page, "/student/purchases/order-awaiting-soon");
   await expect(page.getByRole("heading", { name: "Order details" })).toBeVisible();
@@ -70,7 +71,7 @@ test("student cancels a pending order after confirming", async ({ page }) => {
 });
 
 test("admin rejects a pending payment with a reason", async ({ page }) => {
-  await signIn(page, "admin@example.test");
+  await signIn(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await navigateClient(page, "/admin/orders/order-awaiting-soon");
   await expect(page.getByRole("heading", { name: /Order details: ORD-/ })).toBeVisible();

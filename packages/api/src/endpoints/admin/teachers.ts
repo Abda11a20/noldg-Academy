@@ -118,7 +118,7 @@ export async function getTeacherApplication(applicationId: string): Promise<Teac
  * @returns Normalized application details.
  */
 export async function getMyTeacherApplication(
-  owner: Pick<AuthUser, "id" | "name" | "email">,
+  owner: Pick<AuthUser, "id" | "name" | "phone">,
 ): Promise<TeacherApplication> {
   const payload = await request("teachers/me/application", dataSchema);
   return adaptTeacherApplication(unwrapAdminData(payload), apiMode, owner);
@@ -180,7 +180,7 @@ function normalizeLiveUserRecord(item: Record<string, unknown>) {
   return {
     id: String(item.id),
     name: String(item.name),
-    email: String(item.email),
+    phone: String(item.phone ?? ""),
     role: "teacher" as const,
     status: String(item.status).toLowerCase(),
   };
@@ -191,11 +191,11 @@ function isLiveTeacherRecord(item: Record<string, unknown>): boolean {
   return role === undefined || String(role).toLowerCase() === "teacher";
 }
 
-function matchesSearch(item: { name: string; email: string }, search: string): boolean {
+function matchesSearch(item: { name: string; phone: string }, search: string): boolean {
   if (!search) return true;
   const term = search.toLocaleLowerCase();
   return (
-    item.name.toLocaleLowerCase().includes(term) || item.email.toLocaleLowerCase().includes(term)
+    item.name.toLocaleLowerCase().includes(term) || item.phone.toLocaleLowerCase().includes(term)
   );
 }
 
@@ -273,13 +273,12 @@ export async function updateTeacherAccountStatus(
  */
 export async function resubmitTeacherApplication(
   body: FormData,
-  owner: Pick<AuthUser, "id" | "name" | "email">,
+  owner: Pick<AuthUser, "id" | "name" | "phone">,
 ) {
   const offerings = body.get("offerings");
   const offeringValues = typeof offerings === "string" ? (JSON.parse(offerings) as unknown) : [];
   const values = TeacherResubmissionSchema.parse({
     name: body.get("name"),
-    email: body.get("email"),
     phone: body.get("phone"),
     bio: body.get("bio"),
     offerings: offeringValues,

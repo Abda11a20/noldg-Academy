@@ -77,8 +77,7 @@ export function createMockStudentDeviceRequest(reason?: string): MyDeviceChangeR
     student: {
       id: mona ? mona.id : "student-id",
       name: mona ? mona.name : "Mona Ali",
-      email: mona ? mona.email : "student@example.test",
-      phone: mona?.phone ?? "+201011112222",
+      phone: mona?.phone ?? "01011112222",
     },
     currentDevices: structuredClone(studentOwnDevices),
   };
@@ -112,13 +111,13 @@ export function updateMockStudentStatus(
 }
 
 export function applyMockProfileOverride(user: AuthUser): AuthUser {
-  const override = profileOverrides[user.email];
+  const override = profileOverrides[user.phone];
   if (!override) return user;
   return { ...user, ...override };
 }
 
-export function setMockProfileOverride(email: string, patch: MockProfileOverride): void {
-  profileOverrides[email] = { ...(profileOverrides[email] ?? {}), ...patch };
+export function setMockProfileOverride(phoneKey: string, patch: MockProfileOverride): void {
+  profileOverrides[phoneKey] = { ...(profileOverrides[phoneKey] ?? {}), ...patch };
 }
 
 /** Resets all mutable account, student, device, and request mock state. */

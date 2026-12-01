@@ -6,7 +6,7 @@ import { useForgotPasswordFlow } from "../hooks/useCodeFlow";
 import { translateAuthMessage } from "../utils/translate-error";
 import { fieldErrorProps } from "../utils/field-error-props";
 
-/** Renders the first password-recovery step and keeps the email in router state only. */
+/** Renders the first password-recovery step and keeps the phone number in router state only. */
 export function ForgotPasswordPage() {
   const { t } = useTranslation("auth");
   const flow = useForgotPasswordFlow();
@@ -15,12 +15,12 @@ export function ForgotPasswordPage() {
       {flow.errorKey ? <Alert tone="danger">{translateAuthMessage(flow.errorKey)}</Alert> : null}
       <form className="flex flex-col gap-4" noValidate onSubmit={flow.submit}>
         <TextField
-          autoComplete="email"
-          {...fieldErrorProps(flow.form.formState.errors.email)}
-          id="forgot-email"
-          inputMode="email"
-          label={t("forgot.email")}
-          {...flow.form.register("email")}
+          autoComplete="tel"
+          {...fieldErrorProps(flow.form.formState.errors.phone)}
+          id="forgot-phone"
+          inputMode="tel"
+          label={t("forgot.phone")}
+          {...flow.form.register("phone")}
         />
         <Button disabled={flow.pending} loading={flow.pending} type="submit" fullWidth>
           {t("forgot.submit")}

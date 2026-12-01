@@ -102,7 +102,6 @@ export const AdminAccountSchema = z
   .object({
     id: IdSchema,
     name: z.string().min(1),
-    email: z.string().email(),
     phone: z.string().min(4).max(64),
     role: z.enum(["admin", "super_admin"]),
     status: AdminAccountStatusSchema,
@@ -122,7 +121,6 @@ export const AdminAccountListSchema = z
 export const CreateAdminInputSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
-    email: z.string().trim().email().max(320),
     phone: z.string().trim().min(6).max(64),
     password: z
       .string()

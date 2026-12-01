@@ -28,15 +28,13 @@ describe("auth contract schemas", () => {
 
   it("validates target login and student registration fields", () => {
     expect(
-      LoginRequestSchema.safeParse({ email: "student@example.test", password: validPassword })
-        .success,
+      LoginRequestSchema.safeParse({ phone: "01011112222", password: validPassword }).success,
     ).toBe(true);
     expect(
       StudentRegistrationRequestSchema.safeParse({
         name: "Student",
-        email: "student@example.test",
-        phone: "+201001234567",
-        parentPhone: "+201009876543",
+        phone: "01001234567",
+        parentPhone: "01009876543",
         password: validPassword,
         trackId: "track-1",
         acceptTerms: true,
@@ -48,8 +46,7 @@ describe("auth contract schemas", () => {
   it("requires at least one valid teacher offering and an image", () => {
     const base = {
       name: "Teacher",
-      email: "teacher@example.test",
-      phone: "+201001234567",
+      phone: "01001234567",
       password: validPassword,
       bio: "Experienced teacher",
       acceptTerms: true as const,

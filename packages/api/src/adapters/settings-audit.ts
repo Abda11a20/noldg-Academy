@@ -51,7 +51,6 @@ const LegacyAuditListSchema = z.object({
 const LegacyAdminUserSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  email: z.string().email(),
   phone: z.string().min(4),
   roles: z.string().optional(),
   role: z.string().optional(),
@@ -126,7 +125,6 @@ export function adaptAdminAccount(payload: unknown): AdminAccount {
     return parseStrict(AdminAccountSchema, {
       id: raw.id,
       name: raw.name,
-      email: raw.email,
       phone: raw.phone,
       role: normalizedRole,
       status: raw.status,

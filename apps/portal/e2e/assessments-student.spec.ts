@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { BrowserContext, Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
@@ -12,12 +13,12 @@ async function signInStudent(page: Page, language: "en" | "ar") {
   if (language === "en") {
     await switchLanguage(page, "ar");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await page.getByLabel("Email address").fill("student@example.test");
+    await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.student);
     await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
     await page.getByRole("button", { name: "Sign in" }).click();
   } else {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await page.getByLabel("البريد الإلكتروني").fill("student@example.test");
+    await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.student);
     await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
     await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   }

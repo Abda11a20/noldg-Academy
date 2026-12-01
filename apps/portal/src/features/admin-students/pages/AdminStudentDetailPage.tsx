@@ -45,7 +45,6 @@ function StudentProfileSummaryCard({
           <DescriptionList
             columns={2}
             items={[
-              { term: t("studentDetail.email"), description: student.email },
               { term: t("studentDetail.phone"), description: student.phone ?? "—" },
               { term: t("studentDetail.parentPhone"), description: student.parentPhone ?? "—" },
               {
@@ -135,7 +134,7 @@ function StudentDetailContent({ student }: { student: AdminStudentDetail }) {
               {t(`students.statuses.${student.status}`)}
             </Badge>
           </div>
-          <Text tone="muted">{student.email}</Text>
+          <Text tone="muted">{student.phone}</Text>
         </Stack>
         <Button
           loading={statusMutation.isPending}

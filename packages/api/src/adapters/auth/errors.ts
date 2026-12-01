@@ -32,7 +32,8 @@ function identifyLegacyMessage(message: string): AuthErrorCode | undefined {
   if (message.includes("device") && (message.includes("another") || message.includes("not valid")))
     return "DEVICE_NOT_REGISTERED";
   if (message.includes("suspend")) return "ACCOUNT_SUSPENDED";
-  if (message.includes("already exist")) return "EMAIL_TAKEN";
+  if (message.includes("phone") && message.includes("exist")) return "PHONE_TAKEN";
+  if (message.includes("already exist")) return "PHONE_TAKEN";
   return undefined;
 }
 
@@ -42,7 +43,7 @@ function identifyStatus(
 ): AuthErrorCode | "AUTH_REQUEST_FAILED" {
   if (error.status === 401) return operation === "login" ? "INVALID_CREDENTIALS" : "UNAUTHORIZED";
   if (error.status === 403) return "FORBIDDEN";
-  if (error.status === 409) return "EMAIL_TAKEN";
+  if (error.status === 409) return "PHONE_TAKEN";
   if (error.status === 429) return "RATE_LIMITED";
   if (error.status === 400) return "VALIDATION_ERROR";
   return "AUTH_REQUEST_FAILED";

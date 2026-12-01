@@ -9,8 +9,6 @@
   },
   "profile": {
     "title": "Personal details",
-    "emailLabel": "Email address",
-    "emailReadOnlyHint": "Email address changes are not available from this page.",
     "nameLabel": "Full name",
     "phoneLabel": "Phone number",
     "parentPhoneLabel": "Parent phone number",

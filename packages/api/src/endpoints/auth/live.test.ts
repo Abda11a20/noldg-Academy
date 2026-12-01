@@ -26,13 +26,13 @@ it("maps current login, profile, teacher application, and logout response shapes
     http.post(`${API_BASE_URL}/auth/login`, () =>
       HttpResponse.json({ success: true, token: "legacy-access" }),
     ),
-    http.get(`${API_BASE_URL}/auth/`, () =>
+    http.get(`${API_BASE_URL}/auth/me`, () =>
       HttpResponse.json({
         success: true,
         data: {
           _id: "teacher-id",
           name: "Salma Hassan",
-          email: "teacher@example.test",
+          phone: "01022223333",
           roles: "teacher",
           status: "active",
           isVerified: true,
@@ -52,11 +52,11 @@ it("maps current login, profile, teacher application, and logout response shapes
       HttpResponse.json({ success: true, message: "Signed out" }),
     ),
   );
-  const result = await authApi.login({ email: "teacher@example.test", password: "legacy-pass" });
+  const result = await authApi.login({ phone: "01022223333", password: "legacy-pass" });
   expect(result).toMatchObject({
     accessToken: "legacy-access",
     expiresInSeconds: 18_000,
-    user: { role: "teacher", applicationStatus: "pending" },
+    user: { role: "teacher", applicationStatus: "pending", phone: "01022223333" },
   });
   expect(tokenStore.getAccessToken()).toBe("legacy-access");
   await authApi.logout();
@@ -76,9 +76,8 @@ it("registers a student via the updated live student endpoint and adapts the res
   );
   const studentInput = {
     name: "Mona Ali",
-    email: "mona@example.test",
-    phone: "+201001234567",
-    parentPhone: "+201009998888",
+    phone: "01001234567",
+    parentPhone: "01009998888",
     trackId: "track-1",
     acceptTerms: true as const,
     password: validPassword,
@@ -102,8 +101,7 @@ it("falls back to legacy student registration when studentProfileFields is disab
     const legacyAuth = await import("./index");
     const legacyInput = {
       name: "Mona Ali",
-      email: "mona@example.test",
-      phone: "+201001234567",
+      phone: "01001234567",
       password: validPassword,
     };
     expect(await legacyAuth.registerStudent(legacyInput)).toEqual({
@@ -117,7 +115,7 @@ it("falls back to legacy student registration when studentProfileFields is disab
   }
 });
 
-it("maps the legacy teacher signup multipart route and response", async () => {
+it("maps the teacher signup multipart route with acceptTerms and adapts response", async () => {
   let form: FormData | undefined;
   nodeServer.use(
     http.post(`${API_BASE_URL}/teachers/signup`, async ({ request }) => {
@@ -136,8 +134,7 @@ it("maps the legacy teacher signup multipart route and response", async () => {
   );
   const result = await authApi.registerTeacher({
     name: "Teacher One",
-    email: "teacher@example.test",
-    phone: "+201001234567",
+    phone: "01001234567",
     password: validPassword,
     bio: "Teaching",
     offerings: [{ trackId: "track-1", subjectId: "subject-1" }],
@@ -152,10 +149,10 @@ it("maps the legacy teacher signup multipart route and response", async () => {
   expect(form?.get("offerings")).toBe(
     JSON.stringify([{ trackId: "track-1", subjectId: "subject-1" }]),
   );
-  expect(form?.has("acceptTerms")).toBe(false);
+  expect(form?.get("acceptTerms")).toBe("true");
 });
 
-it("supports current recovery endpoints and rejects missing target-only capabilities gracefully", async () => {
+it("supports WhatsApp recovery, refresh, and device change endpoints in live mode", async () => {
   nodeServer.use(
     http.post(`${API_BASE_URL}/auth/forgot-password`, () =>
       HttpResponse.json({ success: true, message: "Recovery requested" }),
@@ -163,35 +160,38 @@ it("supports current recovery endpoints and rejects missing target-only capabili
     http.post(`${API_BASE_URL}/auth/reset-password`, () =>
       HttpResponse.json({ success: true, message: "Password updated" }),
     ),
+    http.post(`${API_BASE_URL}/auth/refresh`, () =>
+      HttpResponse.json({ accessToken: "refreshed-access" }),
+    ),
+    http.post(`${API_BASE_URL}/devices/change-requests`, () =>
+      HttpResponse.json({ id: "req-1", status: "pending" }, { status: 201 }),
+    ),
+    http.get(`${API_BASE_URL}/devices/change-requests/me`, () =>
+      HttpResponse.json({ id: "req-1", status: "pending" }),
+    ),
   );
-  await expect(authApi.forgotPassword({ email: "student@example.test" })).resolves.toMatchObject({
+  await expect(authApi.forgotPassword({ phone: "01011112222" })).resolves.toMatchObject({
     success: true,
   });
   await expect(
     authApi.resetPassword({
-      email: "student@example.test",
+      phone: "01011112222",
       code: "123456",
       password: validPassword,
     }),
   ).resolves.toMatchObject({ success: true });
-  await expect(
-    authApi.verifyEmail({ email: "student@example.test", code: "123456" }),
-  ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
-  await expect(authApi.resendCode({ email: "student@example.test" })).rejects.toMatchObject({
-    code: "CAPABILITY_UNAVAILABLE",
+  await expect(authApi.refresh()).resolves.toBe("refreshed-access");
+  await expect(authApi.createDeviceChangeRequest({ reason: "New phone" })).resolves.toMatchObject({
+    status: "pending",
   });
-  await expect(authApi.refresh()).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
-  await expect(authApi.createDeviceChangeRequest({})).rejects.toMatchObject({
-    code: "CAPABILITY_UNAVAILABLE",
-  });
-  await expect(authApi.getMyDeviceChangeRequest()).rejects.toMatchObject({
-    code: "CAPABILITY_UNAVAILABLE",
+  await expect(authApi.getMyDeviceChangeRequest()).resolves.toMatchObject({
+    status: "pending",
   });
 });
 
-it("maps legacy profile, application, logout, and catalog transport failures safely", async () => {
+it("maps profile, application, logout, and catalog transport failures safely", async () => {
   nodeServer.use(
-    http.get(`${API_BASE_URL}/auth/`, () =>
+    http.get(`${API_BASE_URL}/auth/me`, () =>
       HttpResponse.json({ success: false, message: "Expired token" }, { status: 401 }),
     ),
     http.post(`${API_BASE_URL}/auth/logout`, () =>
@@ -212,13 +212,13 @@ it("maps legacy profile, application, logout, and catalog transport failures saf
 
 it("allows a teacher profile when no legacy application exists", async () => {
   nodeServer.use(
-    http.get(`${API_BASE_URL}/auth/`, () =>
+    http.get(`${API_BASE_URL}/auth/me`, () =>
       HttpResponse.json({
         success: true,
         data: {
           _id: "teacher-id",
           name: "Salma Hassan",
-          email: "teacher@example.test",
+          phone: "01022223333",
           roles: "teacher",
           status: "active",
           isVerified: true,
@@ -238,10 +238,10 @@ it("allows a teacher profile when no legacy application exists", async () => {
   expect(user).not.toHaveProperty("applicationStatus");
 });
 
-it("preserves the session and status when the legacy profile request returns 404", async () => {
+it("preserves the session and status when the profile request returns 404", async () => {
   tokenStore.setSession({ accessToken: "saved-access" });
   nodeServer.use(
-    http.get(`${API_BASE_URL}/auth/`, () =>
+    http.get(`${API_BASE_URL}/auth/me`, () =>
       HttpResponse.json({ success: false, message: "Not found" }, { status: 404 }),
     ),
   );
@@ -250,10 +250,10 @@ it("preserves the session and status when the legacy profile request returns 404
   expect(tokenStore.getAccessToken()).toBe("saved-access");
 });
 
-it("preserves the session when the legacy profile request returns a server error", async () => {
+it("preserves the session when the profile request returns a server error", async () => {
   tokenStore.setSession({ accessToken: "saved-access" });
   nodeServer.use(
-    http.get(`${API_BASE_URL}/auth/`, () =>
+    http.get(`${API_BASE_URL}/auth/me`, () =>
       HttpResponse.json({ success: false, message: "Unavailable" }, { status: 500 }),
     ),
   );
@@ -262,9 +262,9 @@ it("preserves the session when the legacy profile request returns a server error
   expect(tokenStore.getAccessToken()).toBe("saved-access");
 });
 
-it("preserves the session when the legacy profile request has a network failure", async () => {
+it("preserves the session when the profile request has a network failure", async () => {
   tokenStore.setSession({ accessToken: "saved-access" });
-  nodeServer.use(http.get(`${API_BASE_URL}/auth/`, () => HttpResponse.error()));
+  nodeServer.use(http.get(`${API_BASE_URL}/auth/me`, () => HttpResponse.error()));
 
   await expect(authApi.getMe()).rejects.toMatchObject({ status: 0, code: "NETWORK_ERROR" });
   expect(tokenStore.getAccessToken()).toBe("saved-access");
@@ -272,13 +272,13 @@ it("preserves the session when the legacy profile request has a network failure"
 
 it("does not swallow non-404 teacher application errors during getMe", async () => {
   nodeServer.use(
-    http.get(`${API_BASE_URL}/auth/`, () =>
+    http.get(`${API_BASE_URL}/auth/me`, () =>
       HttpResponse.json({
         success: true,
         data: {
           _id: "teacher-id",
           name: "Salma Hassan",
-          email: "teacher@example.test",
+          phone: "01022223333",
           roles: "teacher",
           status: "active",
           isVerified: true,
@@ -292,7 +292,7 @@ it("does not swallow non-404 teacher application errors during getMe", async () 
   await expect(authApi.getMe()).rejects.toMatchObject({ status: 500 });
 });
 
-it("maps a recognizable legacy credential error into the target error code", async () => {
+it("maps a recognizable credential error into the target error code", async () => {
   nodeServer.use(
     http.post(`${API_BASE_URL}/auth/login`, () =>
       HttpResponse.json(
@@ -304,9 +304,7 @@ it("maps a recognizable legacy credential error into the target error code", asy
       ),
     ),
   );
-  await expect(
-    authApi.login({ email: "student@example.test", password: "wrong" }),
-  ).rejects.toMatchObject({
+  await expect(authApi.login({ phone: "01011112222", password: "wrong" })).rejects.toMatchObject({
     code: "INVALID_CREDENTIALS",
     message_key: "errors:auth.INVALID_CREDENTIALS",
   });

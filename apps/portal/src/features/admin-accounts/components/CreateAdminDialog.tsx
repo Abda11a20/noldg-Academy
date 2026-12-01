@@ -13,6 +13,7 @@ import {
 } from "@noldg/ui";
 import { createAdminAccount } from "@noldg/api/endpoints/settings-audit";
 import { AppError } from "@noldg/api/errors";
+import { normalizeArabicDigits } from "../../../shared/normalize-arabic-digits";
 import {
   generateStrongPassword,
   validateCreateAdminDraft,
@@ -20,14 +21,13 @@ import {
   type CreateAdminErrors,
 } from "../admin-password-utils";
 
-const EMPTY_DRAFT: CreateAdminDraft = { name: "", email: "", phone: "", password: "" };
+const EMPTY_DRAFT: CreateAdminDraft = { name: "", phone: "", password: "" };
 
 function mapCreateAdminServerError(
   error: unknown,
-  messages: { emailTaken: string; phoneTaken: string; passwordTooLong: string; generic: string },
+  messages: { phoneTaken: string; passwordTooLong: string; generic: string },
 ): CreateAdminErrors {
   if (error instanceof AppError) {
-    if (error.code === "EMAIL_TAKEN") return { email: messages.emailTaken };
     if (error.code === "PHONE_TAKEN") return { phone: messages.phoneTaken };
     if (error.code === "PASSWORD_TOO_LONG") return { password: messages.passwordTooLong };
   }
@@ -100,14 +100,8 @@ function CreateAdminFormFields({
           {...(errors.name ? { error: errors.name } : {})}
         />
         <TextField
-          id="create-admin-email"
-          label={t("adminAccounts:create.email")}
-          onChange={(event) => onFieldChange("email", event.target.value)}
-          value={draft.email}
-          {...(errors.email ? { error: errors.email } : {})}
-        />
-        <TextField
           id="create-admin-phone"
+          inputMode="tel"
           label={t("adminAccounts:create.phone")}
           onChange={(event) => onFieldChange("phone", event.target.value)}
           value={draft.phone}
@@ -173,7 +167,6 @@ export function CreateAdminDialog({
       setDraft((prev) => ({ ...prev, password: "" }));
       setErrors(
         mapCreateAdminServerError(error, {
-          emailTaken: t("adminAccounts:create.errors.emailTaken"),
           phoneTaken: t("adminAccounts:create.errors.phoneTaken"),
           passwordTooLong: t("adminAccounts:create.errors.passwordTooLong"),
           generic: t("adminAccounts:create.errors.generic"),
@@ -194,7 +187,6 @@ export function CreateAdminDialog({
     event.preventDefault();
     const validationErrors = validateCreateAdminDraft(draft, {
       nameRequired: t("adminAccounts:create.errors.nameRequired"),
-      emailInvalid: t("adminAccounts:create.errors.emailInvalid"),
       phoneInvalid: t("adminAccounts:create.errors.phoneInvalid"),
       passwordShort: t("adminAccounts:create.errors.passwordShort"),
       passwordTooLong: t("adminAccounts:create.errors.passwordTooLong"),
@@ -205,8 +197,7 @@ export function CreateAdminDialog({
     }
     const payload: CreateAdminDraft = {
       name: draft.name.trim(),
-      email: draft.email.trim(),
-      phone: draft.phone.trim(),
+      phone: normalizeArabicDigits(draft.phone.trim()),
       password: draft.password,
     };
     setDraft((prev) => ({ ...prev, password: "" }));

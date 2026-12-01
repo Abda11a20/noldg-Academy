@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
@@ -14,19 +15,19 @@ async function navigateClient(page: Page, path: string): Promise<void> {
   }, path);
 }
 
-async function signInEnglish(page: Page, email: string): Promise<void> {
+async function signInEnglish(page: Page, phone: string): Promise<void> {
   await page.goto("/login");
   await page.getByRole("button", { name: "تغيير اللغة" }).click();
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-async function signInAfterLogout(page: Page, email: string): Promise<void> {
+async function signInAfterLogout(page: Page, phone: string): Promise<void> {
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await navigateClient(page, "/login");
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
@@ -34,7 +35,7 @@ async function signInAfterLogout(page: Page, email: string): Promise<void> {
 test("student dashboard follows widget links and updates after admin approves an open order", async ({
   page,
 }) => {
-  await signInEnglish(page, "student@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: "Welcome, Mona Ali" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Continue watching" })).toBeVisible();
@@ -53,14 +54,14 @@ test("student dashboard follows widget links and updates after admin approves an
   await page.getByRole("link", { name: /Ahmed Hassan/ }).click();
   await expect(page).toHaveURL(/\/student\/teachers\/browse-teacher-1$/);
 
-  await signInAfterLogout(page, "admin@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await navigateClient(page, "/admin/orders/order-awaiting-soon");
   await page.getByRole("button", { name: "Approve payment" }).click();
   await page.getByRole("button", { name: "Approve order" }).click();
   await expect(page.getByText("Order decision saved.", { exact: true })).toBeVisible();
 
-  await signInAfterLogout(page, "student@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByText("No open orders")).toBeVisible();
   await expect(page.getByText("10", { exact: true }).first()).toBeVisible();
@@ -69,7 +70,7 @@ test("student dashboard follows widget links and updates after admin approves an
 test("teacher filters dashboard, follows alert, opens privacy-safe student detail, and grants free access", async ({
   page,
 }) => {
-  await signInEnglish(page, "teacher-approved@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.approvedTeacher);
   await expect(page).toHaveURL(/\/teacher$/);
   await expect(page.getByRole("heading", { name: "Teacher dashboard" })).toBeVisible();
   await expect(page.getByText("4.7 / 5")).toBeVisible();
@@ -129,7 +130,7 @@ test("student submits star-only rating, sees hidden average, and sees ineligible
       body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><circle cx=".5" cy=".5" r=".5"/></svg>',
     }),
   );
-  await signInEnglish(page, "student@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
 
   await navigateClient(page, "/student/teachers/browse-teacher-1");
@@ -157,7 +158,7 @@ test("student submits star-only rating, sees hidden average, and sees ineligible
 test("admin dashboard opens filtered queues and reflects a newly submitted student order", async ({
   page,
 }) => {
-  await signInEnglish(page, "admin@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Admin dashboard" })).toBeVisible();
   await expect(page.getByText("Oldest waiting: 4h 0m")).toBeVisible();
@@ -175,7 +176,7 @@ test("admin dashboard opens filtered queues and reflects a newly submitted stude
   await page.getByRole("link", { name: "Open queue" }).nth(3).click();
   await expect(page).toHaveURL(/\/admin\/device-requests\?status=pending$/);
 
-  await signInAfterLogout(page, "student@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await navigateClient(page, "/student/checkout/product-introduction");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -185,7 +186,7 @@ test("admin dashboard opens filtered queues and reflects a newly submitted stude
   await page.getByRole("button", { name: "Confirm order" }).click();
   await expect(page.getByRole("heading", { name: "Order created" })).toBeVisible();
 
-  await signInAfterLogout(page, "admin@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByText("4", { exact: true }).first()).toBeVisible();
 });
@@ -196,7 +197,7 @@ test("dashboards and teacher students switch cleanly between Arabic RTL and Engl
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByLabel("البريد الإلكتروني").fill("student@example.test");
+  await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.student);
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page).toHaveURL(/\/student$/);
@@ -222,7 +223,7 @@ test("dashboards and teacher students switch cleanly between Arabic RTL and Engl
   await navigateClient(page, "/login");
   await switchLanguage(page, "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByLabel("البريد الإلكتروني").fill("teacher-approved@example.test");
+  await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page).toHaveURL(/\/teacher$/);

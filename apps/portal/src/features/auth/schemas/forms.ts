@@ -21,7 +21,7 @@ export interface TeacherRegistrationFormValues extends TeacherRegistrationReques
 }
 
 export interface ResetPasswordFormValues {
-  email: string;
+  phone: string;
   code: string;
   password: string;
   passwordConfirmation: string;

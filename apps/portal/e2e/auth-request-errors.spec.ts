@@ -1,3 +1,4 @@
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 
 async function openEnglishLogin(page: import("@playwright/test").Page) {
@@ -7,7 +8,7 @@ async function openEnglishLogin(page: import("@playwright/test").Page) {
 
 test("rate limits login and disables retry", async ({ page, declareExpectedApiFailure }) => {
   await openEnglishLogin(page);
-  await page.getByLabel("Email address").fill("rate-limited@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.rateLimited);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   declareExpectedApiFailure({ method: "POST", urlPattern: /\/api\/auth\/login$/u, status: 429 });
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -20,7 +21,7 @@ test("network failures show the generic request message", async ({
   declareExpectedApiFailure,
 }) => {
   await openEnglishLogin(page);
-  await page.getByLabel("Email address").fill("network-failure@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.networkFailure);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   declareExpectedApiFailure({
     method: "POST",

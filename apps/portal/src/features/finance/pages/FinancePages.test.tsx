@@ -6,7 +6,7 @@ import { API_BASE_URL } from "@noldg/api/constants/http";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { tokenStore } from "@noldg/api/auth/token-store";
 import {
-  AUTH_SCENARIO_EMAILS,
+  AUTH_SCENARIO_PHONES,
   MOCK_ACCESS_TOKEN,
   MOCK_AUTH_USERS,
 } from "@noldg/api/mocks/fixtures/auth";
@@ -20,8 +20,8 @@ import { FinanceDashboardPage } from "./FinanceDashboardPage";
 import { FinanceStatementPage } from "./FinanceStatementPage";
 import { FinanceTeacherStatementPage } from "./FinanceTeacherStatementPage";
 
-const SUPER_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.superAdmin]!;
-const PLAIN_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.admin]!;
+const SUPER_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.superAdmin]!;
+const PLAIN_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.admin]!;
 
 beforeEach(async () => {
   await loadRouteNamespace("finance", "en");

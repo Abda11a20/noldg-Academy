@@ -4,7 +4,6 @@ export const ROUTE_PATHS = {
   register: "/register",
   studentRegister: "/register/student",
   teacherRegister: "/register/teacher",
-  verifyEmail: "/verify-email",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   deviceBlocked: "/device-blocked",

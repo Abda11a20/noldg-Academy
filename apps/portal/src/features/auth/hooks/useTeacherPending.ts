@@ -14,7 +14,7 @@ export function useTeacherPending(user: AuthUser | null) {
       getMyTeacherApplication({
         id: user?.id ?? "",
         name: user?.name ?? "",
-        email: user?.email ?? "",
+        phone: user?.phone ?? "",
       }),
     enabled: Boolean(user?.role === "teacher"),
     retry: false,

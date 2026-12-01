@@ -56,10 +56,9 @@
       "active": "Active teachers",
       "suspended": "Suspended"
     },
-    "filters": { "status": "Application status", "search": "Search by name or email" },
+    "filters": { "status": "Application status", "search": "Search by name or phone" },
     "fields": {
       "name": "Name",
-      "email": "Email",
       "phone": "Phone",
       "status": "Status",
       "submitted": "Submitted",

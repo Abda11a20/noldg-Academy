@@ -56,9 +56,6 @@ const routes: RouteObject[] = [
         Component: (await import("../features/auth/pages/TeacherRegistrationPage"))
           .TeacherRegistrationPage,
       })),
-      lazyAuthRoute("verify-email", async () => ({
-        Component: (await import("../features/auth/pages/VerifyEmailPage")).VerifyEmailPage,
-      })),
       lazyAuthRoute("forgot-password", async () => ({
         Component: (await import("../features/auth/pages/ForgotPasswordPage")).ForgotPasswordPage,
       })),

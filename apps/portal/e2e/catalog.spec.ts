@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
@@ -10,7 +11,7 @@ mkdirSync(SCREENSHOTS, { recursive: true });
 async function signInApprovedTeacher(page: Page) {
   await page.goto("/login");
   await switchLanguage(page, "ar");
-  await page.getByLabel("Email address").fill("teacher-approved@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/teacher$/);
@@ -111,7 +112,7 @@ test("teacher course views render in Arabic RTL at mobile width", async ({ page 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/login");
   await switchLanguage(page, "ar");
-  await page.getByLabel("Email address").fill("teacher-approved@example.test");
+  await page.getByLabel("Mobile number").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/teacher$/);

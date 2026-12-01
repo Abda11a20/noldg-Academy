@@ -63,9 +63,9 @@ export function ApplicationsPanel() {
         render: (row: TeacherApplication) => row.name,
       },
       {
-        id: "email",
-        header: t("teachers.fields.email"),
-        render: (row: TeacherApplication) => row.email,
+        id: "phone",
+        header: t("teachers.fields.phone"),
+        render: (row: TeacherApplication) => row.phone,
       },
       {
         id: "status",

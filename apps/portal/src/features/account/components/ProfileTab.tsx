@@ -181,13 +181,6 @@ export function ProfileTab({ user }: { user: AuthUser }) {
 
           <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
             <TextField
-              disabled
-              hint={t("profile.emailReadOnlyHint")}
-              id="account-email"
-              label={t("profile.emailLabel")}
-              value={user.email}
-            />
-            <TextField
               disabled={disabled}
               id="account-name"
               label={t("profile.nameLabel")}

@@ -20,15 +20,13 @@ describe("auth validation and navigation helpers", () => {
     expect(AuthPasswordSchema.safeParse(`Aa1!${"ع".repeat(35)}`).success).toBe(false);
   });
 
-  it("checks email and password before the login request", () => {
-    expect(LoginRequestSchema.safeParse({ email: "invalid", password: "short" }).success).toBe(
-      false,
-    );
-    expect(LoginRequestSchema.safeParse({ email: "mona@example.test", password: "" }).success).toBe(
+  it("checks phone and password before the login request", () => {
+    expect(LoginRequestSchema.safeParse({ phone: "123", password: "short" }).success).toBe(false);
+    expect(LoginRequestSchema.safeParse({ phone: "01011112222", password: "" }).success).toBe(
       false,
     );
     expect(
-      LoginRequestSchema.safeParse({ email: "mona@example.test", password: "Aa1!pass" }).success,
+      LoginRequestSchema.safeParse({ phone: "01011112222", password: "Aa1!pass" }).success,
     ).toBe(true);
     expect(translateFieldError(undefined)).not.toContain("validation.");
     expect(translateFieldError("password_too_short")).not.toContain("validation.");
@@ -42,9 +40,8 @@ describe("auth validation and navigation helpers", () => {
   it("rejects student terms that are not accepted and teacher applications without offerings or a File", () => {
     const student = {
       name: "Mona Ali",
-      email: "mona@example.test",
-      phone: "+201000000000",
-      parentPhone: "+201000000001",
+      phone: "01000000000",
+      parentPhone: "01000000001",
       password: "Aa1!pass",
       trackId: "track-id",
       acceptTerms: false,
@@ -52,8 +49,7 @@ describe("auth validation and navigation helpers", () => {
     expect(StudentRegistrationRequestSchema.safeParse(student).success).toBe(false);
     const teacher = {
       name: "Salma Hassan",
-      email: "salma@example.test",
-      phone: "+201000000000",
+      phone: "01000000000",
       password: "Aa1!pass",
       bio: "Teacher",
       offerings: [],
@@ -77,7 +73,7 @@ describe("auth validation and navigation helpers", () => {
     const student = AuthUserSchema.parse({
       id: "student",
       name: "Mona",
-      email: "mona@example.test",
+      phone: "01011112222",
       role: "student",
       status: "active",
       emailVerified: true,
@@ -85,7 +81,7 @@ describe("auth validation and navigation helpers", () => {
     const pendingTeacher = AuthUserSchema.parse({
       id: "teacher",
       name: "Salma",
-      email: "salma@example.test",
+      phone: "01022223333",
       role: "teacher",
       status: "active",
       emailVerified: true,

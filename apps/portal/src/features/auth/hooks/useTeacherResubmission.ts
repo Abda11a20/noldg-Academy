@@ -12,7 +12,6 @@ import { isValidAuthImageFile } from "../constants";
 
 interface ResubmissionFields {
   name: string;
-  email: string;
   phone: string;
   bio: string;
 }
@@ -52,7 +51,6 @@ export function useTeacherResubmission({
   const form = useForm<ResubmissionFields>({
     defaultValues: {
       name: application.name,
-      email: application.email,
       phone: application.phone,
       bio: application.bio,
     },
@@ -109,9 +107,9 @@ export function useTeacherResubmission({
     setPending(true);
     setError(undefined);
     const body = new FormData();
+    const normalizedPhone = normalizeArabicDigits(values.phone);
     body.set("name", values.name);
-    body.set("email", values.email);
-    body.set("phone", normalizeArabicDigits(values.phone));
+    body.set("phone", normalizedPhone);
     body.set("bio", values.bio);
     body.set(
       "offerings",
@@ -122,7 +120,7 @@ export function useTeacherResubmission({
       await resubmitTeacherApplication(body, {
         id: user.id,
         name: values.name,
-        email: values.email,
+        phone: normalizedPhone,
       });
       form.reset({ ...values });
       setSelectedImage(undefined);

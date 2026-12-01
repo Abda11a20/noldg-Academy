@@ -26,7 +26,7 @@
   "orderNotCancellable": "This order can no longer be cancelled.",
   "orderPaymentSubmissionFailed": "The order was saved, but payment details could not be submitted. Contact support before retrying.",
   "auth": {
-    "INVALID_CREDENTIALS": "The email or password is incorrect.",
+    "INVALID_CREDENTIALS": "The phone number or password is incorrect.",
     "EMAIL_TAKEN": "An account already uses this email address.",
     "PHONE_TAKEN": "An account already uses this phone number.",
     "VALIDATION_ERROR": "Check the information and try again.",

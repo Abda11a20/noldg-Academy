@@ -11,15 +11,14 @@ it("preserves rejection history when a teacher resubmits", async () => {
   await reviewTeacherApplication("application-1", "rejected", rejectionReason);
   const body = new FormData();
   body.set("name", "Salma Hassan");
-  body.set("email", "teacher-pending@example.test");
-  body.set("phone", "+201000000001");
+  body.set("phone", "01022223333");
   body.set("bio", "Updated teaching biography");
   body.set("offerings", JSON.stringify([{ trackId: "track-1", subjectId: "subject-1" }]));
 
   const application = await resubmitTeacherApplication(body, {
     id: "teacher-id",
     name: "Salma Hassan",
-    email: "teacher-pending@example.test",
+    phone: "01022223333",
   });
 
   expect(application.status).toBe("pending");
@@ -103,18 +102,24 @@ it("maps legacy track filters and filters live teacher accounts locally when ser
       capturedUsersUrl = new URL(req.url);
       return HttpResponse.json({
         data: [
-          { _id: "stu-1", name: "Student", email: "s@e.com", roles: "student", status: "active" },
+          {
+            _id: "stu-1",
+            name: "Student",
+            phone: "01011112222",
+            roles: "student",
+            status: "active",
+          },
           {
             _id: "t-1",
             name: "Active Teacher",
-            email: "a@e.com",
+            phone: "01022223333",
             roles: "teacher",
             status: "active",
           },
           {
             _id: "t-2",
             name: "Suspended",
-            email: "x@e.com",
+            phone: "01022224444",
             roles: "teacher",
             status: "suspended",
           },
@@ -162,7 +167,7 @@ it("falls back to legacy application scan, review, and resubmit when teacherAppl
   vi.resetModules();
   const app = {
     id: "app-legacy-2",
-    userId: { id: "t-1", name: "Salma", email: "s@e.com", phone: "+20100" },
+    userId: { id: "t-1", name: "Salma", phone: "01022223333" },
     bio: "Teacher bio",
     approvalStatus: "pending",
     createdAt: "2026-11-20T12:00:00.000Z",
@@ -199,8 +204,7 @@ it("falls back to legacy application scan, review, and resubmit when teacherAppl
     );
     const form = new FormData();
     form.set("name", "Salma");
-    form.set("email", "s@e.com");
-    form.set("phone", "+20100");
+    form.set("phone", "01022223333");
     form.set("bio", "Updated bio");
     form.set("offerings", JSON.stringify([{ trackId: "t1", subjectId: "s1" }]));
     form.set("image", new File(["img"], "a.png", { type: "image/png" }));
@@ -209,7 +213,7 @@ it("falls back to legacy application scan, review, and resubmit when teacherAppl
         await adminApi.resubmitTeacherApplication(form, {
           id: "t-1",
           name: "Salma",
-          email: "s@e.com",
+          phone: "01022223333",
         })
       ).id,
     ).toBe("app-legacy-2");

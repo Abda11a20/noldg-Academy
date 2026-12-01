@@ -6,7 +6,7 @@ import { API_BASE_URL } from "@noldg/api/constants/http";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { tokenStore } from "@noldg/api/auth/token-store";
 import {
-  AUTH_SCENARIO_EMAILS,
+  AUTH_SCENARIO_PHONES,
   MOCK_ACCESS_TOKEN,
   MOCK_AUTH_USERS,
 } from "@noldg/api/mocks/fixtures/auth";
@@ -43,7 +43,7 @@ afterEach(() => {
 
 describe("StudentDashboardPage", () => {
   it("renders widgets, supports refresh and partial/empty data, and invalidates on live order notification", async () => {
-    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
     if (student) setAuthenticatedUser(student);
 
     let fetches = 0;
@@ -95,7 +95,7 @@ describe("StudentDashboardPage", () => {
   });
 
   it("renders full mock links, 403 forbidden, 500 error with retry, and capability-off state", async () => {
-    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.student];
+    const student = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.student];
     if (student) setAuthenticatedUser(student);
     const user = userEvent.setup();
 
@@ -136,7 +136,7 @@ describe("StudentDashboardPage", () => {
 
 describe("TeacherDashboardPage", () => {
   it("reads course and period from URL, displays null rating neutrally, handles empty/partial data and capability-off", async () => {
-    const teacher = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.approvedTeacher];
+    const teacher = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.approvedTeacher];
     if (teacher) setAuthenticatedUser(teacher);
 
     renderPage(<TeacherDashboardPage />, undefined, [
@@ -177,7 +177,7 @@ describe("TeacherDashboardPage", () => {
 
 describe("AdminDashboardPage", () => {
   it("links queue counters to filtered queues, shows today stats and review time, and degrades cleanly when off", async () => {
-    const admin = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.admin];
+    const admin = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.admin];
     if (admin) setAuthenticatedUser(admin);
 
     renderPage(<AdminDashboardPage />, undefined, ["/admin"]);

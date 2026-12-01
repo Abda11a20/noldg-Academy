@@ -70,7 +70,7 @@ function mapLegacyOffering(entry: unknown) {
 
 function applicationOwner(
   profile: Record<string, unknown>,
-  fallback?: { id: string; name: string; email: string },
+  fallback?: { id: string; name: string; phone: string },
 ): Record<string, unknown> {
   const owner = nestedRecord(profile.userId) ?? fallback;
   if (!owner)
@@ -111,7 +111,7 @@ function mapStatusHistory(profile: Record<string, unknown>, fallbackStatus: unkn
 
 function normalizeLegacyApplication(
   value: unknown,
-  fallback?: { id: string; name: string; email: string },
+  fallback?: { id: string; name: string; phone: string },
 ) {
   const profile = normalizeLegacyIds(value) as Record<string, unknown>;
   const user = applicationOwner(profile, fallback);
@@ -120,9 +120,8 @@ function normalizeLegacyApplication(
   const status = profile.approvalStatus;
   return {
     id: profile.id,
-    userId: { id: user.id, name: user.name, email: user.email, phone },
+    userId: { id: user.id, name: user.name, phone },
     name: user.name,
-    email: user.email,
     phone,
     bio: profile.bio ?? "",
     ...(typeof profileImage?.url === "string" ? { imageUrl: profileImage.url } : {}),
@@ -144,7 +143,7 @@ function normalizeLegacyApplication(
 export function adaptTeacherApplication(
   value: unknown,
   mode: "mock" | "live" = "mock",
-  owner?: { id: string; name: string; email: string },
+  owner?: { id: string; name: string; phone: string },
 ): TeacherApplication {
   if (mode === "mock") return TeacherApplicationSchema.parse(value);
   return TeacherApplicationSchema.parse(normalizeLegacyApplication(value, owner));

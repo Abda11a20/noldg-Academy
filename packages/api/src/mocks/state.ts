@@ -8,7 +8,6 @@ export const mockPendingTeacherState: {
 };
 
 export interface MockActiveStudentSession {
-  email?: string | undefined;
   name?: string | undefined;
   phone?: string | undefined;
   trackId?: string | undefined;
@@ -19,8 +18,7 @@ export const mockActiveStudentSession: MockActiveStudentSession = {
   isNewlyRegistered: false,
 };
 
-/** Restores the shared teacher application state between isolated mock tests.
- */
+/** Restores the shared teacher application state between isolated mock tests. */
 export function resetMockPendingTeacherState(): void {
   mockPendingTeacherState.status = "pending";
   delete mockPendingTeacherState.rejectionReason;
@@ -28,7 +26,6 @@ export function resetMockPendingTeacherState(): void {
 
 /** Resets active mock student metadata used to isolate newly registered accounts. */
 export function resetMockActiveStudentSession(): void {
-  mockActiveStudentSession.email = undefined;
   mockActiveStudentSession.name = undefined;
   mockActiveStudentSession.phone = undefined;
   mockActiveStudentSession.trackId = undefined;

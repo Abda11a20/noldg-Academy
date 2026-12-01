@@ -5,7 +5,8 @@ import { login } from "@noldg/api/endpoints/auth";
 import { AppError } from "@noldg/api/errors";
 import { setAuthenticatedUser } from "../../../shared/auth/auth-store";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { authErrorKey } from "../utils/errors";
+import { normalizeArabicDigits } from "../../../shared/normalize-arabic-digits";
+import { authErrorKey, extractServerFieldNames } from "../utils/errors";
 import { resolvePostLoginDestination } from "../utils/routing";
 import { useCooldown } from "./useCooldown";
 
@@ -25,11 +26,10 @@ function retryAfterSeconds(error: AppError): number {
 
 function mapLoginValidationErrors(error: unknown): LoginFieldErrors {
   if (!(error instanceof AppError) || error.code !== "VALIDATION_ERROR") return {};
-  const details = error.details;
-  if (!details || typeof details !== "object") return {};
+  const fields = extractServerFieldNames(error.details);
   const next: LoginFieldErrors = {};
-  if ("email" in details) next.email = { type: "server", message: "errors:fieldInvalid" };
-  if ("password" in details) next.password = { type: "server", message: "errors:fieldInvalid" };
+  if (fields.has("phone")) next.phone = { type: "server", message: "errors:fieldInvalid" };
+  if (fields.has("password")) next.password = { type: "server", message: "errors:fieldInvalid" };
   return next;
 }
 
@@ -39,7 +39,7 @@ function extractZodFieldErrors(
   const next: LoginFieldErrors = {};
   for (const issue of issues) {
     const field = issue.path[0];
-    if ((field === "email" || field === "password") && !next[field]) {
+    if ((field === "phone" || field === "password") && !next[field]) {
       next[field] = { type: "validation", message: issue.message };
     }
   }
@@ -61,12 +61,12 @@ async function handleLoginFailure(
   }
 }
 
-/** Validates login fields without pulling react-hook-form into the initial route, clears credentials, and navigates by role. */
+/** Validates phone + password login fields without pulling react-hook-form into the initial route. */
 export function useLoginForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [values, setValues] = useState<LoginRequest>({ email: "", password: "" });
-  const valuesRef = useRef<LoginRequest>({ email: "", password: "" });
+  const [values, setValues] = useState<LoginRequest>({ phone: "", password: "" });
+  const valuesRef = useRef<LoginRequest>({ phone: "", password: "" });
   const [errors, setErrors] = useState<LoginFieldErrors>({});
   const [pending, setPending] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export function useLoginForm() {
     setValues(next);
   }
 
-  function reset(next: LoginRequest = { email: "", password: "" }) {
+  function reset(next: LoginRequest = { phone: "", password: "" }) {
     valuesRef.current = next;
     setValues(next);
     setErrors({});
@@ -105,7 +105,11 @@ export function useLoginForm() {
     event?.preventDefault();
     if (pending || cooldown.secondsRemaining > 0) return;
 
-    const parsed = LoginRequestSchema.safeParse(valuesRef.current);
+    const normalized: LoginRequest = {
+      phone: normalizeArabicDigits(valuesRef.current.phone.trim()),
+      password: valuesRef.current.password,
+    };
+    const parsed = LoginRequestSchema.safeParse(normalized);
     if (!parsed.success) {
       setErrors(extractZodFieldErrors(parsed.error.issues));
       return;

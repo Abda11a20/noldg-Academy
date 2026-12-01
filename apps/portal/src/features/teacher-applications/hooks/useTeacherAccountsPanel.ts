@@ -38,7 +38,7 @@ export function useTeacherAccountsPanel(status: "active" | "suspended") {
   const columns = useMemo<readonly DataColumn<UserSummary>[]>(
     () => [
       { id: "name", header: t("teachers.fields.name"), render: (row) => row.name },
-      { id: "email", header: t("teachers.fields.email"), render: (row) => row.email },
+      { id: "phone", header: t("teachers.fields.phone"), render: (row) => row.phone },
       {
         id: "status",
         header: t("teachers.fields.status"),

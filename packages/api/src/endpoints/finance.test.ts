@@ -21,7 +21,7 @@ import {
   listFinanceLedger,
 } from "./finance";
 import { login } from "./auth";
-import { AUTH_SCENARIO_EMAILS, MOCK_ACCESS_TOKEN } from "../mocks/fixtures/auth";
+import { AUTH_SCENARIO_PHONES, MOCK_ACCESS_TOKEN } from "../mocks/fixtures/auth";
 import { resetAuthMockState } from "../mocks/handlers/auth";
 import { nodeServer } from "../mocks/node";
 
@@ -176,7 +176,7 @@ describe("finance endpoints (mock mode)", () => {
   });
 
   it("denies plain admin with 403 and serves teacher earnings with filters", async () => {
-    await login({ email: AUTH_SCENARIO_EMAILS.admin, password: "Password1!" });
+    await login({ phone: AUTH_SCENARIO_PHONES.admin, password: "Password1!" });
     await expect(getFinanceSummary()).rejects.toMatchObject({ status: 403 });
     await expect(getFinanceSeries("sales")).rejects.toMatchObject({ status: 403 });
     await expect(getFinanceBreakdown("teacher")).rejects.toMatchObject({ status: 403 });

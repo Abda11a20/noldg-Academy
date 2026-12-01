@@ -5,7 +5,7 @@ import { API_BASE_URL } from "@noldg/api/constants/http";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { tokenStore } from "@noldg/api/auth/token-store";
 import {
-  AUTH_SCENARIO_EMAILS,
+  AUTH_SCENARIO_PHONES,
   MOCK_ACCESS_TOKEN,
   MOCK_AUTH_USERS,
 } from "@noldg/api/mocks/fixtures/auth";
@@ -21,8 +21,8 @@ import { loadRouteNamespace } from "../../../shared/i18n/load-route-namespace";
 import { renderPage } from "../../../shared/testing/render-page";
 import { PlatformSettingsPage } from "./PlatformSettingsPage";
 
-const SUPER_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.superAdmin]!;
-const PLAIN_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.admin]!;
+const SUPER_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.superAdmin]!;
+const PLAIN_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.admin]!;
 
 beforeEach(async () => {
   resetSettingsAuditMockState();

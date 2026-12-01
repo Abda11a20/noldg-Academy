@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
+import { AUTH_SCENARIO_PHONES } from "@noldg/api/mocks/fixtures/auth";
 import { expect, test } from "./fixtures";
 import { switchLanguage } from "./language";
 
@@ -23,19 +24,19 @@ async function navigateClient(page: Page, path: string): Promise<void> {
   }, path);
 }
 
-async function signInEnglish(page: Page, email: string): Promise<void> {
+async function signInEnglish(page: Page, phone: string): Promise<void> {
   await page.goto("/login");
   await page.getByRole("button", { name: "تغيير اللغة" }).click();
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-async function signInAfterLogout(page: Page, email: string): Promise<void> {
+async function signInAfterLogout(page: Page, phone: string): Promise<void> {
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await navigateClient(page, "/login");
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
@@ -43,7 +44,7 @@ async function signInAfterLogout(page: Page, email: string): Promise<void> {
 test("admin approves order, student bell updates live, and notification opens purchase detail", async ({
   page,
 }) => {
-  await signInEnglish(page, "admin@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await navigateClient(page, "/admin/orders/order-awaiting-soon");
   await expect(page.getByRole("heading", { name: /Order details: ORD-/ })).toBeVisible();
@@ -51,7 +52,7 @@ test("admin approves order, student bell updates live, and notification opens pu
   await page.getByRole("button", { name: "Approve order" }).click();
   await expect(page.getByText("Order decision saved.", { exact: true })).toBeVisible();
 
-  await signInAfterLogout(page, "student@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   const bell = page.getByRole("button", { name: /Notifications \(\d+ unread\)/ });
   await expect(bell).toBeVisible();
@@ -100,7 +101,7 @@ test("admin approves order, student bell updates live, and notification opens pu
 test("dropping the notification stream falls back to visibility-aware polling", async ({
   page,
 }) => {
-  await signInEnglish(page, "student@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("button", { name: /Notifications/ })).toBeVisible();
   await page.waitForFunction(() =>
@@ -143,7 +144,7 @@ test("student requests device change, admin approves replacement, and student is
     status: 404,
   });
 
-  await signInEnglish(page, "student@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await page.getByRole("link", { name: "Account", exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
@@ -160,7 +161,7 @@ test("student requests device change, admin approves replacement, and student is
   ).toBeVisible();
   await expect(page.getByText("Pending review")).toBeVisible();
 
-  await signInAfterLogout(page, "admin@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -184,7 +185,7 @@ test("student requests device change, admin approves replacement, and student is
     fullPage: true,
   });
 
-  await signInAfterLogout(page, "student@example.test");
+  await signInAfterLogout(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await page.getByRole("button", { name: /Notifications \(\d+ unread\)/ }).click();
   const popover = page.getByRole("dialog", { name: "Recent notifications" });
@@ -197,7 +198,7 @@ test("student requests device change, admin approves replacement, and student is
 test("admin suspends and reactivates a student and revokes a registered device", async ({
   page,
 }) => {
-  await signInEnglish(page, "admin@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -247,7 +248,7 @@ test("student changes password and switches Arabic RTL and English LTR at 375px 
     status: 400,
   });
 
-  await signInEnglish(page, "student@example.test");
+  await signInEnglish(page, AUTH_SCENARIO_PHONES.student);
   await expect(page).toHaveURL(/\/student$/);
   await page.getByRole("link", { name: "Account", exact: true }).click();
   await page.getByRole("tab", { name: "Security" }).click();

@@ -94,14 +94,6 @@ export function StudentRegistrationFields(props: StudentRegistrationFieldsProps)
         {...form.register("name")}
       />
       <TextField
-        autoComplete="email"
-        {...fieldErrorProps(form.formState.errors.email)}
-        id="student-email"
-        inputMode="email"
-        label={t("student.email")}
-        {...form.register("email")}
-      />
-      <TextField
         autoComplete="tel"
         {...fieldErrorProps(form.formState.errors.phone)}
         id="student-phone"

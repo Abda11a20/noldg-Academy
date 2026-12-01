@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { tokenStore } from "@noldg/api/auth/token-store";
 import {
-  AUTH_SCENARIO_EMAILS,
+  AUTH_SCENARIO_PHONES,
   MOCK_ACCESS_TOKEN,
   MOCK_AUTH_USERS,
 } from "@noldg/api/mocks/fixtures/auth";
@@ -15,8 +15,8 @@ import { loadRouteNamespace } from "../../../shared/i18n/load-route-namespace";
 import { renderPage } from "../../../shared/testing/render-page";
 import { AdminAccountsPage } from "./AdminAccountsPage";
 
-const SUPER_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.superAdmin]!;
-const PLAIN_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_EMAILS.admin]!;
+const SUPER_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.superAdmin]!;
+const PLAIN_ADMIN = MOCK_AUTH_USERS[AUTH_SCENARIO_PHONES.admin]!;
 
 beforeEach(async () => {
   resetSettingsAuditMockState();
@@ -50,10 +50,7 @@ describe("AdminAccountsPage", () => {
 
     await user.click(screen.getByRole("button", { name: "Create admin" }));
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Karim Nabil" } });
-    fireEvent.change(screen.getByLabelText("Email"), {
-      target: { value: "karim.admin@example.test" },
-    });
-    fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "+201099887766" } });
+    fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "01099887766" } });
     await user.click(screen.getByRole("button", { name: "Generate strong password" }));
     await user.click(screen.getByRole("button", { name: "Create admin" }));
 

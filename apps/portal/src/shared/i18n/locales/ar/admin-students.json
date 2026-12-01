@@ -4,7 +4,7 @@
     "subtitle": "البحث في حسابات الطلاب ومتابعة المسار الدراسي والأجهزة والطلبات.",
     "unavailable": "إدارة الطلاب غير متاحة حاليًا في الخادم المتصل.",
     "searchLabel": "البحث عن طالب",
-    "searchPlaceholder": "ابحث بالاسم أو البريد أو رقم الهاتف",
+    "searchPlaceholder": "ابحث بالاسم أو رقم الهاتف",
     "trackLabel": "المسار الدراسي",
     "allTracks": "كل المسارات",
     "statusLabel": "حالة الحساب",
@@ -37,7 +37,6 @@
   "studentDetail": {
     "breadcrumbList": "الطلاب",
     "profileTitle": "بيانات الطالب",
-    "email": "البريد الإلكتروني",
     "phone": "رقم الهاتف",
     "parentPhone": "هاتف ولي الأمر",
     "track": "المسار الدراسي",
@@ -85,7 +84,7 @@
       "rejected": "مرفوضة"
     },
     "searchLabel": "البحث في الطلبات",
-    "searchPlaceholder": "ابحث باسم الطالب أو البريد أو الجهاز",
+    "searchPlaceholder": "ابحث باسم الطالب أو رقم الهاتف أو الجهاز",
     "reviewAction": "مراجعة الطلب",
     "newDevice": "الجهاز الجديد: {{label}}",
     "requestedAt": "تاريخ الطلب: {{date}}",

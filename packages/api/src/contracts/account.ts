@@ -42,6 +42,8 @@ export type ChangePasswordInput = z.infer<typeof ChangePasswordInputSchema>;
 export const ChangePasswordResponseSchema = z
   .object({
     success: z.boolean().optional(),
+    accessToken: z.string().min(1).optional(),
+    expiresInSeconds: z.number().int().positive().nullable().optional(),
   })
   .optional();
 
@@ -104,8 +106,7 @@ export type MyDeviceChangeRequest = z.infer<typeof MyDeviceChangeRequestSchema>;
 export const AdminDeviceRequestStudentSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  email: z.string().email(),
-  phone: z.string().optional(),
+  phone: z.string().min(1),
 });
 
 export const AdminDeviceChangeRequestSchema = z.object({
@@ -156,8 +157,7 @@ export const AdminStudentTrackSchema = z.object({
 export const AdminStudentSummarySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  email: z.string().email(),
-  phone: z.string().optional(),
+  phone: z.string().min(1),
   parentPhone: z.string().optional(),
   status: AuthStatusSchema,
   track: AdminStudentTrackSchema.nullable().optional(),
@@ -176,8 +176,7 @@ export const AdminStudentOrderCountsSchema = z.object({
 export const AdminStudentDetailSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  email: z.string().email(),
-  phone: z.string().optional(),
+  phone: z.string().min(1),
   parentPhone: z.string().optional(),
   status: AuthStatusSchema,
   track: AdminStudentTrackSchema.nullable().optional(),

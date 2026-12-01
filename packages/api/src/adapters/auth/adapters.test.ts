@@ -39,17 +39,17 @@ describe("auth contract adapters", () => {
           code: "LEGACY",
           status: 400,
           message_key: "raw",
-          details: { legacyMessage: "Email already exists" },
+          details: { legacyMessage: "Phone already exists" },
         }),
         "register",
       ).code,
-    ).toBe("EMAIL_TAKEN");
+    ).toBe("PHONE_TAKEN");
     expect(
       adaptCurrentAuthError(
         new AppError({ code: "LEGACY", status: 409, message_key: "raw" }),
         "register",
       ).code,
-    ).toBe("EMAIL_TAKEN");
+    ).toBe("PHONE_TAKEN");
     expect(
       adaptCurrentAuthError(
         new AppError({ code: "LEGACY", status: 403, message_key: "raw" }),
@@ -92,17 +92,22 @@ describe("auth contract adapters", () => {
       adaptLegacyUser({
         _id: "student-id",
         name: "Mona",
-        email: "mona@example.test",
+        phone: "01011112222",
         roles: "student",
-        isVerified: false,
+        isVerified: true,
       }),
-    ).toMatchObject({ id: "student-id", role: "student", emailVerified: false });
+    ).toMatchObject({
+      id: "student-id",
+      role: "student",
+      phone: "01011112222",
+      emailVerified: true,
+    });
     expect(
       adaptLegacyUser(
         {
           id: "teacher-id",
           name: "Salma",
-          email: "salma@example.test",
+          phone: "01022223333",
           role: "teacher",
           status: "suspended",
           emailVerified: true,
@@ -121,7 +126,7 @@ describe("auth contract adapters", () => {
         {
           id: "teacher-id",
           name: "Salma",
-          email: "salma@example.test",
+          phone: "01022223333",
           role: "teacher",
         },
         { success: false, data: {} },

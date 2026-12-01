@@ -14,10 +14,9 @@ import {
   refresh,
   registerStudent,
   registerTeacher,
-  resendCode,
   resetPassword,
-  verifyEmail,
 } from "./index";
+import { AUTH_SCENARIO_PHONES } from "../../mocks/fixtures/auth";
 
 const validPassword = "Example!123";
 
@@ -28,7 +27,7 @@ afterEach(() => {
 
 describe("target auth endpoints in mock mode", () => {
   it("logs in, fetches the current user, refreshes, and clears the session on logout", async () => {
-    const result = await login({ email: "student@example.test", password: validPassword });
+    const result = await login({ phone: AUTH_SCENARIO_PHONES.student, password: validPassword });
     expect(result.user.role).toBe("student");
     expect(tokenStore.getAccessToken()).toBe(result.accessToken);
     await expect(getMe()).resolves.toMatchObject({ id: "student-id" });
@@ -37,48 +36,48 @@ describe("target auth endpoints in mock mode", () => {
     expect(tokenStore.getAccessToken()).toBeNull();
   });
 
-  it("registers students and teachers with target request bodies", async () => {
+  it("registers auto-verified students and teachers with phone-only request bodies", async () => {
     await expect(
       registerStudent({
         name: "Mona Ali",
-        email: "mona-new@example.test",
-        phone: "+201001234567",
-        parentPhone: "+201009876543",
+        phone: "01001234567",
+        parentPhone: "01009876543",
         password: validPassword,
         trackId: "track-secondary-1",
         acceptTerms: true,
       }),
-    ).resolves.toMatchObject({ emailVerificationRequired: true });
+    ).resolves.toMatchObject({ emailVerificationRequired: false });
     const image = new File(["image"], "teacher.png", { type: "image/png" });
     await expect(
       registerTeacher({
         name: "Salma Hassan",
-        email: "salma-new@example.test",
-        phone: "+201001234568",
+        phone: "01001234568",
         password: validPassword,
         bio: "Teaching experience",
         offerings: [{ trackId: "track-secondary-1", subjectId: "subject-arabic" }],
         image,
         acceptTerms: true,
       }),
-    ).resolves.toMatchObject({ applicationStatus: "pending", emailVerificationRequired: true });
+    ).resolves.toMatchObject({ applicationStatus: "pending", emailVerificationRequired: false });
   });
 
-  it("supports email OTP and recovery endpoints with safe error normalization", async () => {
-    await expect(
-      verifyEmail({ email: "student@example.test", code: "123456" }),
-    ).resolves.toMatchObject({ success: true });
-    await expect(resendCode({ email: "student@example.test" })).resolves.toMatchObject({
-      retryAfterSeconds: 300,
-    });
-    await expect(forgotPassword({ email: "student@example.test" })).resolves.toMatchObject({
+  it("supports WhatsApp recovery endpoints with safe error normalization", async () => {
+    await expect(forgotPassword({ phone: AUTH_SCENARIO_PHONES.student })).resolves.toMatchObject({
       success: true,
     });
     await expect(
-      resetPassword({ email: "student@example.test", code: "123456", password: validPassword }),
+      resetPassword({
+        phone: AUTH_SCENARIO_PHONES.student,
+        code: "123456",
+        password: validPassword,
+      }),
     ).resolves.toMatchObject({ success: true });
     await expect(
-      verifyEmail({ email: "student@example.test", code: "000000" }),
+      resetPassword({
+        phone: AUTH_SCENARIO_PHONES.student,
+        code: "000000",
+        password: validPassword,
+      }),
     ).rejects.toMatchObject({ code: "OTP_INVALID" });
   });
 
@@ -95,54 +94,60 @@ describe("target auth endpoints in mock mode", () => {
     await expect(
       registerStudent({
         name: "Mona Ali",
-        email: "email-taken@example.test",
-        phone: "+201001234567",
-        parentPhone: "+201009876543",
+        phone: AUTH_SCENARIO_PHONES.phoneTaken,
+        parentPhone: "01009876543",
         password: validPassword,
         trackId: "track-secondary-1",
         acceptTerms: true,
       }),
-    ).rejects.toMatchObject({ code: "EMAIL_TAKEN" });
+    ).rejects.toMatchObject({ code: "PHONE_TAKEN" });
     await expect(
-      login({ email: "student@example.test", password: "wrong-password" }),
+      login({ phone: AUTH_SCENARIO_PHONES.student, password: "wrong-password" }),
     ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
     await expect(
-      login({ email: "rate-limited@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.rateLimited, password: validPassword }),
     ).rejects.toMatchObject({ code: "RATE_LIMITED", details: { retryAfterSeconds: 30 } });
     await expect(
-      login({ email: "network-failure@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.networkFailure, password: validPassword }),
     ).rejects.toMatchObject({ code: "NETWORK_ERROR" });
     await expect(
-      login({ email: "suspended@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.suspended, password: validPassword }),
     ).rejects.toMatchObject({ code: "ACCOUNT_SUSPENDED" });
     await expect(
-      login({ email: "device-blocked@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.deviceBlocked, password: validPassword }),
     ).rejects.toMatchObject({ code: "DEVICE_NOT_REGISTERED" });
     await expect(
-      login({ email: "teacher-pending@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.teacher, password: validPassword }),
     ).resolves.toMatchObject({ user: { applicationStatus: "pending" } });
     await expect(
-      login({ email: "teacher-rejected@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.rejectedTeacher, password: validPassword }),
     ).resolves.toMatchObject({ user: { applicationStatus: "rejected" } });
     await expect(
-      login({ email: "admin@example.test", password: validPassword }),
+      login({ phone: AUTH_SCENARIO_PHONES.admin, password: validPassword }),
     ).resolves.toMatchObject({ user: { role: "admin" } });
     await expect(
       registerStudent({
         name: "Mona Ali",
-        email: "mona@example.test",
-        phone: "+201001234567",
-        parentPhone: "+201009876543",
+        phone: "01001234569",
+        parentPhone: "01009876543",
         password: validPassword,
         trackId: "track-secondary-1",
         acceptTerms: true,
       }),
-    ).resolves.toMatchObject({ emailVerificationRequired: true });
+    ).resolves.toMatchObject({ emailVerificationRequired: false });
     await expect(
-      resetPassword({ email: "student@example.test", code: "111111", password: validPassword }),
+      resetPassword({
+        phone: AUTH_SCENARIO_PHONES.student,
+        code: "111111",
+        password: validPassword,
+      }),
     ).rejects.toMatchObject({ code: "OTP_EXPIRED" });
     await expect(
-      resetPassword({ email: "student@example.test", code: "222222", password: validPassword }),
+      resetPassword({
+        phone: AUTH_SCENARIO_PHONES.student,
+        code: "222222",
+        password: validPassword,
+      }),
     ).rejects.toMatchObject({ code: "OTP_RATE_LIMITED" });
   });
 

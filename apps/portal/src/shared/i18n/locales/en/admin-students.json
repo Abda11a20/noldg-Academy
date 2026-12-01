@@ -4,7 +4,7 @@
     "subtitle": "Search student accounts, review tracks and registered devices, and manage access.",
     "unavailable": "Admin student management is not available against the connected server.",
     "searchLabel": "Search students",
-    "searchPlaceholder": "Search by name, email, or phone",
+    "searchPlaceholder": "Search by name or phone",
     "trackLabel": "Study track",
     "allTracks": "All tracks",
     "statusLabel": "Account status",
@@ -37,7 +37,6 @@
   "studentDetail": {
     "breadcrumbList": "Students",
     "profileTitle": "Student profile",
-    "email": "Email address",
     "phone": "Phone number",
     "parentPhone": "Parent phone number",
     "track": "Study track",
@@ -85,7 +84,7 @@
       "rejected": "Rejected"
     },
     "searchLabel": "Search requests",
-    "searchPlaceholder": "Search by student name, email, or device",
+    "searchPlaceholder": "Search by student name, phone, or device",
     "reviewAction": "Review request",
     "newDevice": "New device: {{label}}",
     "requestedAt": "Requested: {{date}}",

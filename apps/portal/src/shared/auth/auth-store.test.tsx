@@ -46,7 +46,7 @@ describe("auth session initialization", () => {
     setAuthenticatedUser({
       id: "student-1",
       name: "Mona",
-      email: "mona@example.test",
+      phone: "01011112222",
       role: "student",
       status: "active",
       emailVerified: true,

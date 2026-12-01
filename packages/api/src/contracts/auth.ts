@@ -30,8 +30,7 @@ export const LoginPasswordSchema = z
     }
   });
 
-const emailSchema = z.string().trim().email("email").max(320, "email");
-const phoneSchema = z.string().trim().min(1, "phone").max(64, "phone");
+const phoneSchema = z.string().trim().min(6, "phone").max(64, "phone");
 const otpSchema = z.string().regex(new RegExp(`^\\d{${AUTH_OTP_LENGTH}}$`), "otp");
 const offeringSchema = z.object({
   trackId: z.string().trim().min(1),
@@ -48,9 +47,8 @@ export const AuthUserSchema = z.object({
   name: z.string().min(1),
   role: AuthRoleSchema,
   status: AuthStatusSchema,
-  email: emailSchema,
-  emailVerified: z.boolean(),
-  phone: z.string().optional(),
+  phone: phoneSchema,
+  emailVerified: z.boolean().default(true),
   parentPhone: z.string().optional(),
   bio: z.string().optional(),
   avatarUrl: z.string().optional(),
@@ -59,7 +57,7 @@ export const AuthUserSchema = z.object({
   rejectionReason: z.string().optional(),
 });
 
-export const LoginRequestSchema = z.object({ email: emailSchema, password: LoginPasswordSchema });
+export const LoginRequestSchema = z.object({ phone: phoneSchema, password: LoginPasswordSchema });
 export const LoginResponseSchema = z.object({
   accessToken: z.string().min(1),
   expiresInSeconds: z.number().int().positive(),
@@ -67,7 +65,6 @@ export const LoginResponseSchema = z.object({
 });
 export const StudentRegistrationRequestSchema = z.object({
   name: z.string().trim().min(1).max(255),
-  email: emailSchema,
   phone: phoneSchema,
   parentPhone: phoneSchema,
   password: AuthPasswordSchema,
@@ -80,7 +77,6 @@ export const StudentRegistrationResponseSchema = z.object({
 });
 export const TeacherRegistrationRequestSchema = z.object({
   name: z.string().trim().min(1).max(255),
-  email: emailSchema,
   phone: phoneSchema,
   password: AuthPasswordSchema,
   bio: z.string().trim().min(1).max(1000, "bio"),
@@ -93,11 +89,9 @@ export const TeacherRegistrationResponseSchema = z.object({
   applicationStatus: TeacherApplicationStatusSchema,
   emailVerificationRequired: z.boolean(),
 });
-export const EmailCodeRequestSchema = z.object({ email: emailSchema, code: otpSchema });
-export const ResendCodeRequestSchema = z.object({ email: emailSchema });
-export const ForgotPasswordRequestSchema = z.object({ email: emailSchema });
+export const ForgotPasswordRequestSchema = z.object({ phone: phoneSchema });
 export const ResetPasswordRequestSchema = z.object({
-  email: emailSchema,
+  phone: phoneSchema,
   code: otpSchema,
   password: AuthPasswordSchema,
 });

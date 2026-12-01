@@ -6,7 +6,7 @@ import { renderHook } from "../../../shared/testing/render-hook";
 import { useAuthForm } from "./useAuthForm";
 
 function useFormState() {
-  const form = useForm<{ email: string }>();
+  const form = useForm<{ phone: string }>();
   return { form, state: useAuthForm(form.setError) };
 }
 
@@ -26,10 +26,10 @@ describe("useAuthForm", () => {
       code: "VALIDATION_ERROR",
       status: 400,
       message_key: "errors:requestFailed",
-      details: { email: "invalid" },
+      details: { phone: "invalid" },
     });
     act(() => hook.result.state.onFailure(error));
     expect(hook.result.state.errorKey).toBe("errors:auth.VALIDATION_ERROR");
-    expect(hook.result.form.getFieldState("email").error?.message).toBe("errors:fieldInvalid");
+    expect(hook.result.form.getFieldState("phone").error?.message).toBe("errors:fieldInvalid");
   });
 });

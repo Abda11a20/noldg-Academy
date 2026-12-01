@@ -10,12 +10,10 @@ import {
   AuthUserSchema,
   DeviceChangeRequestSchema,
   DeviceChangeResponseSchema,
-  EmailCodeRequestSchema,
   ForgotPasswordRequestSchema,
   LoginRequestSchema,
   LoginResponseSchema,
   LogoutResponseSchema,
-  ResendCodeRequestSchema,
   ResetPasswordRequestSchema,
   StudentRegistrationRequestSchema,
   StudentRegistrationResponseSchema,
@@ -44,7 +42,6 @@ import {
 const AccessTokenResponseSchema = z.object({ accessToken: z.string().min(1) });
 const LegacyStudentRegistrationRequestSchema = StudentRegistrationRequestSchema.pick({
   name: true,
-  email: true,
   phone: true,
   password: true,
 });
@@ -54,16 +51,15 @@ function safeParse<T>(schema: z.ZodType<T>, value: unknown): T {
   return schema.parse(value);
 }
 
-function createTeacherBody(input: TeacherRegistrationRequest, includeTerms: boolean): FormData {
+function createTeacherBody(input: TeacherRegistrationRequest): FormData {
   const form = new FormData();
   form.set("name", input.name);
-  form.set("email", input.email);
   form.set("phone", input.phone);
   form.set("password", input.password);
   form.set("bio", input.bio);
   form.set("offerings", JSON.stringify(input.offerings));
   if (input.image) form.set("image", input.image);
-  if (includeTerms) form.set("acceptTerms", String(input.acceptTerms));
+  form.set("acceptTerms", String(input.acceptTerms));
   return form;
 }
 
@@ -76,7 +72,7 @@ async function postLiveStudentRegistration(path: string, body: unknown) {
   }
 }
 
-/** Logs in against the target or legacy auth route and stores the returned access token. */
+/** Logs in with phone + password and stores the returned access token. */
 export async function login(input: LoginRequest): Promise<LoginResponse> {
   const values = safeParse(LoginRequestSchema, input);
   if (apiMode === "mock") {
@@ -90,7 +86,7 @@ export async function login(input: LoginRequest): Promise<LoginResponse> {
   try {
     const result = await request("/auth/login", LegacyLoginResponseSchema, {
       method: "POST",
-      body: { email: values.email, password: values.password },
+      body: { phone: values.phone, password: values.password },
     });
     const accessToken = result.accessToken ?? result.token ?? "";
     tokenStore.setSession({ accessToken });
@@ -106,7 +102,7 @@ export async function login(input: LoginRequest): Promise<LoginResponse> {
   }
 }
 
-/** Registers a student with the full target fields; the legacy adapter drops unsupported fields. */
+/** Registers an auto-verified student using phone, parent phone, study track, and terms acceptance. */
 export async function registerStudent(
   input: StudentRegistrationRequest | LegacyStudentRegistrationRequest,
 ) {
@@ -124,60 +120,32 @@ export async function registerStudent(
   });
 }
 
-/** Submits teacher details and offerings as multipart data for both API contracts. */
+/** Submits phone-based teacher details, photo, terms acceptance, and offerings as multipart data. */
 export async function registerTeacher(input: TeacherRegistrationRequest) {
   const values = safeParse(TeacherRegistrationRequestSchema, input);
   if (apiMode === "mock") {
     return request("/auth/register/teacher", TeacherRegistrationResponseSchema, {
       method: "POST",
-      body: createTeacherBody(values, true),
+      body: createTeacherBody(values),
     });
   }
   try {
     const result = await request("/teachers/signup", LegacyTeacherSignupResponseSchema, {
       method: "POST",
-      body: createTeacherBody(values, false),
+      body: createTeacherBody(values),
     });
     return TeacherRegistrationResponseSchema.parse({
       userId: result.data.user.id ?? result.data.user._id,
       applicationStatus: result.data.application.approvalStatus,
-      emailVerificationRequired: false,
+      emailVerificationRequired: result.emailVerificationRequired ?? false,
     });
   } catch (error) {
     throw adaptCurrentAuthError(error, "register");
   }
 }
 
-/** Verifies a six-digit email code when the selected backend supports email OTP. */
-export async function verifyEmail(input: { email: string; code: string }) {
-  const values = safeParse(EmailCodeRequestSchema, input);
-  if (!capabilities.emailOtp) throw createCapabilityError("emailOtp");
-  try {
-    return await request("/auth/verify-email", AuthMessageResponseSchema, {
-      method: "POST",
-      body: values,
-    });
-  } catch (error) {
-    throw apiMode === "live" ? adaptCurrentAuthError(error, "verify") : error;
-  }
-}
-
-/** Requests another email verification code when the backend supports OTP. */
-export async function resendCode(input: { email: string }) {
-  const values = safeParse(ResendCodeRequestSchema, input);
-  if (!capabilities.emailOtp) throw createCapabilityError("emailOtp");
-  try {
-    return await request("/auth/resend-code", AuthMessageResponseSchema, {
-      method: "POST",
-      body: values,
-    });
-  } catch (error) {
-    throw apiMode === "live" ? adaptCurrentAuthError(error, "verify") : error;
-  }
-}
-
-/** Starts password recovery using the target email-based request. */
-export async function forgotPassword(input: { email: string }) {
+/** Starts WhatsApp password recovery using the account's registered phone number. */
+export async function forgotPassword(input: { phone: string }) {
   const values = safeParse(ForgotPasswordRequestSchema, input);
   try {
     return await request("/auth/forgot-password", AuthMessageResponseSchema, {
@@ -189,8 +157,8 @@ export async function forgotPassword(input: { email: string }) {
   }
 }
 
-/** Resets a password with an email recovery code without persisting either value. */
-export async function resetPassword(input: { email: string; code: string; password: string }) {
+/** Resets a password with a WhatsApp recovery code without persisting credentials. */
+export async function resetPassword(input: { phone: string; code: string; password: string }) {
   const values = safeParse(ResetPasswordRequestSchema, input);
   try {
     return await request("/auth/reset-password", AuthMessageResponseSchema, {
@@ -224,13 +192,13 @@ export async function logout(): Promise<void> {
   }
 }
 
-/** Reads the normalized current user, adapting the legacy profile and teacher application. */
+/** Reads the normalized current user, adapting the profile envelope and teacher application status. */
 export async function getMe(): Promise<AuthUser> {
   if (apiMode === "mock") {
     return request("/auth/me", AuthUserSchema, { preserveSessionOnUnauthorized: true });
   }
   try {
-    const profile = await request("/auth/", LegacyProfileResponseSchema, {
+    const profile = await request("/auth/me", LegacyProfileResponseSchema, {
       preserveSessionOnUnauthorized: true,
     });
     let application: unknown;
@@ -285,7 +253,7 @@ export async function createDeviceChangeRequest(input: { reason?: string }) {
   });
 }
 
-/** Reads the signed-in user's device transfer request when the backend supports it. */
+/** Reads the signed-in or blocked user's device transfer request when supported. */
 export async function getMyDeviceChangeRequest() {
   if (!capabilities.deviceChangeRequest) throw createCapabilityError("deviceChangeRequest");
   return request("/devices/change-requests/me", DeviceChangeResponseSchema);

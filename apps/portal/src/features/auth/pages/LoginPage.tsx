@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useLocation, useSearchParams } from "react-router";
-import { Button, Link, PasswordField, Stack, TextField } from "@noldg/ui";
+import { Button, Link, PasswordField, Stack, TextField } from "@noldg/ui/shell";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
 import { AuthPanel } from "../components/AuthPanel";
 import { useLoginForm } from "../hooks/useLoginForm";

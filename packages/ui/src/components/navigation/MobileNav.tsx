@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Dialog as Primitive } from "radix-ui";
+import * as Primitive from "radix-ui/dialog";
 import type { NavItemProps } from "./NavItem";
 import { Sidebar } from "./Sidebar";
 import { Button } from "../button/Button";

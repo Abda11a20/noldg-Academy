@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { Switch as RadixSwitch } from "radix-ui";
+import * as RadixSwitch from "radix-ui/switch";
 export interface SwitchProps {
   id: string;
   label: string;

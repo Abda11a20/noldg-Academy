@@ -1,4 +1,4 @@
-import { Toast as Primitive } from "radix-ui";
+import * as Primitive from "radix-ui/toast";
 import { Button } from "../button/Button";
 import type { ToastInput } from "./ToastProvider";
 import { TOAST_DURATION_MS } from "./toast-constants";

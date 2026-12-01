@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { RadioGroup as RadixRadioGroup } from "radix-ui";
+import * as RadixRadioGroup from "radix-ui/radio-group";
 import { Icon } from "../icon/Icon";
 import type { SelectOption } from "./Select";
 export interface RadioGroupProps {

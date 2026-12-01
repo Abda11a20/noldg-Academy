@@ -1,4 +1,4 @@
-import { Alert, Text } from "@noldg/ui";
+import { Alert, Text } from "@noldg/ui/shell";
 import { useTranslation } from "react-i18next";
 
 export interface LoginNoticesProps {

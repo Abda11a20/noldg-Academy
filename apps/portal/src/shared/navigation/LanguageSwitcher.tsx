@@ -1,4 +1,4 @@
-import { Button } from "@noldg/ui";
+import { Button } from "@noldg/ui/shell";
 import { useLanguageSwitcher } from "../i18n/useLanguageSwitcher";
 
 /** Switches between Arabic and English using the accessible shared button. */

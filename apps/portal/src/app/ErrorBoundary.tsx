@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { Button } from "@noldg/ui";
+import { Button } from "@noldg/ui/shell";
 import i18n from "../shared/i18n";
 
 interface ErrorBoundaryProps {

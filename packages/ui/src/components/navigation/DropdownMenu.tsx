@@ -1,4 +1,4 @@
-import { DropdownMenu as Primitive } from "radix-ui";
+import * as Primitive from "radix-ui/dropdown-menu";
 import type { ReactNode } from "react";
 import { useUiContext } from "../../providers/UiProvider";
 

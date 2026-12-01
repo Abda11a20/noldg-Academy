@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { Dialog as Primitive } from "radix-ui";
+import * as Primitive from "radix-ui/dialog";
 import { Button } from "../button/Button";
 
 export interface DialogProps {

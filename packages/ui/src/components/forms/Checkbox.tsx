@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { Checkbox as RadixCheckbox } from "radix-ui";
+import * as RadixCheckbox from "radix-ui/checkbox";
 import { Icon } from "../icon/Icon";
 export interface CheckboxProps {
   id: string;

@@ -7,7 +7,7 @@ import {
   type MouseEventHandler,
   type ReactNode,
 } from "react";
-import { Direction } from "radix-ui";
+import * as Direction from "radix-ui/direction";
 import type { IconDirection } from "../icons";
 
 /** Props accepted by the router link component supplied by the portal. */

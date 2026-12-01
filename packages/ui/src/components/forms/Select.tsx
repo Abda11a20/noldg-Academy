@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { Select as RadixSelect } from "radix-ui";
+import * as RadixSelect from "radix-ui/select";
 import { Icon } from "../icon/Icon";
 import { Field } from "./Field";
 export interface SelectOption {

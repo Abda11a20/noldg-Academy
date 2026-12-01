@@ -1,6 +1,6 @@
 import { Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
-import { AppShell, Topbar } from "@noldg/ui";
+import { AppShell, Topbar } from "@noldg/ui/shell";
 import { DeferredMobileAccountMenu } from "../../shared/navigation/DeferredMobileAccountMenu";
 import { LanguageSwitcher } from "../../shared/navigation/LanguageSwitcher";
 

@@ -1,6 +1,6 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
-import { brand } from "@noldg/ui";
+import { brand } from "@noldg/ui/shell";
 import arCommon from "./locales/ar/common.json";
 import arErrors from "./locales/ar/errors.json";
 import arAuth from "./locales/ar/auth.json";

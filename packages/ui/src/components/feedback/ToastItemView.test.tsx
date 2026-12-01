@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { ToastItemView } from "./ToastItemView";
 import { UiProvider } from "../../providers/UiProvider";
 
-vi.mock("radix-ui", async () => {
+vi.mock("radix-ui/toast", async () => {
   const React = await import("react");
   const RootContext = React.createContext<(open: boolean) => void>(() => undefined);
   const Root = ({
@@ -48,8 +48,7 @@ vi.mock("radix-ui", async () => {
       },
     });
   };
-  const Direction = { Provider: ({ children }: { children: ReactNode }) => children };
-  return { Direction, Toast: { Root, Title, Description, Close } };
+  return { Root, Title, Description, Close };
 });
 
 it("only dismisses when the toast closes, not when it opens", () => {

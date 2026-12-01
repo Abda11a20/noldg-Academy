@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card, CardBody, Heading, Text } from "@noldg/ui";
+import { Card, CardBody, Heading, Text } from "@noldg/ui/shell";
 
 export interface AuthPanelProps {
   title: string;

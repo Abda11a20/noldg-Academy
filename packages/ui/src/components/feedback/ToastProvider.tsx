@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Toast as Primitive } from "radix-ui";
+import * as Primitive from "radix-ui/toast";
 import { useUiContext } from "../../providers/UiProvider";
 import { ToastItemView } from "./ToastItemView";
 import { MAX_TOASTS } from "./toast-constants";

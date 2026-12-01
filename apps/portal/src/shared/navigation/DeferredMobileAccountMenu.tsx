@@ -1,4 +1,4 @@
-import { Button } from "@noldg/ui";
+import { Button } from "@noldg/ui/shell";
 import { useTranslation } from "react-i18next";
 import type { MobileAccountMenuProps } from "./MobileAccountMenu";
 import { useDeferredMobileAccountMenu } from "./useDeferredMobileAccountMenu";

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@noldg/ui";
+import { Button } from "@noldg/ui/shell";
 import { ROUTE_PATHS } from "../shared/navigation/routes";
 
 /** Renders a generic route-level error message with safe recovery actions and no raw server details. */

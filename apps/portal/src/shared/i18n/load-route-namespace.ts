@@ -1,4 +1,5 @@
 import i18next from "./index";
+import { registerBeforeLanguageChange } from "./language-hooks";
 
 type SupportedLanguage = "ar" | "en";
 type ResourceLoader = () => Promise<{ default: Record<string, unknown> }>;
@@ -143,6 +144,8 @@ export async function loadActiveRouteNamespaces(language: SupportedLanguage): Pr
     [...loadedNamespaces].map((namespace) => loadNamespaceForLanguage(namespace, language)),
   );
 }
+
+registerBeforeLanguageChange(loadActiveRouteNamespaces);
 
 i18next.on("languageChanged", (nextLanguage) => {
   void loadActiveRouteNamespaces(resolveLanguage(nextLanguage));

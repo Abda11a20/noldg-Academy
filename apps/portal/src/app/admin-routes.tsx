@@ -1,28 +1,11 @@
 import type { RouteObject } from "react-router";
 import { ROUTE_PATHS } from "../shared/navigation/routes";
 import { RouteErrorPage } from "../pages/RouteErrorPage";
-import type { RouteNamespace } from "../shared/i18n/load-route-namespace";
+import { lazyRoute, lazyWithNamespace, RouteHydrateFallback } from "./route-helpers";
 
-function lazyWithNamespace(
-  namespace: RouteNamespace | readonly RouteNamespace[],
-  loadComponent: () => Promise<Pick<RouteObject, "Component">>,
-) {
-  return async () => {
-    await (await import("../shared/i18n/load-route-namespace")).loadRouteNamespace(namespace);
-    return loadComponent();
-  };
-}
-
-function RouteHydrateFallback() {
-  return <div className="min-h-screen bg-surface" aria-busy="true" />;
-}
-
-function lazyRoute(path: string, lazy: NonNullable<RouteObject["lazy"]>): RouteObject {
-  return { path, lazy, HydrateFallback: RouteHydrateFallback, errorElement: <RouteErrorPage /> };
-}
-
-/** Lazily loaded admin portal route tree. */
+/** Lazily discovered admin portal route subtree (`/admin/*`). */
 export const adminRouteObject: RouteObject = {
+  id: "admin-root",
   path: ROUTE_PATHS.admin,
   lazy: lazyWithNamespace("notifications", async () => ({
     Component: (await import("./layouts/AdminLayout")).AdminLayout,

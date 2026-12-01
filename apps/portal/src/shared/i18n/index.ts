@@ -58,6 +58,7 @@ declare module "i18next" {
       adminAccounts: typeof import("./locales/en/admin-accounts.json");
       teacherEarnings: typeof import("./locales/en/teacher-earnings.json");
       gallery: typeof import("./locales/en/gallery.json");
+      demo: typeof import("./locales/en/demo.json");
     };
     returnNull: false;
   }

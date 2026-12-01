@@ -1,14 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ComponentType, ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from "react";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { useDocumentLanguage } from "../shared/i18n/useDocumentLanguage";
 import { Link as RouterLink } from "react-router";
 import { UiProvider, type UiLinkProps } from "@noldg/ui/shell";
 import { useTranslation } from "react-i18next";
-import { useEffect } from "react";
 import { AUTH_LOGOUT_EVENT } from "@noldg/api/auth/events";
 import { AppError } from "@noldg/api/errors";
 import { clearAuthSession, initializeAuthSession } from "../shared/auth/auth-store";
+
+const DemoBanner =
+  import.meta.env.VITE_DEMO_MODE === "true"
+    ? lazy(() =>
+        import("../shared/demo/DemoBanner").then((module) => ({ default: module.DemoBanner })),
+      )
+    : null;
 
 function PortalRouterLink(props: UiLinkProps) {
   return <RouterLink {...props} />;
@@ -61,6 +67,11 @@ function PortalUiProvider({ children }: { children: ReactNode }) {
   const linkComponent: ComponentType<UiLinkProps> = PortalRouterLink;
   return (
     <UiProvider direction={direction} linkComponent={linkComponent}>
+      {DemoBanner ? (
+        <Suspense fallback={null}>
+          <DemoBanner />
+        </Suspense>
+      ) : null}
       {children}
     </UiProvider>
   );

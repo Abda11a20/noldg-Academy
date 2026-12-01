@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useSearchParams } from "react-router";
 import { Button, Link, PasswordField, Stack, TextField } from "@noldg/ui/shell";
@@ -8,6 +9,15 @@ import { sanitizeReturnTo } from "../utils/return-to";
 import { translateAuthMessage } from "../utils/translate-error";
 import { LoginNotices } from "../components/LoginNotices";
 import { fieldErrorProps } from "../utils/field-error-props";
+
+const DemoQuickLogin =
+  import.meta.env.VITE_DEMO_MODE === "true"
+    ? lazy(() =>
+        import("../components/DemoQuickLogin").then((module) => ({
+          default: module.DemoQuickLogin,
+        })),
+      )
+    : null;
 
 /** Renders the login form and localized links to account creation and recovery. */
 export function LoginPage() {
@@ -60,6 +70,11 @@ export function LoginPage() {
         <Link to={ROUTE_PATHS.forgotPassword}>{t("login.forgotLink")}</Link>
         <Link to={ROUTE_PATHS.register}>{t("login.registerLink")}</Link>
       </Stack>
+      {DemoQuickLogin ? (
+        <Suspense fallback={null}>
+          <DemoQuickLogin />
+        </Suspense>
+      ) : null}
     </AuthPanel>
   );
 }

@@ -30,6 +30,6 @@ module.exports = {
   options: {
     doNotFollow: { path: "(?:node_modules|\\.pnpm-store)" },
     exclude:
-      "(?:^|/)(?:referencebackend|node_modules|\\.pnpm-store|dist|dist-e2e|coverage|playwright-report|test-results)(?:/|$)",
+      "(?:^|/)(?:referencebackend|node_modules|\\.pnpm-store|dist|dist-e2e|dist-demo|coverage|playwright-report|test-results)(?:/|$)",
   },
 };

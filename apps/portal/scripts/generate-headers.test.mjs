@@ -51,6 +51,44 @@ test("generates the SPA fallback _redirects rule", () => {
   assert.equal(createRedirects(), "/* /index.html 200\n");
 });
 
+test("derives the Sentry ingest origin from VITE_SENTRY_DSN into connect-src and rejects invalid DSNs", () => {
+  const withSentry = createHeaders(
+    "https://api.example.test",
+    "https://uploads.example.test",
+    "https://images.example.test",
+    undefined,
+    "https://publicKey123@o456.ingest.us.sentry.io/789",
+  );
+  assert.match(
+    withSentry,
+    /connect-src 'self' https:\/\/api\.example\.test https:\/\/uploads\.example\.test https:\/\/o456\.ingest\.us\.sentry\.io;/,
+  );
+  assert.doesNotMatch(withSentry, /publicKey123|\/789/u);
+
+  assert.throws(
+    () =>
+      createHeaders(
+        "https://api.example.test",
+        "https://uploads.example.test",
+        "https://images.example.test",
+        undefined,
+        "http://publicKey@o456.ingest.us.sentry.io/789",
+      ),
+    /VITE_SENTRY_DSN must use HTTPS/,
+  );
+  assert.throws(
+    () =>
+      createHeaders(
+        "https://api.example.test",
+        "https://uploads.example.test",
+        "https://images.example.test",
+        undefined,
+        "not-a-valid-dsn",
+      ),
+    /VITE_SENTRY_DSN must be a valid HTTPS URL/,
+  );
+});
+
 test("merges optional VITE_MEDIA_ORIGINS into media-src and rejects non-HTTPS values", () => {
   const headers = createHeaders(
     "https://api.example.test",

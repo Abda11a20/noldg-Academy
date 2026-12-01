@@ -40,6 +40,20 @@ function parseHttpsOrigins(value, envName, { rejectWildcards = false } = {}) {
   });
 }
 
+function parseSentryOrigin(dsnValue) {
+  if (typeof dsnValue !== "string" || dsnValue.trim().length === 0) return null;
+  let parsed;
+  try {
+    parsed = new globalThis.URL(dsnValue.trim());
+  } catch {
+    throw new Error("VITE_SENTRY_DSN must be a valid HTTPS URL when set.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("VITE_SENTRY_DSN must use HTTPS in production builds.");
+  }
+  return parsed.origin;
+}
+
 /** Creates the SPA fallback redirects file for static hosts such as Cloudflare Pages. */
 export function createRedirects() {
   return "/* /index.html 200\n";
@@ -50,8 +64,15 @@ export function createRedirects() {
  * @param uploadOriginsValue Comma-separated HTTPS upload origins.
  * @param imageOriginsValue Comma-separated HTTPS image origins.
  * @param mediaOriginsValue Optional comma-separated HTTPS media playback origins.
+ * @param sentryDsnValue Optional public Sentry DSN whose HTTPS ingest origin is added to connect-src.
  */
-export function createHeaders(apiOrigin, uploadOriginsValue, imageOriginsValue, mediaOriginsValue) {
+export function createHeaders(
+  apiOrigin,
+  uploadOriginsValue,
+  imageOriginsValue,
+  mediaOriginsValue,
+  sentryDsnValue,
+) {
   if (typeof apiOrigin !== "string" || apiOrigin.length === 0) {
     throw new Error("VITE_API_ORIGIN is required for a production build.");
   }
@@ -70,13 +91,20 @@ export function createHeaders(apiOrigin, uploadOriginsValue, imageOriginsValue, 
     typeof mediaOriginsValue === "string" && mediaOriginsValue.trim().length > 0
       ? parseHttpsOrigins(mediaOriginsValue, "VITE_MEDIA_ORIGINS")
       : [];
+  const sentryOrigin = parseSentryOrigin(sentryDsnValue);
 
-  const uploadSources = parsedUploadOrigins.join(" ");
+  const connectSources = [
+    ...new Set([
+      parsedOrigin.origin,
+      ...parsedUploadOrigins,
+      ...(sentryOrigin ? [sentryOrigin] : []),
+    ]),
+  ].join(" ");
   const imageSources = parsedImageOrigins.join(" ");
   const mediaSources = [...new Set([...parsedUploadOrigins, ...parsedMediaOrigins])].join(" ");
   return [
     "/*",
-    `  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: ${imageSources}; font-src 'self'; connect-src 'self' ${parsedOrigin.origin} ${uploadSources}; media-src 'self' ${mediaSources}; worker-src 'self'; upgrade-insecure-requests`,
+    `  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: ${imageSources}; font-src 'self'; connect-src 'self' ${connectSources}; media-src 'self' ${mediaSources}; worker-src 'self'; upgrade-insecure-requests`,
     COMMON_SECURITY_HEADERS,
     "",
     CACHE_RULES,
@@ -108,6 +136,7 @@ if (globalThis.process.argv[1] === fileURLToPath(import.meta.url)) {
         globalThis.process.env.VITE_UPLOAD_ORIGINS,
         globalThis.process.env.VITE_IMAGE_ORIGINS,
         globalThis.process.env.VITE_MEDIA_ORIGINS,
+        globalThis.process.env.VITE_SENTRY_DSN,
       );
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(resolve(outputDirectory, "_headers"), headers, "utf8");

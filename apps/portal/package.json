@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/generate-headers.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "node scripts/run-e2e.mjs"

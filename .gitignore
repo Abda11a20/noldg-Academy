@@ -8,6 +8,7 @@ node_modules/
 .pnpm-store/
 dist/
 dist-e2e/
+dist-demo/
 coverage/
 .turbo/
 .env

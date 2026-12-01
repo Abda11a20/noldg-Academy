@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createHeaders } from "./generate-headers.mjs";
+import { createDemoHeaders, createHeaders, createRedirects } from "./generate-headers.mjs";
 
 test("uses configured API and upload origins in the CSP connect-src and media-src directives", () => {
   const headers = createHeaders(
@@ -22,6 +22,33 @@ test("uses configured API and upload origins in the CSP connect-src and media-sr
   );
   assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
   assert.doesNotMatch(headers, /res\.cloudinary\.com/u);
+  assert.doesNotMatch(headers, /X-Robots-Tag:/u);
+});
+
+test("includes immutable asset caching and non-cached index.html rules in production headers", () => {
+  const headers = createHeaders(
+    "https://api.example.test",
+    "https://uploads.example.test",
+    "https://images.example.test",
+  );
+  assert.match(headers, /\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(headers, /\/index\.html\n {2}Cache-Control: no-cache, no-store, must-revalidate/);
+  assert.match(headers, /\n\/\n {2}Cache-Control: no-cache, no-store, must-revalidate/);
+});
+
+test("generates demo headers with noindex, cache rules, and zero external API, upload, or image origins", () => {
+  const headers = createDemoHeaders();
+  assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
+  assert.match(headers, /connect-src 'self';/);
+  assert.match(headers, /img-src 'self' data: blob:;/);
+  assert.match(headers, /media-src 'self' blob:;/);
+  assert.doesNotMatch(headers, /https?:\/\//u);
+  assert.match(headers, /\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(headers, /\/index\.html\n {2}Cache-Control: no-cache, no-store, must-revalidate/);
+});
+
+test("generates the SPA fallback _redirects rule", () => {
+  assert.equal(createRedirects(), "/* /index.html 200\n");
 });
 
 test("merges optional VITE_MEDIA_ORIGINS into media-src and rejects non-HTTPS values", () => {

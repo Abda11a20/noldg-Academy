@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_MEDIA_ORIGINS?: string;
   readonly VITE_API_MODE?: "mock" | "live";
   readonly VITE_E2E_MOCKS?: CapabilityFlag;
+  readonly VITE_DEMO_MODE?: CapabilityFlag;
   readonly VITE_INCLUDE_UI_GALLERY?: CapabilityFlag;
   readonly VITE_AUTH_STORAGE?: "memory" | "session";
   readonly VITE_AUTH_HEADER_STRATEGY?: "target" | "legacy";

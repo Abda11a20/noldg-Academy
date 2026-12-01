@@ -2,7 +2,26 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const outputPath = resolve(dirname(fileURLToPath(import.meta.url)), "../dist/_headers");
+const scriptsDir = dirname(fileURLToPath(import.meta.url));
+const CACHE_RULES = [
+  "/assets/*",
+  "  Cache-Control: public, max-age=31536000, immutable",
+  "",
+  "/index.html",
+  "  Cache-Control: no-cache, no-store, must-revalidate",
+  "",
+  "/",
+  "  Cache-Control: no-cache, no-store, must-revalidate",
+].join("\n");
+
+const COMMON_SECURITY_HEADERS = [
+  "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+  "  X-Content-Type-Options: nosniff",
+  "  Referrer-Policy: strict-origin-when-cross-origin",
+  "  X-Frame-Options: DENY",
+  "  Cross-Origin-Opener-Policy: same-origin",
+  "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
+].join("\n");
 
 function parseHttpsOrigins(value, envName, { rejectWildcards = false } = {}) {
   if (typeof value !== "string" || value.trim().length === 0) {
@@ -21,7 +40,12 @@ function parseHttpsOrigins(value, envName, { rejectWildcards = false } = {}) {
   });
 }
 
-/** Creates static hosting headers with a restrictive CSP for the supplied API origin.
+/** Creates the SPA fallback redirects file for static hosts such as Cloudflare Pages. */
+export function createRedirects() {
+  return "/* /index.html 200\n";
+}
+
+/** Creates static hosting headers with a restrictive CSP and cache rules for production builds.
  * @param apiOrigin Public API origin; a path, query, or fragment is not accepted.
  * @param uploadOriginsValue Comma-separated HTTPS upload origins.
  * @param imageOriginsValue Comma-separated HTTPS image origins.
@@ -50,16 +74,42 @@ export function createHeaders(apiOrigin, uploadOriginsValue, imageOriginsValue, 
   const uploadSources = parsedUploadOrigins.join(" ");
   const imageSources = parsedImageOrigins.join(" ");
   const mediaSources = [...new Set([...parsedUploadOrigins, ...parsedMediaOrigins])].join(" ");
-  return `/*\n  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: ${imageSources}; font-src 'self'; connect-src 'self' ${parsedOrigin.origin} ${uploadSources}; media-src 'self' ${mediaSources}; worker-src 'self'; upgrade-insecure-requests\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Cross-Origin-Opener-Policy: same-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`;
+  return [
+    "/*",
+    `  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: ${imageSources}; font-src 'self'; connect-src 'self' ${parsedOrigin.origin} ${uploadSources}; media-src 'self' ${mediaSources}; worker-src 'self'; upgrade-insecure-requests`,
+    COMMON_SECURITY_HEADERS,
+    "",
+    CACHE_RULES,
+    "",
+  ].join("\n");
+}
+
+/** Creates static hosting headers for the demo build: noindex, cache rules, and zero external origins. */
+export function createDemoHeaders() {
+  return [
+    "/*",
+    "  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; upgrade-insecure-requests",
+    "  X-Robots-Tag: noindex, nofollow",
+    COMMON_SECURITY_HEADERS,
+    "",
+    CACHE_RULES,
+    "",
+  ].join("\n");
 }
 
 if (globalThis.process.argv[1] === fileURLToPath(import.meta.url)) {
-  const headers = createHeaders(
-    globalThis.process.env.VITE_API_ORIGIN,
-    globalThis.process.env.VITE_UPLOAD_ORIGINS,
-    globalThis.process.env.VITE_IMAGE_ORIGINS,
-    globalThis.process.env.VITE_MEDIA_ORIGINS,
-  );
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, headers, "utf8");
+  const isDemo =
+    globalThis.process.argv.includes("--demo") || globalThis.process.env.VITE_DEMO_MODE === "true";
+  const outputDirectory = resolve(scriptsDir, isDemo ? "../dist-demo" : "../dist");
+  const headers = isDemo
+    ? createDemoHeaders()
+    : createHeaders(
+        globalThis.process.env.VITE_API_ORIGIN,
+        globalThis.process.env.VITE_UPLOAD_ORIGINS,
+        globalThis.process.env.VITE_IMAGE_ORIGINS,
+        globalThis.process.env.VITE_MEDIA_ORIGINS,
+      );
+  await mkdir(outputDirectory, { recursive: true });
+  await writeFile(resolve(outputDirectory, "_headers"), headers, "utf8");
+  await writeFile(resolve(outputDirectory, "_redirects"), createRedirects(), "utf8");
 }

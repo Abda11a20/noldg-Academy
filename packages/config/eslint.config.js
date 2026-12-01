@@ -25,6 +25,7 @@ const projectIgnores = [
   "**/.vite/**",
   "**/dist/**",
   "**/dist-e2e/**",
+  "**/dist-demo/**",
   "**/coverage/**",
   "**/playwright-report/**",
   "**/test-results/**",

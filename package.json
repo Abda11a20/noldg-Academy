@@ -12,6 +12,7 @@
     "prepare": "husky",
     "dev": "pnpm --filter @noldg/portal dev",
     "build": "turbo run build",
+    "build:demo": "pnpm --filter @noldg/portal build:demo",
     "lint": "eslint . --max-warnings 0 --ignore-pattern \"tools/lint-fixtures/**\"",
     "lint:rules": "node tools/lint-fixtures/verify.mjs",
     "typecheck": "turbo run typecheck",

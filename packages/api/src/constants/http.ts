@@ -1,6 +1,11 @@
 function resolveApiBaseUrl(): string {
   const configured = import.meta.env.VITE_API_BASE_URL;
-  if (configured) return configured;
+  if (configured) {
+    if (configured.startsWith("/") && typeof window !== "undefined") {
+      return `${window.location.origin.replace(/\/$/, "")}${configured}`;
+    }
+    return configured;
+  }
   const origin = import.meta.env.VITE_API_ORIGIN;
   if (origin) return `${origin.replace(/\/$/, "")}/api`;
   return "http://localhost:3000/api";

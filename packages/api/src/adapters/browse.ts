@@ -130,6 +130,8 @@ function normalizeLiveList(
   requestedPageSize: number,
 ): ReturnType<typeof BrowseTeacherListSchema.parse> {
   const source = record(payload);
+  const direct = BrowseTeacherListSchema.safeParse(source);
+  if (direct.success) return direct.data;
   const ratingsById = readRatingsById(source.items);
   const items = readLiveItems(source.data, ratingsById);
   const pagination = readPagination(source.pagination);
@@ -178,13 +180,15 @@ function readPagination(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-/** Adapts a legacy public profile and leaves unsupported student course previews empty. */
+/** Adapts a teacher detail response, accepting target courses/canRate or legacy profiles. */
 export function adaptBrowseTeacherDetail(value: unknown, mode: "mock" | "live") {
   if (mode === "mock") {
     const parsed = BrowseTeacherDetailSchema.safeParse(value);
     if (parsed.success) return parsed.data;
     throwInvalidResponse(parsed.error.issues);
   }
+  const direct = BrowseTeacherDetailSchema.safeParse(value);
+  if (direct.success) return direct.data;
   const source = record(unwrap(value));
   const teacher = mapLiveTeacher(source);
   const parsed = BrowseTeacherDetailSchema.safeParse({

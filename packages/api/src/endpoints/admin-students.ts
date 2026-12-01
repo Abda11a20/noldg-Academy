@@ -1,4 +1,3 @@
-import { apiMode } from "../mocks/mode";
 import { capabilities } from "../config/capabilities";
 import { request } from "../http/client";
 import { createCapabilityError } from "../adapters/auth/errors";
@@ -23,13 +22,7 @@ import {
   type RejectDeviceChangeInput,
   type UpdateStudentStatusInput,
 } from "../contracts/account";
-import {
-  adaptAccountError,
-  adaptLiveAdminUsersToStudents,
-  adaptLiveUserToStudentDetail,
-  LegacyAdminUsersWireSchema,
-  LegacyProfileUpdateWireSchema,
-} from "../adapters/account";
+import { adaptAccountError } from "../adapters/account";
 import { z } from "zod";
 
 const UpdateStatusResponseSchema = z
@@ -65,24 +58,14 @@ export async function listAdminStudents(
 ): Promise<AdminStudentListResponse> {
   if (!capabilities.adminStudents) throw createCapabilityError("adminStudents");
   const qs = buildStudentQuery(query);
-  if (apiMode === "mock") {
-    return request(`/admin/students${qs}`, AdminStudentListResponseSchema);
-  }
-  const params = new URLSearchParams(qs.replace(/^\?/, ""));
-  params.set("role", "student");
-  const raw = await request(`/users?${params.toString()}`, LegacyAdminUsersWireSchema);
-  return adaptLiveAdminUsersToStudents(raw);
+  return request(`/admin/students${qs}`, AdminStudentListResponseSchema);
 }
 
 /** Loads a single student's admin detail (profile, track, devices, order counts). */
 export async function getAdminStudent(studentId: string): Promise<AdminStudentDetail> {
   if (!capabilities.adminStudents) throw createCapabilityError("adminStudents");
   const id = encodeURIComponent(studentId);
-  if (apiMode === "mock") {
-    return request(`/admin/students/${id}`, AdminStudentDetailSchema);
-  }
-  const raw = await request(`/users/${id}`, LegacyProfileUpdateWireSchema);
-  return adaptLiveUserToStudentDetail(raw);
+  return request(`/admin/students/${id}`, AdminStudentDetailSchema);
 }
 
 /** Suspends or reactivates a student account with an audit reason via `PATCH /users/:id/status`. */

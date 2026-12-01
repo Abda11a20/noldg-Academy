@@ -37,15 +37,17 @@ function buildTeacherQuery(input: BrowseTeacherQuery): string {
   return query.toString();
 }
 
-/** Loads a paginated teacher browse list; live mode sends only filters currently supported. */
+/** Loads a paginated teacher browse list with server filters and student track isolation. */
 export async function listBrowseTeachers(
   input?: Partial<BrowseTeacherQuery>,
   signal?: AbortSignal,
 ) {
   const query = BrowseTeacherQuerySchema.parse({ ...DEFAULT_BROWSE_QUERY, ...input });
-  const page =
-    apiMode === "live" ? `page=${query.page}&limit=${query.pageSize}` : buildTeacherQuery(query);
-  const payload = await request(`teachers?${page}`, unknownResponseSchema, {
+  const queryString =
+    apiMode === "live" && !capabilities.teacherBrowseFilters
+      ? `page=${query.page}&limit=${query.pageSize}`
+      : buildTeacherQuery(query);
+  const payload = await request(`teachers?${queryString}`, unknownResponseSchema, {
     ...(signal ? { signal } : {}),
   });
   const adapted = adaptBrowseTeacherList(payload, apiMode, query.page, query.pageSize);

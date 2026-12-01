@@ -3,12 +3,8 @@ import { AppError } from "../errors/app-error";
 import { adaptLegacyUser } from "./auth/legacy";
 import type { AuthUser } from "../contracts/auth";
 import {
-  AdminStudentDetailSchema,
-  AdminStudentListResponseSchema,
   MyDevicesResponseSchema,
   TeacherProfileResponseSchema,
-  type AdminStudentDetail,
-  type AdminStudentListResponse,
   type MyDevicesResponse,
   type TeacherProfileResponse,
   type UpdateProfileInput,
@@ -49,6 +45,7 @@ export const LegacyTeacherProfileWireSchema = z
     bio: z.string().optional(),
     avatarUrl: z.string().optional(),
     imageUrl: z.string().optional(),
+    profileImage: z.object({ url: z.string().optional() }).passthrough().nullable().optional(),
     image: z.object({ secure_url: z.string().optional() }).passthrough().nullable().optional(),
     data: z
       .object({
@@ -57,6 +54,7 @@ export const LegacyTeacherProfileWireSchema = z
         bio: z.string().optional(),
         avatarUrl: z.string().optional(),
         imageUrl: z.string().optional(),
+        profileImage: z.object({ url: z.string().optional() }).passthrough().nullable().optional(),
         image: z.object({ secure_url: z.string().optional() }).passthrough().nullable().optional(),
         user: z
           .object({ name: z.string().optional(), phone: z.string().optional() })
@@ -73,35 +71,6 @@ export const LegacyTeacherProfileWireSchema = z
           })
           .passthrough()
           .optional(),
-      })
-      .passthrough()
-      .optional(),
-  })
-  .passthrough();
-
-const LegacyAdminUserItemSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    phone: z.string().min(1),
-    parentPhone: z.string().nullable().optional(),
-    status: z.enum(["active", "suspended"]).default("active"),
-    createdAt: z.string().default("2026-01-01T00:00:00.000Z"),
-  })
-  .passthrough();
-
-export const LegacyAdminUsersWireSchema = z
-  .object({
-    items: z.array(LegacyAdminUserItemSchema).optional(),
-    data: z.array(LegacyAdminUserItemSchema).optional(),
-    page: z.number().int().positive().optional(),
-    pageSize: z.number().int().positive().optional(),
-    total: z.number().int().nonnegative().optional(),
-    pagination: z
-      .object({
-        page: z.number().int().positive().optional(),
-        limit: z.number().int().positive().optional(),
-        total: z.number().int().nonnegative().optional(),
       })
       .passthrough()
       .optional(),
@@ -177,10 +146,6 @@ export function adaptLiveDevicesResponse(value: unknown): MyDevicesResponse {
   });
 }
 
-function pickFirstNumber(...values: Array<number | undefined>): number {
-  return values.find((value): value is number => typeof value === "number") ?? 0;
-}
-
 function extractTeacherAvatar(
   raw: z.infer<typeof LegacyTeacherProfileWireSchema>,
 ): string | undefined {
@@ -188,8 +153,10 @@ function extractTeacherAvatar(
   const profileImage = inner?.profile?.image?.secure_url;
   return pickFirstString(
     profileImage,
+    inner?.profileImage?.url,
     inner?.avatarUrl,
     inner?.imageUrl,
+    raw.profileImage?.url,
     raw.avatarUrl,
     raw.imageUrl,
   );
@@ -212,49 +179,6 @@ export function adaptLiveTeacherProfileResponse(value: unknown): TeacherProfileR
     if (entry) result[key] = entry;
   }
   return TeacherProfileResponseSchema.parse(result);
-}
-
-function adaptLegacyAdminStudentRow(row: z.infer<typeof LegacyAdminUserItemSchema>) {
-  return {
-    id: row.id,
-    name: row.name,
-    phone: row.phone,
-    ...(row.parentPhone ? { parentPhone: row.parentPhone } : {}),
-    status: row.status,
-    track: null,
-    deviceCount: 0,
-    createdAt: row.createdAt,
-  };
-}
-
-/** Adapts legacy `GET /users?role=student` records when admin student listing is enabled. */
-export function adaptLiveAdminUsersToStudents(value: unknown): AdminStudentListResponse {
-  const raw = LegacyAdminUsersWireSchema.parse(value);
-  const rows = raw.items ?? raw.data ?? [];
-  const paging = raw.pagination ?? {};
-  return AdminStudentListResponseSchema.parse({
-    items: rows.map(adaptLegacyAdminStudentRow),
-    page: pickFirstNumber(raw.page, paging.page, 1),
-    pageSize: pickFirstNumber(raw.pageSize, paging.limit, 20),
-    total: pickFirstNumber(raw.total, paging.total, rows.length),
-  });
-}
-
-/** Adapts a legacy `GET /users/:userId` record into an `AdminStudentDetail` fallback. */
-export function adaptLiveUserToStudentDetail(value: unknown): AdminStudentDetail {
-  const wrapped = LegacyProfileUpdateWireSchema.parse(value);
-  const row = LegacyAdminUserItemSchema.parse(wrapped.data ?? wrapped.user ?? value);
-  return AdminStudentDetailSchema.parse({
-    id: row.id,
-    name: row.name,
-    phone: row.phone,
-    ...(row.parentPhone ? { parentPhone: row.parentPhone } : {}),
-    status: row.status,
-    track: null,
-    createdAt: row.createdAt,
-    devices: [],
-    orderCounts: { total: 0, completed: 0, pending: 0, rejected: 0 },
-  });
 }
 
 /** Preserves target F9 error codes and maps known legacy status codes cleanly. */

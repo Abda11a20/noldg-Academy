@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 import { AppError } from "../errors/app-error";
 import {
   adaptAccountError,
-  adaptLiveAdminUsersToStudents,
   adaptLiveDevicesResponse,
   adaptLiveProfilePayload,
   adaptLiveProfileResponse,
   adaptLiveTeacherProfileResponse,
-  adaptLiveUserToStudentDetail,
   deriveDeviceLabel,
 } from "./account";
 
@@ -75,9 +73,25 @@ describe("account and device adapters", () => {
       bio: "Updated bio",
       avatarUrl: "https://res.cloudinary.com/demo/avatar.png",
     });
+
+    const teacherFromProfileImage = adaptLiveTeacherProfileResponse({
+      success: true,
+      data: {
+        name: "Nour",
+        phone: "01055556666",
+        bio: "Cloud bio",
+        profileImage: { url: "https://res.cloudinary.com/demo/profile-image.png" },
+      },
+    });
+    expect(teacherFromProfileImage).toEqual({
+      name: "Nour",
+      phone: "01055556666",
+      bio: "Cloud bio",
+      avatarUrl: "https://res.cloudinary.com/demo/profile-image.png",
+    });
   });
 
-  it("adapts legacy /users/devices and admin users list/detail responses", () => {
+  it("adapts legacy /users/devices responses", () => {
     const devices = adaptLiveDevicesResponse({
       success: true,
       limit: 1,
@@ -103,31 +117,6 @@ describe("account and device adapters", () => {
         },
       ],
     });
-
-    const students = adaptLiveAdminUsersToStudents({
-      data: [
-        {
-          id: "stu-1",
-          name: "Mona Ali",
-          phone: "01011112222",
-          status: "active",
-          createdAt: "2026-09-01T00:00:00.000Z",
-        },
-      ],
-      pagination: { page: 1, limit: 20, total: 1 },
-    });
-    expect(students.items[0]).toMatchObject({ id: "stu-1", deviceCount: 0, track: null });
-
-    const detail = adaptLiveUserToStudentDetail({
-      data: {
-        id: "stu-1",
-        name: "Mona Ali",
-        phone: "01011112222",
-        status: "active",
-      },
-    });
-    expect(detail.orderCounts.total).toBe(0);
-    expect(detail.devices).toEqual([]);
   });
 
   it("normalizes account error codes cleanly", () => {

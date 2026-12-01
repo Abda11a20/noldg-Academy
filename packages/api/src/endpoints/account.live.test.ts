@@ -115,6 +115,46 @@ function installLiveAccountHandlers(): void {
     http.post(`${API_BASE_URL}/admin/students/stu-1/devices/dev-1/revoke`, () =>
       HttpResponse.json({ success: true, revokedDeviceId: "dev-1" }),
     ),
+    http.get(`${API_BASE_URL}/admin/students`, () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: "live-stu-1",
+            name: "Live Student",
+            phone: "01011112222",
+            parentPhone: "01099998888",
+            status: "active",
+            track: { id: "tr-1", name: "1st Secondary" },
+            deviceCount: 1,
+            createdAt: "2026-10-01T00:00:00.000Z",
+          },
+        ],
+        page: 1,
+        pageSize: 20,
+        total: 1,
+      }),
+    ),
+    http.get(`${API_BASE_URL}/admin/students/live-stu-1`, () =>
+      HttpResponse.json({
+        id: "live-stu-1",
+        name: "Live Student",
+        phone: "01011112222",
+        parentPhone: "01099998888",
+        status: "active",
+        track: { id: "tr-1", name: "1st Secondary" },
+        createdAt: "2026-10-01T00:00:00.000Z",
+        devices: [
+          {
+            id: "live-dev-1",
+            label: "Chrome on Windows",
+            firstSeenAt: "2026-10-01T10:00:00.000Z",
+            lastSeenAt: "2026-11-30T08:00:00.000Z",
+            current: true,
+          },
+        ],
+        orderCounts: { total: 2, completed: 1, pending: 1, rejected: 0 },
+      }),
+    ),
   );
 }
 
@@ -159,51 +199,15 @@ describe("account and admin endpoints (live mode)", () => {
     ).toBe("rejected");
     await expect(liveAdmin.revokeAdminStudentDevice("stu-1", "dev-1")).resolves.toBeUndefined();
 
-    await expectErrorCode(liveAdmin.listAdminStudents(), "CAPABILITY_UNAVAILABLE");
-    await expectErrorCode(liveAdmin.getAdminStudent("stu-1"), "CAPABILITY_UNAVAILABLE");
+    const students = await liveAdmin.listAdminStudents({ page: 1, pageSize: 20 });
+    expect(students.items[0]?.track?.name).toBe("1st Secondary");
+    const studentDetail = await liveAdmin.getAdminStudent("live-stu-1");
+    expect(studentDetail.orderCounts.completed).toBe(1);
     liveTokenStore.clear();
     vi.unstubAllEnvs();
   });
 
-  it("adapts live GET /users and GET /users/:id when adminStudents override is enabled", async () => {
-    vi.resetModules();
-    vi.stubEnv("VITE_API_MODE", "live");
-    vi.stubEnv("VITE_ADMIN_CAP_STUDENTS", "true");
-    nodeServer.use(
-      http.get(`${API_BASE_URL}/users`, () =>
-        HttpResponse.json({
-          success: true,
-          data: [
-            {
-              id: "live-stu-1",
-              name: "Live Student",
-              phone: "01011112222",
-              status: "active",
-              createdAt: "2026-10-01T00:00:00.000Z",
-            },
-          ],
-          pagination: { page: 1, limit: 20, total: 1 },
-        }),
-      ),
-      http.get(`${API_BASE_URL}/users/live-stu-1`, () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            id: "live-stu-1",
-            name: "Live Student",
-            phone: "01011112222",
-            status: "active",
-            createdAt: "2026-10-01T00:00:00.000Z",
-          },
-        }),
-      ),
-    );
-    const liveAdmin = await import("./admin-students");
-    const list = await liveAdmin.listAdminStudents({ page: 1, pageSize: 20 });
-    expect(list.items[0]?.id).toBe("live-stu-1");
-    const detail = await liveAdmin.getAdminStudent("live-stu-1");
-    expect(detail.id).toBe("live-stu-1");
-
+  it("respects explicit capability disable overrides in live mode", async () => {
     vi.resetModules();
     vi.stubEnv("VITE_API_MODE", "live");
     vi.stubEnv("VITE_ACCOUNT_CAP_PROFILE_UPDATE", "false");
@@ -212,6 +216,7 @@ describe("account and admin endpoints (live mode)", () => {
     vi.stubEnv("VITE_ACCOUNT_CAP_DEVICES_ME", "false");
     vi.stubEnv("VITE_AUTH_CAP_DEVICE_CHANGE_REQUEST", "false");
     vi.stubEnv("VITE_ADMIN_CAP_DEVICE_REQUESTS", "false");
+    vi.stubEnv("VITE_ADMIN_CAP_STUDENTS", "false");
     vi.stubEnv("VITE_ADMIN_CAP_DEVICE_REVOKE", "false");
     const disabledAccount = await import("./account");
     const disabledAdmin = await import("./admin-students");
@@ -245,6 +250,8 @@ describe("account and admin endpoints (live mode)", () => {
       disabledAdmin.rejectAdminDeviceChangeRequest("dcr-1", { reason: "Nope" }),
       "CAPABILITY_UNAVAILABLE",
     );
+    await expectErrorCode(disabledAdmin.listAdminStudents(), "CAPABILITY_UNAVAILABLE");
+    await expectErrorCode(disabledAdmin.getAdminStudent("stu-1"), "CAPABILITY_UNAVAILABLE");
     await expectErrorCode(
       disabledAdmin.revokeAdminStudentDevice("stu-1", "dev-1"),
       "CAPABILITY_UNAVAILABLE",

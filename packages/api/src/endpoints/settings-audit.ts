@@ -109,9 +109,8 @@ export async function listAdminAccounts(
 export async function createAdminAccount(input: CreateAdminInput): Promise<AdminAccount> {
   if (!capabilities.adminAccounts) throw createCapabilityError("adminAccounts");
   const body = CreateAdminInputSchema.parse(input);
-  const path = apiMode === "live" ? "/users/admin" : "/admin/admins";
   try {
-    const raw = await request(path, unknownSchema, { method: "POST", body });
+    const raw = await request("/admin/admins", unknownSchema, { method: "POST", body });
     return adaptAdminAccount(raw);
   } catch (error) {
     throw adaptAdminAccountError(error);
@@ -125,10 +124,9 @@ export async function updateAdminAccountStatus(
 ): Promise<AdminAccount> {
   if (!capabilities.adminAccounts) throw createCapabilityError("adminAccounts");
   const body = UpdateAdminAccountStatusInputSchema.parse(input);
-  const path =
-    apiMode === "live"
-      ? `/users/${encodeURIComponent(adminId)}/status`
-      : `/admin/admins/${encodeURIComponent(adminId)}/status`;
-  const raw = await request(path, unknownSchema, { method: "PATCH", body });
+  const raw = await request(`/admin/admins/${encodeURIComponent(adminId)}/status`, unknownSchema, {
+    method: "PATCH",
+    body,
+  });
   return adaptAdminAccount(raw);
 }

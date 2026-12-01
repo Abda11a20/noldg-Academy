@@ -15,7 +15,6 @@ import {
 import { AcademicCatalogSchema, type AcademicCatalog, type AuthUser } from "../../contracts/auth";
 import type { ListUrlState } from "../../contracts/common";
 import { listPath, requireCapability } from "./common";
-import { listTrackSubjects, listTracks } from "./academic";
 
 const dataSchema = z.unknown();
 const LIVE_APPLICATION_PAGE_SIZE = 100;
@@ -124,27 +123,12 @@ export async function getMyTeacherApplication(
   return adaptTeacherApplication(unwrapAdminData(payload), apiMode, owner);
 }
 
-/** Loads tracks and their subjects for a signed-in teacher's offering editor.
- * @returns Catalog adapted from the authenticated legacy catalog endpoint.
+/** Loads active tracks and their active subjects for a signed-in teacher's offering editor.
+ * @returns Normalized academic catalog from the public catalog endpoint.
  */
 export async function getTeacherOfferingCatalog(): Promise<AcademicCatalog> {
   if (apiMode === "mock") return request("academic/catalog", AcademicCatalogSchema);
-  const state: ListUrlState = { page: 1, pageSize: 100, search: "", filters: {} };
-  const trackPage = await listTracks(state);
-  const tracks = await Promise.all(
-    trackPage.items.map(async (track) => ({
-      id: track.id,
-      name: track.name,
-      system: track.system,
-      stage: track.stage,
-      grade: track.grade,
-      subjects: await listTrackSubjects(track.id),
-    })),
-  );
-  return AcademicCatalogSchema.parse({
-    systems: [...new Set(tracks.map((track) => track.system))],
-    tracks,
-  });
+  return request("academic/public/catalog", AcademicCatalogSchema);
 }
 
 /** Approves or rejects an application, dropping unsupported live rejection reasons.

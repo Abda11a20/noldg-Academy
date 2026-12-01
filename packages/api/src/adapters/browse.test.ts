@@ -96,3 +96,68 @@ it("merges live teacher rating summaries from list items and detail responses", 
   );
   expect(detail).toMatchObject({ ratingAverage: 4.75, ratingCount: 12 });
 });
+
+it("accepts full target live teacher list and detail payloads with courses, pricing, and canRate", () => {
+  const targetTeacher = {
+    id: "teacher-live-1",
+    name: "Mr. Khaled",
+    photoUrl: "https://res.cloudinary.com/demo/image/upload/t1.jpg",
+    bioExcerpt: "Math specialist",
+    subjects: [{ id: "sub-1", name: "Mathematics" }],
+    ratingAverage: 4.9,
+    ratingCount: 10,
+    startingPrice: 120,
+    hasFreeLessons: true,
+    createdAt: "2026-10-01T10:00:00.000Z",
+  };
+  const list = adaptBrowseTeacherList(
+    {
+      items: [targetTeacher],
+      page: 1,
+      pageSize: 12,
+      total: 1,
+      serverNow: "2026-11-30T10:00:00.000Z",
+    },
+    "live",
+  );
+  expect(list.items[0]).toMatchObject({ startingPrice: 120, hasFreeLessons: true });
+
+  const detail = adaptBrowseTeacherDetail(
+    {
+      ...targetTeacher,
+      bio: "Full biography",
+      canRate: true,
+      serverNow: "2026-11-30T10:00:00.000Z",
+      courses: [
+        {
+          id: "course-1",
+          subject: { id: "sub-1", name: "Mathematics" },
+          track: { id: "tr-1", name: "1st Sec", system: "general", stage: "secondary", grade: 1 },
+          lessons: [
+            {
+              id: "l-1",
+              title: "Intro",
+              availableFrom: "2026-11-01T00:00:00.000Z",
+              availableUntil: "2026-12-31T00:00:00.000Z",
+              availability: "available",
+              access: "free",
+            },
+          ],
+          products: [
+            {
+              id: "p-1",
+              name: "Lesson 2",
+              kind: "lesson",
+              lessonId: "l-2",
+              pricing: { priceNow: 120, announcedCount: 1, purchasable: true },
+            },
+          ],
+        },
+      ],
+    },
+    "live",
+  );
+  expect(detail.canRate).toBe(true);
+  expect(detail.courses).toHaveLength(1);
+  expect(detail.courses[0]?.products[0]?.pricing.priceNow).toBe(120);
+});

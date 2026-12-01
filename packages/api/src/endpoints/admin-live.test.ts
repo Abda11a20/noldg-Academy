@@ -85,6 +85,21 @@ function installLegacyAdminHandlers(
       HttpResponse.json({ data: legacyApplication }),
     ),
     http.get(`${API_BASE_URL}/academic/catalog`, () => HttpResponse.json({ data: [] })),
+    http.get(`${API_BASE_URL}/academic/public/catalog`, () =>
+      HttpResponse.json({
+        systems: ["azhar"],
+        tracks: [
+          {
+            id: "legacy-track",
+            name: "First preparatory",
+            system: "azhar",
+            stage: "prep",
+            grade: 1,
+            subjects: [{ id: "legacy-subject", name: "Arabic" }],
+          },
+        ],
+      }),
+    ),
     http.post(
       `${API_BASE_URL}/teachers/applications/:applicationId/approve`,
       async ({ request }) => {
@@ -215,7 +230,7 @@ it("normalizes the current admin endpoints when live capabilities are enabled", 
         })
       ).id,
     ).toBe("legacy-application");
-    expect((await adminApi.getTeacherOfferingCatalog()).tracks).toHaveLength(2);
+    expect((await adminApi.getTeacherOfferingCatalog()).tracks).toHaveLength(1);
     expect((await adminApi.reviewTeacherApplication("legacy-application", "approved")).status).toBe(
       "approved",
     );

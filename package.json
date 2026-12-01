@@ -18,6 +18,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "node apps/portal/scripts/run-e2e.mjs",
+    "test:e2e:demo": "node apps/portal/scripts/run-e2e-demo.mjs",
     "check:bundle-size": "node apps/portal/scripts/check-bundle-size.mjs",
     "audit:prod": "pnpm audit --prod --audit-level moderate",
     "audit:full": "pnpm audit --audit-level high",

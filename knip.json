@@ -3,7 +3,13 @@
   "ignoreFiles": ["tools/lint-fixtures/**", "apps/portal/public/mockServiceWorker.js"],
   "ignoreDependencies": ["@fontsource/ibm-plex-sans-arabic", "jest-axe"],
   "workspaces": {
-    "apps/portal": { "entry": ["src/shared/i18n/formatting.ts"] },
+    "apps/portal": {
+      "entry": [
+        "src/shared/i18n/formatting.ts",
+        "playwright.demo.config.ts",
+        "e2e-demo/**/*.spec.ts"
+      ]
+    },
     "packages/*": {}
   }
 }

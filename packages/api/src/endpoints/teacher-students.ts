@@ -6,6 +6,7 @@ import { request } from "../http/client";
 import { createCapabilityError } from "../adapters/auth/errors";
 import {
   adaptLiveRatingSubmitResponse,
+  adaptMyTeacherRating,
   adaptRatingError,
   adaptTeacherGrant,
   adaptTeacherGrantError,
@@ -17,7 +18,6 @@ import {
 } from "../adapters/teacher-students";
 import {
   CreateTeacherGrantInputSchema,
-  MyTeacherRatingSchema,
   SubmitTeacherRatingResponseSchema,
   TeacherStudentListQuerySchema,
   type CreateTeacherGrantInput,
@@ -103,14 +103,14 @@ export async function getMyTeacherRating(
   teacherId: string,
   signal?: AbortSignal,
 ): Promise<MyTeacherRating | null> {
-  if (!capabilities.ratingSubmit || apiMode === "live") return null;
+  if (!capabilities.ratingSubmit) return null;
   try {
     const raw = await request(
       `/teachers/${encodeURIComponent(teacherId)}/rating/me`,
-      MyTeacherRatingSchema.nullable(),
+      unknownSchema,
       { ...(signal ? { signal } : {}) },
     );
-    return raw;
+    return adaptMyTeacherRating(raw);
   } catch (error) {
     if (error instanceof AppError && error.status === 404) return null;
     throw adaptRatingError(error);

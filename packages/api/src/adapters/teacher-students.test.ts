@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AppError } from "../errors/app-error";
 import {
   adaptLiveRatingSubmitResponse,
+  adaptMyTeacherRating,
   adaptRatingError,
   adaptTeacherGrant,
   adaptTeacherGrantError,
@@ -139,5 +140,14 @@ describe("teacher students, grants, and star-only ratings adapters", () => {
       message_key: "errors:server",
     });
     expect(adaptRatingError(serverErr)).toBe(serverErr);
+
+    expect(adaptMyTeacherRating(null)).toBeNull();
+    expect(adaptMyTeacherRating({ data: { canRate: true, myRating: null } })).toBeNull();
+    expect(
+      adaptMyTeacherRating({
+        data: { canRate: true, myRating: { stars: 4, createdAt: "2026-11-30T10:00:00.000Z" } },
+      }),
+    ).toEqual({ stars: 4, updatedAt: "2026-11-30T10:00:00.000Z" });
+    expect(adaptMyTeacherRating({ unexpected: true })).toBeNull();
   });
 });

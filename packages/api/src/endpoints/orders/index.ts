@@ -87,6 +87,10 @@ export async function getStudentOrders(
   }
 }
 
+function supportsTargetAdminOrders(): boolean {
+  return apiMode === "mock" || capabilities.orderAdminFilters;
+}
+
 /** Lists the account manager's orders with target filters where supported.
  * @param query URL-backed list filters.
  * @param signal Optional cancellation signal.
@@ -97,7 +101,7 @@ export async function getAdminOrders(
 ): Promise<OrderList> {
   const values = OrderListQuerySchema.parse(query);
   try {
-    const path = apiMode === "mock" ? ADMIN_ORDERS_PATH : ORDERS_PATH;
+    const path = supportsTargetAdminOrders() ? ADMIN_ORDERS_PATH : ORDERS_PATH;
     const payload = await request(
       `${path}${buildOrdersListQuery(values)}`,
       unknownResponseSchema,
@@ -121,7 +125,7 @@ export async function getOrder(
 ): Promise<OrderSummary> {
   try {
     const path =
-      admin && apiMode === "mock"
+      admin && supportsTargetAdminOrders()
         ? `${ADMIN_ORDERS_PATH}/${encodeURIComponent(orderId)}`
         : `${ORDERS_PATH}/${encodeURIComponent(orderId)}`;
     const payload = await request(path, unknownResponseSchema, signalOption(signal));
@@ -131,7 +135,14 @@ export async function getOrder(
   }
 }
 
-/** Loads public payment instructions and maps supported legacy settings.
+function resolveSupportWhatsapp(raw: Record<string, unknown>): string | null {
+  if (typeof raw.supportWhatsappNumber === "string" && raw.supportWhatsappNumber) {
+    return raw.supportWhatsappNumber;
+  }
+  return typeof raw.supportPhone === "string" && raw.supportPhone ? raw.supportPhone : null;
+}
+
+/** Loads public payment instructions and order expiry settings.
  * @param signal Optional cancellation signal.
  */
 export async function getOrderSettings(signal?: AbortSignal): Promise<OrderSettings> {
@@ -146,8 +157,8 @@ export async function getOrderSettings(signal?: AbortSignal): Promise<OrderSetti
     });
   return OrderSettingsSchema.parse({
     paymentInstructions: typeof raw.paymentInstructions === "string" ? raw.paymentInstructions : "",
-    supportWhatsappNumber: typeof raw.supportPhone === "string" ? raw.supportPhone : null,
-    orderExpiryHours: null,
+    supportWhatsappNumber: resolveSupportWhatsapp(raw),
+    orderExpiryHours: typeof raw.orderExpiryHours === "number" ? raw.orderExpiryHours : null,
   });
 }
 
@@ -213,21 +224,18 @@ export async function cancelOrder(orderId: string): Promise<OrderSummary> {
  */
 export async function approveOrder(orderId: string): Promise<OrderSummary> {
   try {
-    if (apiMode === "mock") {
+    if (supportsTargetAdminOrders()) {
       const payload = await request(
         `${ADMIN_ORDERS_PATH}/${encodeURIComponent(orderId)}/approve`,
         unknownResponseSchema,
         { method: "POST" },
       );
-      return adaptOrder(dataFrom(payload), "mock");
+      return adaptOrder(dataFrom(payload), apiMode);
     }
     await request(
       `${ORDER_APPROVAL_PATH}/${encodeURIComponent(orderId)}/review`,
       unknownResponseSchema,
-      {
-        method: "PATCH",
-        body: { status: "approved" },
-      },
+      { method: "PATCH", body: { status: "approved" } },
     );
     return getOrder(orderId, true);
   } catch (error) {
@@ -248,24 +256,18 @@ export async function rejectOrder(orderId: string, reason: string): Promise<Orde
       message_key: "errors:fieldInvalid",
     });
   try {
-    if (apiMode === "mock") {
+    if (supportsTargetAdminOrders()) {
       const payload = await request(
         `${ADMIN_ORDERS_PATH}/${encodeURIComponent(orderId)}/reject`,
         unknownResponseSchema,
-        {
-          method: "POST",
-          body: { reason: safeReason },
-        },
+        { method: "POST", body: { reason: safeReason } },
       );
-      return adaptOrder(dataFrom(payload), "mock");
+      return adaptOrder(dataFrom(payload), apiMode);
     }
     await request(
       `${ORDER_APPROVAL_PATH}/${encodeURIComponent(orderId)}/review`,
       unknownResponseSchema,
-      {
-        method: "PATCH",
-        body: { status: "rejected", reason: safeReason },
-      },
+      { method: "PATCH", body: { status: "rejected", reason: safeReason } },
     );
     return getOrder(orderId, true);
   } catch (error) {

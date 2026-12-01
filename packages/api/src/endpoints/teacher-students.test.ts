@@ -99,12 +99,23 @@ describe("teacher students, grants, and ratings endpoints (mock mode)", () => {
       }),
     ).rejects.toMatchObject({ code: "STUDENT_NOT_FOUND", status: 404 });
   });
+});
 
-  it("adapts live PUT /ratings/teachers/:id without comment and guards disabled live capabilities", async () => {
+describe("teacher students, grants, and ratings endpoints (live mode)", () => {
+  it("adapts live ratings, teacher students, and grants, and guards explicitly disabled capabilities", async () => {
     vi.stubEnv("VITE_API_MODE", "live");
     vi.resetModules();
     let capturedBody: unknown;
     nodeServer.use(
+      http.get(`${API_BASE_URL}/teachers/teacher-live-1/rating/me`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            canRate: true,
+            myRating: { stars: 4, updatedAt: "2026-11-30T10:00:00.000Z" },
+          },
+        }),
+      ),
       http.put(`${API_BASE_URL}/ratings/teachers/teacher-live-1`, async ({ request }) => {
         capturedBody = await request.json();
         return HttpResponse.json({
@@ -117,35 +128,97 @@ describe("teacher students, grants, and ratings endpoints (mock mode)", () => {
           summary: { averageStars: 4.9, totalRatings: 5 },
         });
       }),
+      http.get(`${API_BASE_URL}/teacher/students`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "stu-live-1",
+              displayName: "Mona",
+              track: { id: "trk-1", name: "Sec 1" },
+              courses: [{ id: "crs-1", title: "Math" }],
+              activity: "active",
+              lastActivityAt: "2026-11-30T11:00:00.000Z",
+            },
+          ],
+          page: 1,
+          pageSize: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${API_BASE_URL}/teacher/students/stu-live-1`, () =>
+        HttpResponse.json({
+          id: "stu-live-1",
+          displayName: "Mona",
+          track: { id: "trk-1", name: "Sec 1" },
+          activity: "active",
+          lastActivityAt: "2026-11-30T11:00:00.000Z",
+          courses: [],
+          purchases: [],
+        }),
+      ),
+      http.get(`${API_BASE_URL}/teacher/students/stu-live-1/grants`, () =>
+        HttpResponse.json({ items: [] }),
+      ),
+      http.post(`${API_BASE_URL}/teacher/students/stu-live-1/grants`, () =>
+        HttpResponse.json(
+          {
+            id: "grant-live-1",
+            productId: "p1",
+            productName: "Unit 1",
+            courseTitle: "Math",
+            source: "teacher_grant",
+            reason: "Scholarship",
+            grantedAt: "2026-11-30T11:00:00.000Z",
+          },
+          { status: 201 },
+        ),
+      ),
     );
 
     const live = await import("./teacher-students");
-    expect(await live.getMyTeacherRating("teacher-live-1")).toBeNull();
+    expect(await live.getMyTeacherRating("teacher-live-1")).toEqual({
+      stars: 4,
+      updatedAt: "2026-11-30T10:00:00.000Z",
+    });
 
     const response = await live.submitTeacherRating("teacher-live-1", { stars: 5 });
     expect(capturedBody).toEqual({ stars: 5 });
     expect(response.rating).toEqual({ stars: 5, updatedAt: "2026-11-30T11:00:00.000Z" });
     expect(response.summary).toEqual({ ratingAverage: 4.9, ratingCount: 5 });
 
+    expect((await live.listTeacherStudents()).items[0]?.id).toBe("stu-live-1");
+    expect((await live.getTeacherStudent("stu-live-1")).displayName).toBe("Mona");
+    expect((await live.listTeacherStudentGrants("stu-live-1")).items).toEqual([]);
+    expect(
+      (
+        await live.createTeacherStudentGrant("stu-live-1", {
+          productId: "p1",
+          reason: "Scholarship",
+        })
+      ).source,
+    ).toBe("teacher_grant");
+
     vi.stubEnv("VITE_RATING_CAP_SUBMIT", "false");
+    vi.stubEnv("VITE_TEACHER_CAP_STUDENTS", "false");
+    vi.stubEnv("VITE_TEACHER_CAP_GRANTS", "false");
     vi.resetModules();
-    const disabledRating = await import("./teacher-students");
-    expect(await disabledRating.getMyTeacherRating("teacher-live-1")).toBeNull();
+    const disabled = await import("./teacher-students");
+    expect(await disabled.getMyTeacherRating("teacher-live-1")).toBeNull();
     await expect(
-      disabledRating.submitTeacherRating("teacher-live-1", { stars: 5 }),
+      disabled.submitTeacherRating("teacher-live-1", { stars: 5 }),
     ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
 
-    await expect(live.listTeacherStudents()).rejects.toMatchObject({
+    await expect(disabled.listTeacherStudents()).rejects.toMatchObject({
       code: "CAPABILITY_UNAVAILABLE",
     });
-    await expect(live.getTeacherStudent("student-id")).rejects.toMatchObject({
+    await expect(disabled.getTeacherStudent("student-id")).rejects.toMatchObject({
       code: "CAPABILITY_UNAVAILABLE",
     });
-    await expect(live.listTeacherStudentGrants("student-id")).rejects.toMatchObject({
+    await expect(disabled.listTeacherStudentGrants("student-id")).rejects.toMatchObject({
       code: "CAPABILITY_UNAVAILABLE",
     });
     await expect(
-      live.createTeacherStudentGrant("student-id", { productId: "p1", reason: "Test reason" }),
+      disabled.createTeacherStudentGrant("student-id", { productId: "p1", reason: "Test reason" }),
     ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
   });
 });

@@ -60,15 +60,13 @@ function legacyList(payload: unknown, query: OrderListQuery): OrderList {
   return parsed.data;
 }
 
-/** Normalizes target mock and legacy server order list envelopes.
+/** Normalizes target and legacy server order list envelopes.
  * @param payload Raw API response.
  * @param query Validated page request used as fallback for legacy responses.
  */
 export function parseOrdersList(payload: unknown, query: OrderListQuery): OrderList {
-  if (apiMode === "mock") {
-    const parsed = OrderListSchema.safeParse(dataFrom(payload));
-    if (parsed.success) return parsed.data;
-  }
+  const parsed = OrderListSchema.safeParse(dataFrom(payload));
+  if (parsed.success) return parsed.data;
   return legacyList(payload, query);
 }
 
@@ -88,7 +86,12 @@ function appendSupportedFilters(params: URLSearchParams, query: OrderListQuery):
 }
 
 function mapLegacyFilters(params: URLSearchParams, query: OrderListQuery): void {
-  if (query.status === "closed" || query.status === "expired") params.delete("status");
+  if (
+    !capabilities.orderAdminFilters &&
+    (query.status === "closed" || query.status === "expired")
+  ) {
+    params.delete("status");
+  }
 }
 
 /** Builds a list query string using only filters supported by the active API mode.

@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { API_BASE_URL } from "../../constants/http";
+import { MOCK_ORDERS } from "../../mocks/fixtures/orders";
 import { nodeServer } from "../../mocks/node";
 import type * as OrdersApi from "./index";
 
@@ -145,7 +146,7 @@ it("falls back to two-step payment submission and disabled cancel when legacy ca
   }
 });
 
-it("normalizes server pagination and legacy settings", async () => {
+it("normalizes server pagination and live public settings including orderExpiryHours", async () => {
   nodeServer.use(
     http.get(`${API_BASE_URL}/orders/my`, ({ request }) => {
       const url = new URL(request.url);
@@ -159,7 +160,12 @@ it("normalizes server pagination and legacy settings", async () => {
     }),
     http.get(`${API_BASE_URL}/settings`, () =>
       HttpResponse.json({
-        data: { paymentInstructions: "Transfer to support", supportPhone: "+201001234567" },
+        data: {
+          paymentInstructions: "Transfer to support",
+          supportPhone: "+201001234567",
+          supportWhatsappNumber: "+201001234567",
+          orderExpiryHours: 48,
+        },
       }),
     ),
   );
@@ -169,121 +175,129 @@ it("normalizes server pagination and legacy settings", async () => {
   expect(settings).toEqual({
     paymentInstructions: "Transfer to support",
     supportWhatsappNumber: "+201001234567",
-    orderExpiryHours: null,
+    orderExpiryHours: 48,
   });
 });
 
-it("uses the current review route and resolves the updated order", async () => {
-  let reviewBody: unknown;
+it("uses target /admin/orders filters, review, detail, manual order, and cancel routes in live mode", async () => {
+  let capturedUrl: URL | undefined;
+  let rejectBody: unknown;
+  let manualBody: unknown;
+  let manualKey: string | null = null;
+  const targetOrder = MOCK_ORDERS[0]!;
   nodeServer.use(
+    http.get(`${API_BASE_URL}/admin/orders`, ({ request }) => {
+      capturedUrl = new URL(request.url);
+      return HttpResponse.json({
+        items: [targetOrder],
+        page: 1,
+        pageSize: 10,
+        total: 1,
+        serverNow: targetOrder.createdAt,
+      });
+    }),
+    http.get(`${API_BASE_URL}/admin/orders/${targetOrder.id}`, () =>
+      HttpResponse.json(targetOrder),
+    ),
+    http.post(`${API_BASE_URL}/admin/orders/${targetOrder.id}/approve`, () =>
+      HttpResponse.json({ ...targetOrder, status: "completed" }),
+    ),
+    http.post(`${API_BASE_URL}/admin/orders/order-conflict/approve`, () =>
+      HttpResponse.json({ error: { code: "ORDER_ALREADY_PROCESSED" } }, { status: 409 }),
+    ),
+    http.post(`${API_BASE_URL}/admin/orders/${targetOrder.id}/reject`, async ({ request }) => {
+      rejectBody = await request.json();
+      return HttpResponse.json({ ...targetOrder, status: "rejected", rejectionReason: "Mismatch" });
+    }),
+    http.post(`${API_BASE_URL}/admin/orders/manual`, async ({ request }) => {
+      manualKey = request.headers.get("idempotency-key");
+      manualBody = await request.json();
+      return HttpResponse.json(
+        { ...targetOrder, status: "completed", paymentMethod: "cash", expiresAt: null },
+        { status: 201 },
+      );
+    }),
+    http.post(`${API_BASE_URL}/orders/order-legacy/cancel`, () =>
+      HttpResponse.json({ data: { ...legacyOrder, status: "cancelled" } }),
+    ),
+  );
+
+  const list = await ordersApi.getAdminOrders({
+    page: 1,
+    pageSize: 10,
+    status: "closed",
+    search: "Mona",
+    teacherId: targetOrder.teacher.id,
+    expiringSoon: true,
+  });
+  expect(list.total).toBe(1);
+  expect(capturedUrl?.searchParams.get("status")).toBe("closed");
+  expect(capturedUrl?.searchParams.get("q")).toBe("Mona");
+  expect(capturedUrl?.searchParams.get("expiringSoon")).toBe("true");
+  expect((await ordersApi.getOrder(targetOrder.id, true)).id).toBe(targetOrder.id);
+  expect((await ordersApi.approveOrder(targetOrder.id)).status).toBe("completed");
+  await expect(ordersApi.approveOrder("order-conflict")).rejects.toMatchObject({
+    code: "ORDER_ALREADY_PROCESSED",
+    status: 409,
+  });
+  expect((await ordersApi.rejectOrder(targetOrder.id, "  Mismatch  ")).status).toBe("rejected");
+  expect(rejectBody).toEqual({ reason: "Mismatch" });
+  const manual = await ordersApi.createManualOrder(
+    { studentId: "student-1", productId: "product-1", paymentMethod: "cash", senderRef: "Desk" },
+    "manual-idem-key",
+  );
+  expect(manualKey).toBe("manual-idem-key");
+  expect(manualBody).toMatchObject({ paymentMethod: "cash", senderRef: "Desk" });
+  expect(manual.status).toBe("completed");
+  await expect(ordersApi.cancelOrder("order-legacy")).resolves.toMatchObject({
+    status: "cancelled",
+  });
+});
+
+it("falls back to legacy admin review when admin filters and manual order capabilities are off", async () => {
+  vi.stubEnv("VITE_API_MODE", "live");
+  vi.stubEnv("VITE_ORDER_CAP_ADMIN_FILTERS", "false");
+  vi.stubEnv("VITE_ORDER_CAP_MANUAL", "false");
+  vi.resetModules();
+  let capturedUrl: URL | undefined;
+  const reviewBodies: unknown[] = [];
+  nodeServer.use(
+    http.get(`${API_BASE_URL}/orders`, ({ request }) => {
+      capturedUrl = new URL(request.url);
+      return HttpResponse.json({ data: [legacyOrder] });
+    }),
     http.patch(`${API_BASE_URL}/order-approval/:orderId/review`, async ({ request }) => {
-      reviewBody = await request.json();
+      reviewBodies.push(await request.json());
       return HttpResponse.json({ data: { ...legacyOrder, status: "approved" } });
     }),
     http.get(`${API_BASE_URL}/orders/order-legacy`, () =>
       HttpResponse.json({ data: { ...legacyOrder, status: "approved" } }),
     ),
+    http.get(`${API_BASE_URL}/settings`, () =>
+      HttpResponse.json({ data: { paymentInstructions: "Pay", supportPhone: "+201001234567" } }),
+    ),
   );
-  expect((await ordersApi.approveOrder("order-legacy")).status).toBe("completed");
-  expect(reviewBody).toEqual({ status: "approved" });
-});
-
-it("maps supported status filters and omits target-only admin search from the live query", async () => {
-  let capturedUrl: URL | undefined;
-  nodeServer.use(
-    http.get(`${API_BASE_URL}/orders`, ({ request }) => {
-      capturedUrl = new URL(request.url);
-      return HttpResponse.json({
-        data: [],
-        count: 0,
-        pagination: { page: 1, limit: 10, total: 0 },
-      });
-    }),
-  );
-  await ordersApi.getAdminOrders({
-    page: 1,
-    pageSize: 10,
-    status: "completed",
-    search: "Mona",
-    teacherId: "teacher-legacy",
-    expiringSoon: true,
-  });
-  expect(capturedUrl?.searchParams.get("status")).toBe("completed");
-  expect(capturedUrl?.searchParams.get("q")).toBeNull();
-  expect(capturedUrl?.searchParams.get("teacherId")).toBeNull();
-  expect(capturedUrl?.searchParams.get("expiringSoon")).toBeNull();
-});
-
-it.each(["rejected", "awaiting_payment", "cancelled", "closed"] as const)(
-  "keeps the current backend status behavior for %s",
-  async (status) => {
-    let capturedStatus: string | null = null;
-    nodeServer.use(
-      http.get(`${API_BASE_URL}/orders`, ({ request }) => {
-        capturedStatus = new URL(request.url).searchParams.get("status");
-        return HttpResponse.json({ data: [legacyOrder] });
-      }),
-    );
-    const list = await ordersApi.getAdminOrders({ page: 1, pageSize: 10, status, search: "" });
-    expect(list).toMatchObject({
-      page: 1,
-      pageSize: 10,
-      total: 1,
-      items: [{ status: "awaiting_payment" }],
+  try {
+    const legacy = await import("./index");
+    await legacy.getAdminOrders({ page: 1, pageSize: 10, status: "closed", search: "Mona" });
+    expect(capturedUrl?.searchParams.get("status")).toBeNull();
+    expect(capturedUrl?.searchParams.get("q")).toBeNull();
+    expect((await legacy.approveOrder("order-legacy")).status).toBe("completed");
+    expect((await legacy.rejectOrder("order-legacy", "Not found")).status).toBe("completed");
+    expect(reviewBodies).toEqual([
+      { status: "approved" },
+      { status: "rejected", reason: "Not found" },
+    ]);
+    expect(await legacy.getOrderSettings()).toMatchObject({
+      supportWhatsappNumber: "+201001234567",
+      orderExpiryHours: null,
     });
-    expect(capturedStatus).toBe(status === "closed" ? null : status);
-  },
-);
-
-it("preserves normalized HTTP failures when reviewing an order", async () => {
-  nodeServer.use(
-    http.patch(`${API_BASE_URL}/order-approval/:orderId/review`, () =>
-      HttpResponse.json({ error: { code: "ORDER_ALREADY_PROCESSED" } }, { status: 409 }),
-    ),
-  );
-  await expect(ordersApi.approveOrder("order-legacy")).rejects.toMatchObject({
-    code: "ORDER_ALREADY_PROCESSED",
-    status: 409,
-  });
-});
-
-it("posts rejection reasons through the current review contract", async () => {
-  let reviewBody: unknown;
-  nodeServer.use(
-    http.patch(`${API_BASE_URL}/order-approval/:orderId/review`, async ({ request }) => {
-      reviewBody = await request.json();
-      return HttpResponse.json({ data: { ...legacyOrder, status: "rejected" } });
-    }),
-    http.get(`${API_BASE_URL}/orders/order-legacy`, () =>
-      HttpResponse.json({
-        data: {
-          ...legacyOrder,
-          status: "rejected",
-          approval: { reason: "No matching payment was found." },
-        },
-      }),
-    ),
-  );
-  expect(
-    (await ordersApi.rejectOrder("order-legacy", "  No matching payment was found.  ")).status,
-  ).toBe("rejected");
-  expect(reviewBody).toEqual({ status: "rejected", reason: "No matching payment was found." });
-});
-
-it("cancels an order via POST /orders/:id/cancel and rejects unsupported manual orders", async () => {
-  nodeServer.use(
-    http.post(`${API_BASE_URL}/orders/order-legacy/cancel`, () =>
-      HttpResponse.json({ data: { ...legacyOrder, status: "cancelled" } }),
-    ),
-  );
-  await expect(ordersApi.cancelOrder("order-legacy")).resolves.toMatchObject({
-    id: "order-legacy",
-    status: "cancelled",
-  });
-  await expect(
-    ordersApi.createManualOrder(
-      { studentId: "student-1", productId: "product-1", paymentMethod: "cash" },
-      "key",
-    ),
-  ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
+    await expect(
+      legacy.createManualOrder({ studentId: "s1", productId: "p1", paymentMethod: "cash" }, "k"),
+    ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
+  } finally {
+    vi.stubEnv("VITE_ORDER_CAP_ADMIN_FILTERS", "true");
+    vi.stubEnv("VITE_ORDER_CAP_MANUAL", "true");
+    vi.resetModules();
+  }
 });

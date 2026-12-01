@@ -129,13 +129,14 @@ function adaptLegacyOrder(value: unknown): OrderSummary {
 
 /** Maps legacy purchase and payment fields into the target order contract.
  * @param value Backend or mock order value.
- * @param mode Current transport mode; mock values already use the target schema.
+ * @param mode Current transport mode; mock and aligned target live endpoints use the target schema.
  */
 export function adaptOrder(value: unknown, mode: "mock" | "live"): OrderSummary {
-  if (mode === "live") return adaptLegacyOrder(value);
-  const parsed = OrderSummarySchema.safeParse(value);
-  if (!parsed.success) throw invalidOrder();
-  return parsed.data;
+  const normalized = mode === "live" ? normalizeLegacyIds(value) : value;
+  const parsed = OrderSummarySchema.safeParse(normalized);
+  if (parsed.success) return parsed.data;
+  if (mode === "live") return adaptLegacyOrder(normalized);
+  throw invalidOrder();
 }
 
 /** Converts identifiable legacy order conflicts to safe target error codes.

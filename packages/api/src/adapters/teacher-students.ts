@@ -127,6 +127,31 @@ export function adaptLiveRatingSubmitResponse(
   });
 }
 
+const LiveMyRatingEnvelopeSchema = z.object({
+  data: z.object({
+    myRating: z
+      .object({
+        stars: z.number().int().min(1).max(5),
+        updatedAt: z.string().optional(),
+        createdAt: z.string().optional(),
+      })
+      .nullable(),
+  }),
+});
+
+/** Adapts both mock direct and live `{ data: { myRating } }` responses for a student's own rating. */
+export function adaptMyTeacherRating(payload: unknown): MyTeacherRating | null {
+  const direct = MyTeacherRatingSchema.safeParse(payload);
+  if (direct.success) return direct.data;
+  const enveloped = LiveMyRatingEnvelopeSchema.safeParse(payload);
+  const rating = enveloped.success ? enveloped.data.data.myRating : null;
+  if (!rating) return null;
+  return MyTeacherRatingSchema.parse({
+    stars: rating.stars,
+    updatedAt: rating.updatedAt ?? rating.createdAt,
+  });
+}
+
 /** Maps rating submission failures (including live 403 prose) to `RATING_NOT_ALLOWED`. */
 export function adaptRatingError(error: unknown): unknown {
   if (!(error instanceof AppError)) return error;

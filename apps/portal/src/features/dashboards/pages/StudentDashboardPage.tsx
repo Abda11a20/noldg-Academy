@@ -18,7 +18,7 @@ import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { DASHBOARD_QUERY_KEYS } from "../../../shared/dashboards/dashboard-query-keys";
 import { formatNumber } from "../../../shared/i18n/formatting";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { formatCairoDateTime } from "../../../shared/time/time";
+import { digitLocale, formatCairoDateTime } from "../../../shared/time/time";
 import { DashboardStateGuard } from "../components/DashboardHeader";
 import {
   ContinueWatchingBand,
@@ -30,7 +30,7 @@ const DASHBOARD_STALE_MS = 30_000;
 function formatTodayCairo(iso: string | undefined, locale: "ar-EG" | "en-EG"): string {
   const date = iso ? new Date(iso) : new Date();
   const safe = Number.isNaN(date.getTime()) ? new Date() : date;
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(digitLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -160,15 +160,17 @@ function StudentHero({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-foreground-muted sm:text-sm">{kicker}</p>
           {enabled ? (
-            <Button loading={refreshing} onClick={onRefresh} size="sm" variant="ghost">
-              {t("common.refresh")}
-            </Button>
+            <span className="hidden sm:inline-flex">
+              <Button loading={refreshing} onClick={onRefresh} size="sm" variant="ghost">
+                {t("common.refresh")}
+              </Button>
+            </span>
           ) : null}
         </div>
-        <Heading className="text-3xl leading-tight sm:text-5xl lg:text-6xl" level={1} size="xl">
+        <Heading className="text-[1.7rem] leading-tight sm:text-5xl lg:text-6xl" level={1} size="xl">
           {t("student.welcome", { name: displayName })}
         </Heading>
-        <p className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+        <p className="font-display text-[1.7rem] font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
           <EditorialHighlight>{t("student.heroHighlight")}</EditorialHighlight>
         </p>
       </div>

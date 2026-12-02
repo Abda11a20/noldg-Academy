@@ -3,7 +3,7 @@ import { Avatar, Badge, Button, Heading, Icon, Link, SectionHeader, Text } from 
 import type { StudentDashboard } from "@noldg/api/contracts/dashboards";
 import { formatNumber } from "../../../shared/i18n/formatting";
 import { getStudentTeacherBrowsePath, ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { formatCairoDateTime } from "../../../shared/time/time";
+import { digitLocale, formatCairoDateTime } from "../../../shared/time/time";
 
 function getAssessmentIntroPath(id: string): string {
   return `${ROUTE_PATHS.studentAssessments}/${encodeURIComponent(id)}`;
@@ -16,11 +16,11 @@ function getAttemptResultPath(attemptId: string): string {
 function formatCairoDayParts(iso: string, locale: "ar-EG" | "en-EG") {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return { day: "—", month: "" };
-  const day = new Intl.DateTimeFormat(locale, {
+  const day = new Intl.DateTimeFormat(digitLocale(locale), {
     day: "numeric",
     timeZone: "Africa/Cairo",
   }).format(date);
-  const month = new Intl.DateTimeFormat(locale, {
+  const month = new Intl.DateTimeFormat(digitLocale(locale), {
     month: "short",
     timeZone: "Africa/Cairo",
   }).format(date);

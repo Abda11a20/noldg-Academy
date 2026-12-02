@@ -68,19 +68,19 @@ export function ContinueWatchingBand({
   const percentText = `${formatNumber(featured.watchedPercent)}%`;
 
   return (
-    <section className="border-y border-border-strong py-7">
-      <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[11rem_1fr_auto]">
-        <div className="flex items-baseline gap-3 lg:block lg:text-center">
-          <span className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl lg:text-7xl">
+    <section className="border-y border-border-strong py-5 sm:py-7">
+      <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3 lg:grid-cols-[11rem_1fr_auto] lg:items-center lg:gap-6">
+        <div className="order-2 text-center lg:order-none">
+          <span className="font-display text-4xl font-bold leading-none text-foreground sm:text-6xl lg:text-7xl">
             {percentText}
           </span>
-          <span className="block text-xs text-foreground-muted lg:mt-2">
+          <span className="mt-1 block text-[11px] text-foreground-muted lg:mt-2 lg:text-xs">
             {t("student.continueWatching.title")}
           </span>
         </div>
 
-        <div className="min-w-0 space-y-3">
-          <Heading className="text-2xl sm:text-3xl" level={2} size="lg">
+        <div className="order-1 min-w-0 space-y-2 lg:order-none lg:space-y-3">
+          <Heading className="text-xl sm:text-3xl" level={2} size="lg">
             {featured.title}
           </Heading>
           <div className="flex flex-wrap items-center gap-2.5 text-sm text-foreground-muted">
@@ -105,7 +105,7 @@ export function ContinueWatchingBand({
           </Text>
         </div>
 
-        <div className="flex flex-col items-stretch gap-2 lg:items-end">
+        <div className="order-3 col-span-2 flex flex-col items-stretch gap-2 lg:order-none lg:col-span-1 lg:items-end">
           <Button size="lg" to={getStudentLessonPath(featured.lessonId)}>
             <Icon name="play" size="sm" />
             <span>{t("student.continueWatching.cta")}</span>

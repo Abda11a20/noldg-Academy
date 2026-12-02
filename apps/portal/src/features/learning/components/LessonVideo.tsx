@@ -1,12 +1,17 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Text, VideoPlayer } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { PlaybackSession, StudentLesson } from "@noldg/api/contracts/learning";
+import {
+  setVideoFullscreenOrientation,
+  setVideoProtectionMode,
+} from "../../../shared/platform/native";
 import type { usePlaybackSession } from "../hooks/usePlaybackSession";
 
 type PlaybackController = ReturnType<typeof usePlaybackSession>;
 
-/** Renders an active file source with the server watermark and localized controls.
+/** Renders an active protected video source with the forensic watermark and native screen guards.
  * @param props Lesson metadata and active playback session callbacks.
  */
 export function LessonVideo({
@@ -19,6 +24,15 @@ export function LessonVideo({
   session: PlaybackSession;
 }) {
   const { t } = useTranslation(["learning", "common"]);
+
+  useEffect(() => {
+    void setVideoProtectionMode(true);
+    return () => {
+      void setVideoFullscreenOrientation(false);
+      void setVideoProtectionMode(false);
+    };
+  }, []);
+
   return (
     <>
       {capabilities.deliveryIsDownloadable ? (
@@ -42,6 +56,9 @@ export function LessonVideo({
         onTimeUpdate={playback.updatePosition}
         onRateChange={playback.updateRate}
         onEnded={playback.onEnded}
+        onFullscreenChange={(isFullscreen) => {
+          void setVideoFullscreenOrientation(isFullscreen);
+        }}
       />
     </>
   );

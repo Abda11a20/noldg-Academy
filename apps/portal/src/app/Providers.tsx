@@ -6,9 +6,14 @@ import { Link as RouterLink } from "react-router";
 import { ThemeProvider, UiProvider, type UiLinkProps } from "@noldg/ui/shell";
 import { useTranslation } from "react-i18next";
 import { AUTH_LOGOUT_EVENT } from "@noldg/api/auth/events";
-import { readThemePreference, writeThemePreference } from "@noldg/api/auth/preferences-store";
+import {
+  readThemePreference,
+  writeThemePreference,
+  type StoredThemeMode,
+} from "@noldg/api/auth/preferences-store";
 import { AppError } from "@noldg/api/errors";
 import { clearAuthSession, initializeAuthSession } from "../shared/auth/auth-store";
+import { syncNativeStatusBar } from "../shared/platform/native";
 
 const DemoBanner =
   import.meta.env.VITE_DEMO_MODE === "true"
@@ -82,14 +87,27 @@ export interface ProvidersProps {
   children: ReactNode;
 }
 
+function persistAndSyncTheme(theme: StoredThemeMode): void {
+  writeThemePreference(theme);
+  void syncNativeStatusBar(theme);
+}
+
+function NativeStatusBarSync() {
+  useEffect(() => {
+    void syncNativeStatusBar(readThemePreference());
+  }, []);
+  return null;
+}
+
 /** Composes shared data, locale direction, and render-error providers. */
 export function Providers({ children }: ProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <DocumentLanguageSync />
+      <NativeStatusBarSync />
       <AuthSessionInitializer />
       <ErrorBoundary>
-        <ThemeProvider readTheme={readThemePreference} writeTheme={writeThemePreference}>
+        <ThemeProvider readTheme={readThemePreference} writeTheme={persistAndSyncTheme}>
           <PortalUiProvider>{children}</PortalUiProvider>
         </ThemeProvider>
       </ErrorBoundary>

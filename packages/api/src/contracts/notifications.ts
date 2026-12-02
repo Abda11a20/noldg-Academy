@@ -60,3 +60,35 @@ export const MarkNotificationReadResponseSchema = z
   })
   .passthrough();
 export type MarkNotificationReadResponse = z.infer<typeof MarkNotificationReadResponseSchema>;
+
+const PushPlatformSchema = z.enum(["android", "ios", "web"]);
+
+export const RegisterPushTokenInputSchema = z.object({
+  token: z.string().trim().min(10).max(512),
+  platform: PushPlatformSchema,
+  deviceId: z.string().trim().max(255).optional(),
+});
+export type RegisterPushTokenInput = z.infer<typeof RegisterPushTokenInputSchema>;
+
+export const RegisterPushTokenResponseSchema = z
+  .object({
+    id: z.string().min(1),
+    platform: PushPlatformSchema,
+    registered: z.boolean(),
+    updatedAt: z.string().min(1),
+  })
+  .passthrough();
+export type RegisterPushTokenResponse = z.infer<typeof RegisterPushTokenResponseSchema>;
+
+export const UnregisterPushTokenInputSchema = z.object({
+  token: z.string().trim().min(10).max(512),
+});
+export type UnregisterPushTokenInput = z.infer<typeof UnregisterPushTokenInputSchema>;
+
+export const UnregisterPushTokenResponseSchema = z
+  .object({
+    unregistered: z.boolean(),
+    removed: z.number().int().nonnegative(),
+  })
+  .passthrough();
+export type UnregisterPushTokenResponse = z.infer<typeof UnregisterPushTokenResponseSchema>;

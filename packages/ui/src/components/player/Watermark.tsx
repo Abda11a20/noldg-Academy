@@ -6,6 +6,8 @@ const WATERMARK_POSITIONS = [
   "end-4 top-4",
   "start-4 bottom-16",
   "end-4 bottom-16",
+  "start-6 top-1/2 -translate-y-1/2",
+  "end-6 top-1/2 -translate-y-1/2",
 ] as const;
 
 export interface WatermarkProps {
@@ -13,9 +15,7 @@ export interface WatermarkProps {
   random?: () => number;
 }
 
-/** Renders a low-emphasis, periodically repositioned player watermark.
- * @param props Watermark text and injectable random source; empty text renders nothing.
- */
+/** Renders a non-interactive forensic player watermark that shifts across corners and mid-screen bands. */
 export function Watermark({ text, random = Math.random }: WatermarkProps) {
   const [position, setPosition] = useState(0);
   useEffect(() => {
@@ -32,7 +32,7 @@ export function Watermark({ text, random = Math.random }: WatermarkProps) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute z-(--z-overlay) opacity-25 ${WATERMARK_POSITIONS[position]}`}
+      className={`pointer-events-none absolute z-(--z-overlay) select-none rounded-sm bg-foreground/35 px-2 py-0.5 text-xs font-medium tracking-wide text-surface opacity-40 backdrop-blur-[1px] ${WATERMARK_POSITIONS[position]}`}
     >
       {text}
     </span>

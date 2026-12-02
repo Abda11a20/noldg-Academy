@@ -4,9 +4,17 @@ import {
   MarkNotificationReadResponseSchema,
   NotificationListQuerySchema,
   NotificationListResponseSchema,
+  RegisterPushTokenInputSchema,
+  RegisterPushTokenResponseSchema,
+  UnregisterPushTokenInputSchema,
+  UnregisterPushTokenResponseSchema,
   type MarkNotificationReadResponse,
   type NotificationListQuery,
   type NotificationListResponse,
+  type RegisterPushTokenInput,
+  type RegisterPushTokenResponse,
+  type UnregisterPushTokenInput,
+  type UnregisterPushTokenResponse,
 } from "../contracts/notifications";
 import {
   adaptLiveNotificationList,
@@ -51,5 +59,27 @@ export function markNotificationRead(
 export function markAllNotificationsRead(): Promise<MarkNotificationReadResponse> {
   return request("/notifications/read-all", MarkNotificationReadResponseSchema, {
     method: "PATCH",
+  });
+}
+
+/** Registers a native or web push device token for the authenticated user. */
+export function registerPushToken(
+  input: RegisterPushTokenInput,
+): Promise<RegisterPushTokenResponse> {
+  const payload = RegisterPushTokenInputSchema.parse(input);
+  return request("/notifications/push-tokens", RegisterPushTokenResponseSchema, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/** Unregisters a previously saved push device token for the authenticated user. */
+export function unregisterPushToken(
+  input: UnregisterPushTokenInput,
+): Promise<UnregisterPushTokenResponse> {
+  const payload = UnregisterPushTokenInputSchema.parse(input);
+  return request("/notifications/push-tokens", UnregisterPushTokenResponseSchema, {
+    method: "DELETE",
+    body: payload,
   });
 }

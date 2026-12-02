@@ -5,7 +5,13 @@ import { tokenStore } from "../auth/token-store";
 import { nodeServer } from "../mocks/node";
 import { resetNotificationsMockState } from "../mocks/handlers/notifications-store";
 import { subscribeNotificationStream } from "../realtime";
-import { listNotifications, markAllNotificationsRead, markNotificationRead } from "./notifications";
+import {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  registerPushToken,
+  unregisterPushToken,
+} from "./notifications";
 
 beforeEach(() => {
   resetNotificationsMockState();
@@ -55,6 +61,21 @@ describe("notifications endpoints (mock mode)", () => {
     await opened;
     expect(states).toContain("open");
     tokenStore.clear();
+  });
+
+  it("registers and unregisters native push device tokens", async () => {
+    const registered = await registerPushToken({
+      token: "mock-fcm-device-token-123456",
+      platform: "android",
+      deviceId: "android-dev-1",
+    });
+    expect(registered.registered).toBe(true);
+    expect(registered.platform).toBe("android");
+
+    const unregistered = await unregisterPushToken({
+      token: "mock-fcm-device-token-123456",
+    });
+    expect(unregistered).toEqual({ unregistered: true, removed: 1 });
   });
 });
 

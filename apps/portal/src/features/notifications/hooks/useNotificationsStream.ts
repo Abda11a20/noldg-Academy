@@ -8,6 +8,7 @@ import type { NotificationItem } from "@noldg/api/contracts/notifications";
 import { subscribeNotificationStream, type SseConnectionState } from "@noldg/api/realtime";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { invalidateDashboardsForNotification } from "../../../shared/dashboards/dashboard-query-keys";
+import { syncNativePushToken } from "../../../shared/platform/push-bridge";
 import { formatNotificationText } from "../utils/format-notification";
 import {
   HIGH_VALUE_TOAST_TYPES,
@@ -154,6 +155,11 @@ export function useNotificationsStream() {
       }
     };
   }, [authenticated, handleIncoming]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    void syncNativePushToken();
+  }, [authenticated]);
 
   const effectiveState: SseConnectionState = authenticated ? connectionState : "closed";
   const pollingActive =

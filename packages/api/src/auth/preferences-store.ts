@@ -1,5 +1,17 @@
 export type StoredThemeMode = "green" | "sky";
 
+interface CapacitorPreferencesPlugin {
+  set?: (options: { key: string; value: string }) => Promise<void>;
+}
+
+interface CapacitorWindow extends Window {
+  Capacitor?: {
+    Plugins?: {
+      Preferences?: CapacitorPreferencesPlugin;
+    };
+  };
+}
+
 const THEME_PREFERENCE_KEY = "noldg:theme";
 
 function isStoredTheme(value: string | null): value is StoredThemeMode {
@@ -17,12 +29,16 @@ export function readThemePreference(): StoredThemeMode {
   }
 }
 
-/** Persists the selected non-secret UI color theme in localStorage safely. */
+/** Persists the selected non-secret UI color theme in localStorage and native Preferences when present. */
 export function writeThemePreference(theme: StoredThemeMode): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(THEME_PREFERENCE_KEY, theme);
   } catch {
     // Ignore storage errors in restricted environments.
+  }
+  const prefs = (window as CapacitorWindow).Capacitor?.Plugins?.Preferences;
+  if (prefs?.set) {
+    void prefs.set({ key: THEME_PREFERENCE_KEY, value: theme }).catch(() => undefined);
   }
 }

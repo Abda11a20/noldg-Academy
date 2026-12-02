@@ -29,12 +29,33 @@ it("renders unsupported sources and has no accessibility violations", async () =
   const { container } = render(
     <VideoPlayer
       id="video-player"
-      source={{ method: "hls", url: "https://video.test/stream" }}
+      source={{ method: "rtmp", url: "https://video.test/stream" }}
       labels={labels}
     />,
   );
   expect(screen.getByRole("status").textContent).toBe("Unsupported video");
   expect((await axe(container)).violations).toHaveLength(0);
+});
+
+it("renders HLS stream sources with anti-piracy attributes and fullscreen listener", () => {
+  const onFullscreenChange = vi.fn();
+  const { container } = render(
+    <VideoPlayer
+      id="hls-player"
+      labels={labels}
+      onFullscreenChange={onFullscreenChange}
+      source={{ method: "hls", url: "https://video.test/master.m3u8" }}
+      watermarkText="Student · ****1234"
+    />,
+  );
+  const root = container.firstElementChild as HTMLElement;
+  const media = container.querySelector("video") as HTMLVideoElement;
+  expect(media.getAttribute("src")).toBe("https://video.test/master.m3u8");
+  expect(media.hasAttribute("disableremoteplayback")).toBe(true);
+  fireEvent.contextMenu(root);
+  fireEvent.dragStart(root);
+  document.dispatchEvent(new Event("fullscreenchange"));
+  expect(onFullscreenChange).toHaveBeenCalledWith(false);
 });
 
 it("renders file controls, applies callbacks and keyboard shortcuts", async () => {
@@ -214,7 +235,7 @@ it("moves a visible watermark deterministically and renders no empty watermark",
   const empty = render(<Watermark text="" />);
   expect((await axe(empty.container)).violations).toHaveLength(0);
   cleanup();
-  const random = vi.fn().mockReturnValueOnce(0).mockReturnValueOnce(0.75);
+  const random = vi.fn().mockReturnValueOnce(0).mockReturnValueOnce(0.5);
   vi.useFakeTimers();
   const { container, rerender } = render(<Watermark text="Student watermark" random={random} />);
   expect(screen.getByText("Student watermark").className).toContain("start-4 top-4");

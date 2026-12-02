@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { logout } from "@noldg/api/endpoints/auth";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
 import { clearAuthSession } from "../../../shared/auth/auth-store";
+import { clearNativePushRegistration } from "../../../shared/platform/push-bridge";
 
 /** Clears the server session, query cache, and local auth state before returning to login. */
 export function useLogout() {
@@ -14,6 +15,7 @@ export function useLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
+      await clearNativePushRegistration();
       await logout();
     } catch {
       // Local auth must end even when the network cannot reach the logout route.

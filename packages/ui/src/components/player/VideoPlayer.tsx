@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { Text } from "../typography/Text";
 import { PlayerControls } from "./PlayerControls";
 import { Watermark } from "./Watermark";
@@ -33,6 +33,7 @@ export interface VideoPlayerProps {
   onTimeUpdate?: (positionSeconds: number) => void;
   onEnded?: () => void;
   onError?: () => void;
+  onFullscreenChange?: (isFullscreen: boolean) => void;
   startPositionSeconds?: number;
 }
 
@@ -40,9 +41,27 @@ function mediaTime(event: SyntheticEvent<HTMLVideoElement>) {
   return { currentTime: event.currentTarget.currentTime, duration: event.currentTarget.duration };
 }
 
-/** Renders the file-source video player with accessible custom controls and keyboard shortcuts.
- * @param props Normalized source, event callbacks, and localized control labels; other source methods show an unsupported state.
- */
+function isSupportedPlaybackMethod(method: string): boolean {
+  return method === "file" || method === "hls";
+}
+
+function resolveStartPosition(media: HTMLVideoElement, startPositionSeconds?: number): number {
+  const start = startPositionSeconds ?? 0;
+  return Number.isFinite(media.duration) && media.duration > 0
+    ? Math.min(Math.max(start, 0), media.duration)
+    : start;
+}
+
+function useFullscreenListener(onFullscreenChange?: (isFullscreen: boolean) => void) {
+  useEffect(() => {
+    if (!onFullscreenChange) return;
+    const handleChange = () => onFullscreenChange(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", handleChange);
+    return () => document.removeEventListener("fullscreenchange", handleChange);
+  }, [onFullscreenChange]);
+}
+
+/** Renders the protected video player (`file` & native/WebView `hls`) with anti-piracy deterrents and forensic watermark. */
 export function VideoPlayer(props: VideoPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLVideoElement>(null);
@@ -54,6 +73,8 @@ export function VideoPlayer(props: VideoPlayerProps) {
   const [rate, setRate] = useState(1);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const hasMediaError = failedUrl === props.source.url;
+
+  useFullscreenListener(props.onFullscreenChange);
 
   const seek = (next: number) => {
     const media = mediaRef.current as HTMLVideoElement;
@@ -106,31 +127,25 @@ export function VideoPlayer(props: VideoPlayerProps) {
     }
   };
 
-  if (props.source.method !== "file") return <Text role="status">{props.labels.unsupported}</Text>;
+  if (!isSupportedPlaybackMethod(props.source.method)) {
+    return <Text role="status">{props.labels.unsupported}</Text>;
+  }
   return (
     <div
-      className="relative overflow-hidden rounded-lg border border-border bg-foreground text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="relative select-none overflow-hidden rounded-sm border border-border-strong bg-foreground text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      onContextMenu={(event) => event.preventDefault()}
+      onDragStart={(event) => event.preventDefault()}
       ref={rootRef}
     >
       <video
         aria-label={props.labels.play}
         className="aspect-video w-full"
-        disablePictureInPicture
         controlsList="nodownload noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
+        draggable={false}
         onContextMenu={(event) => event.preventDefault()}
-        onKeyDown={onKeyDown}
-        onLoadedMetadata={(event) => {
-          const media = event.currentTarget;
-          const start = props.startPositionSeconds ?? 0;
-          media.currentTime =
-            Number.isFinite(media.duration) && media.duration > 0
-              ? Math.min(Math.max(start, 0), media.duration)
-              : start;
-          setDuration(media.duration);
-          setPosition(media.currentTime);
-        }}
         onDurationChange={(event) => setDuration(event.currentTarget.duration)}
-        onLoadedData={() => setFailedUrl(null)}
         onEnded={() => {
           setPlaying(false);
           props.onEnded?.();
@@ -138,6 +153,14 @@ export function VideoPlayer(props: VideoPlayerProps) {
         onError={() => {
           setFailedUrl(props.source.url);
           props.onError?.();
+        }}
+        onKeyDown={onKeyDown}
+        onLoadedData={() => setFailedUrl(null)}
+        onLoadedMetadata={(event) => {
+          const media = event.currentTarget;
+          media.currentTime = resolveStartPosition(media, props.startPositionSeconds);
+          setDuration(media.duration);
+          setPosition(media.currentTime);
         }}
         onPause={() => {
           setPlaying(false);
@@ -153,6 +176,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
           setDuration(time.duration);
           props.onTimeUpdate?.(time.currentTime);
         }}
+        playsInline
         ref={mediaRef}
         src={props.source.url}
         tabIndex={0}

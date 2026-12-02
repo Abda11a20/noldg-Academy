@@ -75,4 +75,20 @@ export const notificationHandlers = [
     );
     return HttpResponse.json({ id, readAt: now, unreadCount: unreadTotal(), success: true });
   }),
+  http.post(`${API_BASE_URL}/notifications/push-tokens`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { platform?: string };
+    const platform =
+      body.platform === "android" || body.platform === "ios" || body.platform === "web"
+        ? body.platform
+        : "android";
+    return HttpResponse.json({
+      id: "mock-push-token-1",
+      platform,
+      registered: true,
+      updatedAt: new Date().toISOString(),
+    });
+  }),
+  http.delete(`${API_BASE_URL}/notifications/push-tokens`, () =>
+    HttpResponse.json({ unregistered: true, removed: 1 }),
+  ),
 ];

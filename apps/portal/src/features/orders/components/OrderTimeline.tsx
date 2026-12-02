@@ -13,23 +13,25 @@ interface OrderTimelineProps {
 export function OrderTimeline({ order }: OrderTimelineProps): React.ReactElement {
   const { t, i18n } = useTranslation("orders");
   return (
-    <ol aria-label={t("timeline.label")} className="space-y-2">
-      <li>
-        <Text>
+    <ol aria-label={t("timeline.label")} className="divide-y divide-border">
+      <li className="py-3">
+        <Text size="sm">
           {t("timeline.created", { date: formatCairoDateTime(order.createdAt, i18n.language) })}
         </Text>
       </li>
       {order.payment?.createdAt ? (
-        <li>
-          <Text>
+        <li className="py-3">
+          <Text size="sm">
             {t("timeline.paymentSubmitted", {
               date: formatCairoDateTime(order.payment.createdAt, i18n.language),
             })}
           </Text>
         </li>
       ) : null}
-      <li>
-        <Text>{t("timeline.currentStatus", { status: t(`status.${order.status}`) })}</Text>
+      <li className="py-3">
+        <Text size="sm">
+          {t("timeline.currentStatus", { status: t(`status.${order.status}`) })}
+        </Text>
       </li>
     </ol>
   );

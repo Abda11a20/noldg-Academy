@@ -57,7 +57,7 @@ export function TeacherListResults(props: TeacherListResultsProps) {
 
   return (
     <>
-      <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid list-none border-t border-border-strong p-0 lg:grid-cols-2 lg:gap-x-10">
         {props.data.items.map((teacher) => (
           <li key={teacher.id}>
             <TeacherCard teacher={teacher} returnSearch={props.returnSearch} />

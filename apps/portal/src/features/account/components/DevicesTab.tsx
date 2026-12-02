@@ -5,11 +5,9 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardBody,
   EmptyState,
   ErrorState,
-  Heading,
+  SectionHeader,
   Skeleton,
   Stack,
   Text,
@@ -61,71 +59,61 @@ function DeviceChangeRequestSection() {
   const latest = statusQuery.data;
 
   return (
-    <Card>
-      <CardBody>
+    <Stack spacing="md">
+      <SectionHeader
+        subtitle={t("devices.changeSectionBody")}
+        title={t("devices.changeSectionTitle")}
+      />
+
+      {!capabilities.deviceChangeRequest ? (
+        <Alert tone="info">{t("devices.changeUnavailable")}</Alert>
+      ) : (
         <Stack spacing="md">
-          <Stack spacing="sm">
-            <Heading level={2} size="md">
-              {t("devices.changeSectionTitle")}
-            </Heading>
-            <Text size="sm" tone="muted">
-              {t("devices.changeSectionBody")}
-            </Text>
-          </Stack>
+          {submittedNotice ? <Alert tone="success">{t("devices.requestSubmitted")}</Alert> : null}
+          {submitMutation.isError ? (
+            <Alert tone="danger">{t("devices.requestFailed")}</Alert>
+          ) : null}
 
-          {!capabilities.deviceChangeRequest ? (
-            <Alert tone="info">{t("devices.changeUnavailable")}</Alert>
-          ) : (
-            <Stack spacing="md">
-              {submittedNotice ? (
-                <Alert tone="success">{t("devices.requestSubmitted")}</Alert>
-              ) : null}
-              {submitMutation.isError ? (
-                <Alert tone="danger">{t("devices.requestFailed")}</Alert>
-              ) : null}
-
-              {latest ? (
-                <div className="rounded-md border border-border p-3">
-                  <Stack spacing="sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <Text className="font-medium" size="sm">
-                        {t("devices.statusLabel")}
-                      </Text>
-                      <Badge size="sm" tone={statusTone(latest.status)}>
-                        {t(`devices.statuses.${latest.status}`)}
-                      </Badge>
-                    </div>
-                    {latest.rejectionReason ? (
-                      <Text size="sm" tone="danger">
-                        {t("devices.rejectionReason", { reason: latest.rejectionReason })}
-                      </Text>
-                    ) : null}
-                  </Stack>
+          {latest ? (
+            <div className="border-y border-border py-3.5">
+              <Stack spacing="sm">
+                <div className="flex items-center justify-between gap-2">
+                  <Text className="font-medium" size="sm">
+                    {t("devices.statusLabel")}
+                  </Text>
+                  <Badge size="sm" tone={statusTone(latest.status)}>
+                    {t(`devices.statuses.${latest.status}`)}
+                  </Badge>
                 </div>
-              ) : null}
+                {latest.rejectionReason ? (
+                  <Text size="sm" tone="danger">
+                    {t("devices.rejectionReason", { reason: latest.rejectionReason })}
+                  </Text>
+                ) : null}
+              </Stack>
+            </div>
+          ) : null}
 
-              {latest?.status !== "pending" ? (
-                <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-                  <Textarea
-                    disabled={submitMutation.isPending}
-                    id="account-device-change-reason"
-                    label={t("devices.reasonLabel")}
-                    onChange={(event) => setReason(event.target.value)}
-                    placeholder={t("devices.reasonPlaceholder")}
-                    value={reason}
-                  />
-                  <div className="flex justify-end">
-                    <Button loading={submitMutation.isPending} type="submit" variant="secondary">
-                      {t("devices.submitRequest")}
-                    </Button>
-                  </div>
-                </form>
-              ) : null}
-            </Stack>
-          )}
+          {latest?.status !== "pending" ? (
+            <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+              <Textarea
+                disabled={submitMutation.isPending}
+                id="account-device-change-reason"
+                label={t("devices.reasonLabel")}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder={t("devices.reasonPlaceholder")}
+                value={reason}
+              />
+              <div className="flex justify-end">
+                <Button loading={submitMutation.isPending} type="submit" variant="secondary">
+                  {t("devices.submitRequest")}
+                </Button>
+              </div>
+            </form>
+          ) : null}
         </Stack>
-      </CardBody>
-    </Card>
+      )}
+    </Stack>
   );
 }
 
@@ -142,70 +130,60 @@ export function DevicesTab() {
   const items = devicesQuery.data?.items ?? [];
 
   return (
-    <Stack spacing="lg">
-      <Card>
-        <CardBody>
-          <Stack spacing="md">
-            <Stack spacing="sm">
-              <Heading level={2} size="md">
-                {t("account:devices.title")}
-              </Heading>
-              <Text size="sm" tone="muted">
-                {t("account:devices.subtitle")}
-              </Text>
-            </Stack>
+    <Stack className="pt-2" spacing="lg">
+      <Stack spacing="md">
+        <SectionHeader
+          subtitle={t("account:devices.subtitle")}
+          title={t("account:devices.title")}
+        />
 
-            {!capabilities.devicesMe ? (
-              <Alert tone="info">{t("account:devices.unavailable")}</Alert>
-            ) : devicesQuery.isLoading ? (
-              <Stack spacing="sm">
-                <Skeleton height="lg" />
-                <Skeleton height="lg" />
-              </Stack>
-            ) : devicesQuery.isError ? (
-              <ErrorState
-                description={t("account:devices.errorBody")}
-                onRetry={() => void devicesQuery.refetch()}
-                retryLabel={t("common:retry")}
-                title={t("account:devices.errorTitle")}
-              />
-            ) : items.length === 0 ? (
-              <EmptyState
-                description={t("account:devices.emptyBody")}
-                icon="settings"
-                title={t("account:devices.emptyTitle")}
-              />
-            ) : (
-              <Stack spacing="sm">
-                {items.map((device) => (
-                  <div className="rounded-md border border-border p-3" key={device.id}>
-                    <Stack spacing="sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <Text className="font-semibold">{device.label}</Text>
-                        {device.current ? (
-                          <Badge size="sm" tone="primary">
-                            {t("account:devices.currentBadge")}
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <Text size="sm" tone="muted">
-                        {t("account:devices.firstSeen", {
-                          date: formatCairoDateTime(device.firstSeenAt, locale),
-                        })}
-                      </Text>
-                      <Text size="sm" tone="muted">
-                        {t("account:devices.lastSeen", {
-                          date: formatCairoDateTime(device.lastSeenAt, locale),
-                        })}
-                      </Text>
-                    </Stack>
-                  </div>
-                ))}
-              </Stack>
-            )}
+        {!capabilities.devicesMe ? (
+          <Alert tone="info">{t("account:devices.unavailable")}</Alert>
+        ) : devicesQuery.isLoading ? (
+          <Stack spacing="sm">
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
           </Stack>
-        </CardBody>
-      </Card>
+        ) : devicesQuery.isError ? (
+          <ErrorState
+            description={t("account:devices.errorBody")}
+            onRetry={() => void devicesQuery.refetch()}
+            retryLabel={t("common:retry")}
+            title={t("account:devices.errorTitle")}
+          />
+        ) : items.length === 0 ? (
+          <EmptyState
+            description={t("account:devices.emptyBody")}
+            icon="settings"
+            title={t("account:devices.emptyTitle")}
+          />
+        ) : (
+          <div className="divide-y divide-border">
+            {items.map((device) => (
+              <div className="space-y-1 py-4" key={device.id}>
+                <div className="flex items-center justify-between gap-2">
+                  <Text className="font-display font-bold">{device.label}</Text>
+                  {device.current ? (
+                    <Badge size="sm" tone="primary">
+                      {t("account:devices.currentBadge")}
+                    </Badge>
+                  ) : null}
+                </div>
+                <Text size="sm" tone="muted">
+                  {t("account:devices.firstSeen", {
+                    date: formatCairoDateTime(device.firstSeenAt, locale),
+                  })}
+                </Text>
+                <Text size="sm" tone="muted">
+                  {t("account:devices.lastSeen", {
+                    date: formatCairoDateTime(device.lastSeenAt, locale),
+                  })}
+                </Text>
+              </div>
+            ))}
+          </div>
+        )}
+      </Stack>
       <DeviceChangeRequestSection />
     </Stack>
   );

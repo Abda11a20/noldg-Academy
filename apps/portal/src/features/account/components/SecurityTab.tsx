@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Button, Card, CardBody, Heading, PasswordField, Stack, Text } from "@noldg/ui";
+import { Alert, Button, PasswordField, SectionHeader, Stack } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { AUTH_PASSWORD_MAX_BYTES } from "@noldg/api/constants/auth";
 import { AuthPasswordSchema } from "@noldg/api/contracts/auth";
@@ -74,68 +74,60 @@ export function SecurityTab() {
   };
 
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Stack spacing="sm">
-            <Heading level={2} size="md">
-              {t("account:security.title")}
-            </Heading>
-            <Text size="sm" tone="muted">
-              {t("account:security.subtitle")}
-            </Text>
-          </Stack>
+    <Stack className="pt-2" spacing="md">
+      <SectionHeader
+        subtitle={t("account:security.subtitle")}
+        title={t("account:security.title")}
+      />
 
-          {!canChange ? <Alert tone="info">{t("account:security.unavailable")}</Alert> : null}
-          {succeeded ? <Alert tone="success">{t("account:security.changedSuccess")}</Alert> : null}
-          {errorMessage ? <Alert tone="danger">{errorMessage}</Alert> : null}
+      {!canChange ? <Alert tone="info">{t("account:security.unavailable")}</Alert> : null}
+      {succeeded ? <Alert tone="success">{t("account:security.changedSuccess")}</Alert> : null}
+      {errorMessage ? <Alert tone="danger">{errorMessage}</Alert> : null}
 
-          <form
-            className="flex flex-col gap-4"
-            noValidate
-            onSubmit={(event) => void handleSubmit(event)}
-          >
-            <PasswordField
-              autoComplete="current-password"
-              disabled={!canChange || pending}
-              hideLabel={t("common:hidePassword")}
-              id="account-current-password"
-              label={t("account:security.currentPasswordLabel")}
-              onChange={(event) => setCurrentPassword(event.target.value)}
-              required
-              showLabel={t("common:showPassword")}
-              value={currentPassword}
-            />
-            <PasswordField
-              autoComplete="new-password"
-              disabled={!canChange || pending}
-              hideLabel={t("common:hidePassword")}
-              id="account-new-password"
-              label={t("account:security.newPasswordLabel")}
-              onChange={(event) => setNewPassword(event.target.value)}
-              required
-              showLabel={t("common:showPassword")}
-              value={newPassword}
-            />
-            <PasswordField
-              autoComplete="new-password"
-              disabled={!canChange || pending}
-              hideLabel={t("common:hidePassword")}
-              id="account-confirm-password"
-              label={t("account:security.confirmPasswordLabel")}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              required
-              showLabel={t("common:showPassword")}
-              value={confirmPassword}
-            />
-            <div className="flex justify-end">
-              <Button disabled={!canChange || pending} loading={pending} type="submit">
-                {t("account:security.submitButton")}
-              </Button>
-            </div>
-          </form>
-        </Stack>
-      </CardBody>
-    </Card>
+      <form
+        className="flex flex-col gap-5"
+        noValidate
+        onSubmit={(event) => void handleSubmit(event)}
+      >
+        <PasswordField
+          autoComplete="current-password"
+          disabled={!canChange || pending}
+          hideLabel={t("common:hidePassword")}
+          id="account-current-password"
+          label={t("account:security.currentPasswordLabel")}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+          required
+          showLabel={t("common:showPassword")}
+          value={currentPassword}
+        />
+        <PasswordField
+          autoComplete="new-password"
+          disabled={!canChange || pending}
+          hideLabel={t("common:hidePassword")}
+          id="account-new-password"
+          label={t("account:security.newPasswordLabel")}
+          onChange={(event) => setNewPassword(event.target.value)}
+          required
+          showLabel={t("common:showPassword")}
+          value={newPassword}
+        />
+        <PasswordField
+          autoComplete="new-password"
+          disabled={!canChange || pending}
+          hideLabel={t("common:hidePassword")}
+          id="account-confirm-password"
+          label={t("account:security.confirmPasswordLabel")}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          required
+          showLabel={t("common:showPassword")}
+          value={confirmPassword}
+        />
+        <div className="flex justify-end pt-2">
+          <Button disabled={!canChange || pending} loading={pending} size="lg" type="submit">
+            {t("account:security.submitButton")}
+          </Button>
+        </div>
+      </form>
+    </Stack>
   );
 }

@@ -201,7 +201,7 @@ test("dashboards and teacher students switch cleanly between Arabic RTL and Engl
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
   await page.getByRole("button", { name: "دخول" }).click();
   await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByRole("heading", { name: /مرحبًا/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /أهلاً|مرحبًا/ })).toBeVisible();
   await page.screenshot({
     path: resolve(SCREENSHOTS, "f10-student-dashboard-ar-375.png"),
     fullPage: true,

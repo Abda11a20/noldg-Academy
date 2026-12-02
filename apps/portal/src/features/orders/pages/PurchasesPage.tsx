@@ -76,7 +76,7 @@ export function PurchasesPage() {
         ]}
       />
       {result.data.items.length ? (
-        <div className="space-y-3">
+        <div className="border-t border-border-strong">
           {result.data.items.map((order) => (
             <OrderCard
               key={order.id}

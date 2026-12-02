@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { BrowseProduct } from "@noldg/api/contracts/browse";
-import { Button, Card, CardBody, Text } from "@noldg/ui";
+import { Button, Text } from "@noldg/ui";
 import { formatMoney } from "../../../shared/i18n/formatting";
 import { getStudentCheckoutPath } from "../../../shared/navigation/routes";
 
@@ -8,7 +8,7 @@ interface BrowseProductCardProps {
   product: BrowseProduct;
 }
 
-/** Shows server-supplied product pricing and remaining lesson information. */
+/** Editorial hairline product row with prominent display price and offset-shadow subscribe CTA. */
 export function BrowseProductCard({ product }: BrowseProductCardProps) {
   const { t } = useTranslation("browse");
   const lessonCount =
@@ -18,26 +18,25 @@ export function BrowseProductCard({ product }: BrowseProductCardProps) {
           announced: product.pricing.announcedCount,
           remaining: product.pricing.remainingCount,
         });
+
   return (
-    <Card>
-      <CardBody className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Text className="font-semibold">{product.name}</Text>
-          <Text size="sm" tone="muted">
-            {lessonCount}
-          </Text>
-          <Text size="sm">
-            {t("studentPrice", { price: formatMoney(product.pricing.priceNow) })}
-          </Text>
-        </div>
-        <Button
-          to={getStudentCheckoutPath(product.id)}
-          variant="primary"
-          disabled={!product.pricing.purchasable}
-        >
-          {t(product.pricing.purchasable ? "subscribe" : "notPurchasable")}
-        </Button>
-      </CardBody>
-    </Card>
+    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-4">
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="font-display text-xl font-bold text-foreground">{product.name}</p>
+        <Text size="sm" tone="muted">
+          {lessonCount}
+        </Text>
+        <p className="font-display text-lg font-bold text-foreground">
+          {t("studentPrice", { price: formatMoney(product.pricing.priceNow) })}
+        </p>
+      </div>
+      <Button
+        disabled={!product.pricing.purchasable}
+        to={getStudentCheckoutPath(product.id)}
+        variant="primary"
+      >
+        {t(product.pricing.purchasable ? "subscribe" : "notPurchasable")}
+      </Button>
+    </div>
   );
 }

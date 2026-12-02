@@ -11,54 +11,82 @@
     "errorBody": "حدث خطأ أثناء تحميل البيانات. حاول مرة أخرى."
   },
   "student": {
-    "welcome": "مرحبًا، {{name}}",
+    "welcome": "أهلاً يا {{name}}،",
+    "heroHighlight": "كمّل من حيث وقفت",
     "subtitle": "ملخص دروسك وتقييماتك ومشترياتك في مكان واحد.",
-    "unavailable": "لوحة تحكم الطالب غير متاحة حاليًا على الخادم المتصل.",
-    "findTeachersAction": "تصفح المعلمين",
+    "unavailable": "لوحة الطالب مش متاحة دلوقتي على السيرفر المتصل.",
+    "findTeachersAction": "تصفح المدرسين",
     "viewLessonsAction": "عرض دروسي",
+    "heroMeta": {
+      "endingSoonLabel": "حصة بتخلص قريب",
+      "upcomingExamLabel": "المطلوب الجاي"
+    },
     "stats": {
-      "lessonsWatched": "الحصص المشاهدة",
-      "lessonsAvailableNow": "الحصص المتاحة الآن",
+      "lessonsWatched": "درس مكتمل",
+      "lessonsAvailableNow": "حصة متاحة",
       "avgQuizPercent": "متوسط الكويزات",
       "avgExamPercent": "متوسط الامتحانات",
-      "examsSummary": "امتحانات مؤداة: {{taken}} · غير مؤداة: {{notTaken}}"
+      "examsSummary": "امتحانات: {{taken}} · باقي: {{notTaken}}"
     },
     "continueWatching": {
       "title": "واصل المشاهدة",
+      "cta": "كمّل الدرس",
       "listLabel": "قائمة مواصلة المشاهدة",
       "windowEnds": "تنتهي النافذة: {{time}}",
-      "emptyTitle": "لا توجد حصص قيد المشاهدة",
-      "emptyBody": "ابدأ مشاهدة إحدى حصصك المتاحة أو تصفح المعلمين."
+      "progressCaption": "شاهدت {{percent}}٪ · تنتهي {{time}}",
+      "emptyTitle": "مفيش حصص شغال عليها دلوقتي",
+      "emptyBody": "ابدأ مشاهدة حصة من دروسك المتاحة أو تصفح المدرسين."
     },
     "endingSoon": {
-      "title": "حصص تنتهي قريبًا",
-      "subtitle": "حصص مملوكة تنتهي نافذتها خلال 48 ساعة ولم تكتمل مشاهدتها بعد.",
-      "emptyTitle": "لا توجد حصص تنتهي قريبًا",
-      "emptyBody": "جميع حصصك الحالية لها وقت كافٍ."
+      "title": "حصص بتخلص قريب",
+      "subtitle": "حصص نافذتها بتخلص خلال ٤٨ ساعة ولسه ما اكتملتش.",
+      "emptyTitle": "مفيش حصص بتخلص قريب",
+      "emptyBody": "كل حصصك الحالية لسه فيها وقت كافي."
     },
     "openOrders": {
-      "title": "الطلبات المفتوحة",
-      "expiresAt": "تنتهي المهلة: {{time}}",
-      "emptyTitle": "لا توجد طلبات مفتوحة",
-      "emptyBody": "تصفح المعلمين والباقات لإنشاء طلب جديد."
+      "title": "طلبات مستنية الدفع",
+      "calloutTitle": "طلب {{orderNumber}} لسه ما اتفعّلش",
+      "calloutBody": "{{productName}} بـ {{amount}}.",
+      "openOrderLink": "تفاصيل الطلب",
+      "expiresAt": "آخر موعد للدفع: {{time}}",
+      "emptyTitle": "مفيش طلبات مفتوحة",
+      "emptyBody": "تصفح المدرسين والباقات لإنشاء طلب جديد."
     },
     "upcomingAssessments": {
-      "title": "التقييمات القادمة والمتاحة",
+      "title": "المطلوب منك",
+      "subtitle": "الامتحانات والواجبات",
+      "allLink": "الاختبارات كلها",
+      "statusOpen": "متاح الآن",
+      "statusUpcoming": "قريباً",
+      "types": {
+        "exam": "امتحان",
+        "homework": "واجب",
+        "quiz": "كويز"
+      },
       "windowEnds": "يُغلق: {{time}}",
-      "emptyTitle": "لا توجد تقييمات قادمة",
-      "emptyBody": "ستظهر الامتحانات والواجبات القادمة هنا."
+      "emptyTitle": "مفيش امتحانات أو واجبات مطلوبة دلوقتي",
+      "emptyBody": "الامتحانات والواجبات الجاية هتظهر هنا أول بأول."
     },
     "recentResults": {
-      "title": "أحدث النتائج",
+      "title": "آخر نتايجك",
+      "allLink": "كل النتايج",
       "score": "{{score}} / {{total}} ({{percent}}%)",
-      "emptyTitle": "لا توجد نتائج مرئية بعد",
-      "emptyBody": "ستظهر نتائج تقييماتك المصححة هنا فور إتاحتها."
+      "scoreFraction": "/ {{total}}",
+      "emptyTitle": "مفيش نتايج ظاهرة لسه",
+      "emptyBody": "نتايج امتحاناتك المصححة هتظهر هنا بمجرد ما تتاح."
     },
     "myTeachers": {
-      "title": "معلموك",
-      "newLessons": "{{count}} حصص جديدة",
-      "emptyTitle": "لم تشترك مع معلمين بعد",
-      "emptyBody": "اكتشف المعلمين المناسبين لمسارك الدراسي."
+      "title": "مدرسينك",
+      "subtitle": "الكورسات اللي اشتركت فيها",
+      "allLink": "كل المدرسين",
+      "openTeacher": "افتح",
+      "activeLabel": "مشترك معاه",
+      "newLessons": "{{count}} حصة جديدة",
+      "emptyTitle": "لسه ما اشتركتش مع مدرسين",
+      "emptyBody": "استكشف المدرسين المناسبين لصفّك ونظامك الدراسي."
+    },
+    "footer": {
+      "copyright": "© ٢٠٢٦ نولدج"
     }
   },
   "teacher": {

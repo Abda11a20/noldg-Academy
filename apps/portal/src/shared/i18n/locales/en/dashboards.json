@@ -12,10 +12,15 @@
   },
   "student": {
     "welcome": "Welcome, {{name}}",
+    "heroHighlight": "Pick up where you left off",
     "subtitle": "Your lessons, assessments, open orders, and teachers at a glance.",
     "unavailable": "The student dashboard is currently unavailable on the connected server.",
     "findTeachersAction": "Find teachers",
     "viewLessonsAction": "View my lessons",
+    "heroMeta": {
+      "endingSoonLabel": "Ending soon",
+      "upcomingExamLabel": "Up next"
+    },
     "stats": {
       "lessonsWatched": "Lessons watched",
       "lessonsAvailableNow": "Available now",
@@ -25,8 +30,10 @@
     },
     "continueWatching": {
       "title": "Continue watching",
+      "cta": "Continue lesson",
       "listLabel": "Continue watching list",
       "windowEnds": "Ends: {{time}}",
+      "progressCaption": "{{percent}}% watched · Ends {{time}}",
       "emptyTitle": "No lessons in progress",
       "emptyBody": "Start watching an available lesson or browse teachers."
     },
@@ -38,27 +45,48 @@
     },
     "openOrders": {
       "title": "Open orders",
+      "calloutTitle": "Order {{orderNumber}} is awaiting payment",
+      "calloutBody": "{{productName}} · {{amount}}.",
+      "openOrderLink": "Order details",
       "expiresAt": "Expires: {{time}}",
       "emptyTitle": "No open orders",
       "emptyBody": "Browse teachers and packages to place a new order."
     },
     "upcomingAssessments": {
       "title": "Upcoming assessments",
+      "subtitle": "Exams & homework",
+      "allLink": "All assessments",
+      "statusOpen": "Open now",
+      "statusUpcoming": "Upcoming",
+      "types": {
+        "exam": "Exam",
+        "homework": "Homework",
+        "quiz": "Quiz"
+      },
       "windowEnds": "Closes: {{time}}",
       "emptyTitle": "No upcoming assessments",
       "emptyBody": "Upcoming exams and homework will appear here."
     },
     "recentResults": {
       "title": "Recent results",
+      "allLink": "All results",
       "score": "{{score}} / {{total}} ({{percent}}%)",
+      "scoreFraction": "/ {{total}}",
       "emptyTitle": "No visible results yet",
       "emptyBody": "Graded assessment results will appear here once released."
     },
     "myTeachers": {
       "title": "My teachers",
+      "subtitle": "Your subscribed teachers",
+      "allLink": "All teachers",
+      "openTeacher": "Open",
+      "activeLabel": "Subscribed",
       "newLessons": "{{count}} new lessons",
       "emptyTitle": "No teachers yet",
       "emptyBody": "Discover teachers matching your study track."
+    },
+    "footer": {
+      "copyright": "© 2026 Noldg Academy"
     }
   },
   "teacher": {

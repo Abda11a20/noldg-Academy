@@ -9,10 +9,9 @@ export function getNextPortalTheme(current: PortalTheme): PortalTheme {
 
 /** Applies the active color mode to documentElement and syncs the mobile theme-color meta tag from CSS tokens. */
 export function applyThemeToDocument(theme: PortalTheme): void {
-  if (typeof document === "undefined") return;
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta && typeof window !== "undefined") {
+  if (meta) {
     const paper = window
       .getComputedStyle(document.documentElement)
       .getPropertyValue("--paper")

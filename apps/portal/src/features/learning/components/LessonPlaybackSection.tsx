@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button, ProgressBar } from "@noldg/ui";
+import { Button, Icon, ProgressBar } from "@noldg/ui";
 import type { StudentLesson } from "@noldg/api/contracts/learning";
 import type { usePlaybackSession } from "../hooks/usePlaybackSession";
 import { LessonVideo } from "./LessonVideo";
@@ -7,9 +7,7 @@ import { PlaybackStatusNotice } from "./PlaybackStatusNotice";
 
 type PlaybackController = ReturnType<typeof usePlaybackSession>;
 
-/** Renders start, file player, server progress, and playback status for a lesson.
- * @param props Lesson access and playback state controlled by the session hook.
- */
+/** Renders the editorial dark video launch stage, active player, and server progress bar. */
 export function LessonPlaybackSection({
   lesson,
   playback,
@@ -24,16 +22,24 @@ export function LessonPlaybackSection({
   const canStart = lesson.availability === "available" && lesson.access !== "not_owned";
   const hasPlayer = canStart && session !== null;
   return (
-    <>
-      <PlaybackStatusNotice status={playback.status} start={playback.start} />
+    <div className="space-y-4">
+      <PlaybackStatusNotice start={playback.start} status={playback.status} />
       {canStart && !session && playback.status !== "replaced" ? (
-        <Button
-          disabled={playback.status === "starting"}
-          onClick={() => void playback.start()}
-          variant="primary"
-        >
-          {t("player.start")}
-        </Button>
+        <div className="flex flex-col items-center justify-center gap-4 rounded-sm bg-primary px-6 py-12 text-center text-primary-foreground sm:py-16">
+          <span className="inline-flex size-16 items-center justify-center rounded-full border border-primary-foreground/80">
+            <Icon name="play" size="lg" />
+          </span>
+          <Button
+            className="border-primary-foreground bg-accent text-accent-foreground shadow-none hover:opacity-90"
+            disabled={playback.status === "starting"}
+            loading={playback.status === "starting"}
+            onClick={() => void playback.start()}
+            size="lg"
+            variant="primary"
+          >
+            {t("player.start")}
+          </Button>
+        </div>
       ) : null}
       {hasPlayer && session ? (
         <LessonVideo lesson={lesson} playback={playback} session={session} />
@@ -41,6 +47,6 @@ export function LessonPlaybackSection({
       {typeof progress === "number" ? (
         <ProgressBar label={t("myLessons.progress", { title: lesson.title })} value={progress} />
       ) : null}
-    </>
+    </div>
   );
 }

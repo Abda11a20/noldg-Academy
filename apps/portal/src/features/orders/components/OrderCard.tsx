@@ -1,4 +1,4 @@
-import { Link, Card, CardBody, StatusBadge, Text, Countdown } from "@noldg/ui";
+import { Countdown, Link, StatusBadge, Text } from "@noldg/ui";
 import type { OrderSummary } from "@noldg/api/contracts/orders";
 import { formatMoney } from "../../../shared/i18n/formatting";
 import { useServerCountdown } from "../../../shared/time/useServerCountdown";
@@ -19,9 +19,7 @@ interface OrderCardProps {
   };
 }
 
-/** Renders one order summary using the amount returned by the server.
- * @param props Order, navigation target, localized status labels, and injected display clock.
- */
+/** Renders one editorial hairline order ledger row using the server-authoritative amount. */
 export function OrderCard({
   order,
   href,
@@ -38,23 +36,28 @@ export function OrderCard({
   );
   const remaining = order.expiresAt && order.serverNow ? countdownValue : null;
   return (
-    <Card>
-      <CardBody className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <Link to={href} className="font-semibold">
+    <article className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-4">
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <Link
+            className="font-display text-lg font-bold text-foreground no-underline hover:text-link"
+            to={href}
+          >
             {order.orderNumber}
           </Link>
-          <Text size="sm" tone="muted">
-            {order.product.name}
-          </Text>
-          {adminView && adminLabels ? <OrderAdminMeta order={order} labels={adminLabels} /> : null}
-          <Text size="sm">{formatMoney(order.priceSnapshot.amount)}</Text>
-          {remaining !== null && order.status === "awaiting_payment" ? (
-            <Countdown remainingSeconds={remaining} label={remainingLabel} />
-          ) : null}
+          <span className="font-display text-base font-bold text-foreground">
+            {formatMoney(order.priceSnapshot.amount)}
+          </span>
         </div>
-        <StatusBadge status={order.status} labels={labels} />
-      </CardBody>
-    </Card>
+        <Text size="sm" tone="muted">
+          {order.product.name}
+        </Text>
+        {adminView && adminLabels ? <OrderAdminMeta labels={adminLabels} order={order} /> : null}
+        {remaining !== null && order.status === "awaiting_payment" ? (
+          <Countdown label={remainingLabel} remainingSeconds={remaining} />
+        ) : null}
+      </div>
+      <StatusBadge labels={labels} status={order.status} />
+    </article>
   );
 }

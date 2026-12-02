@@ -4,11 +4,11 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardBody,
   DescriptionList,
   ErrorState,
   Heading,
+  Icon,
+  SectionHeader,
   Skeleton,
   type DescriptionItem,
 } from "@noldg/ui";
@@ -189,40 +189,45 @@ export function StudentAssessmentIntroPage() {
   };
 
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Heading level={1}>{detail.title}</Heading>
-        <Badge size="sm" tone={assessmentTypeTone(detail.type)}>
-          {t(`types.${detail.type}`)}
-        </Badge>
-        <Badge size="sm" tone={availabilityTone(detail.availability)}>
-          {t(`availability.${detail.availability}`)}
-        </Badge>
-      </div>
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-7">
+      <header className="space-y-3 border-b border-border-strong pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge size="sm" tone={assessmentTypeTone(detail.type)}>
+            {t(`types.${detail.type}`)}
+          </Badge>
+          <Badge size="sm" tone={availabilityTone(detail.availability)}>
+            {t(`availability.${detail.availability}`)}
+          </Badge>
+        </div>
+        <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
+          {detail.title}
+        </Heading>
+      </header>
 
-      <Card>
-        <CardBody className="flex flex-col gap-4">
-          <Heading level={2}>{t("intro.summaryHeading")}</Heading>
-          <DescriptionList columns={2} items={summaryItems} />
-        </CardBody>
-      </Card>
+      <section className="space-y-4">
+        <SectionHeader title={t("intro.summaryHeading")} />
+        <DescriptionList columns={2} items={summaryItems} />
+      </section>
 
-      <Card>
-        <CardBody className="flex flex-col gap-4">
-          <Heading level={2}>{t("intro.rulesHeading")}</Heading>
-          <ul className="list-disc space-y-2 ps-5 text-foreground">
-            {rules.map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
+      <section className="space-y-4">
+        <SectionHeader title={t("intro.rulesHeading")} />
+        <ul className="divide-y divide-border">
+          {rules.map((rule) => (
+            <li className="flex items-start gap-3 py-3 text-sm text-foreground" key={rule}>
+              <Icon className="mt-0.5 shrink-0" color="primary" name="check" size="sm" />
+              <span>{rule}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="pt-2">
           <IntroActionSection
             detail={detail}
             onStart={() => void handleStart()}
             startError={startMutation.error}
             starting={startMutation.isPending}
           />
-        </CardBody>
-      </Card>
+        </div>
+      </section>
 
       <PastAttemptsList attempts={detail.pastAttempts} />
     </section>

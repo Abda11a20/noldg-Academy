@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Alert, Button, Card, CardBody, ConfirmDialog, Heading, Stack, TextField } from "@noldg/ui";
+import { Alert, Button, ConfirmDialog, SectionHeader, Stack, TextField } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { AuthUser } from "@noldg/api/contracts/auth";
 import { getPublicCatalog } from "@noldg/api/endpoints/auth";
@@ -171,72 +171,66 @@ export function ProfileTab({ user }: { user: AuthUser }) {
   const disabled = !canEdit || pending;
 
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("profile.title")}
-          </Heading>
-          <ProfileStatusAlerts canEdit={canEdit} formError={formError} saved={saved} />
+    <Stack className="pt-2" spacing="md">
+      <SectionHeader title={t("profile.title")} />
+      <ProfileStatusAlerts canEdit={canEdit} formError={formError} saved={saved} />
 
-          <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
-            <TextField
-              disabled={disabled}
-              id="account-name"
-              label={t("profile.nameLabel")}
-              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              required
-              value={draft.name}
-            />
-            <TextField
-              disabled={disabled}
-              id="account-phone"
-              label={t("profile.phoneLabel")}
-              onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
-              required
-              value={draft.phone}
-            />
-            {isStudent ? (
-              <StudentProfileFields
-                disabled={disabled}
-                draft={draft}
-                onChange={setDraft}
-                trackOptions={trackOptions}
-              />
-            ) : null}
-            {isTeacher ? (
-              <TeacherProfileFields
-                disabled={disabled}
-                draft={draft}
-                onChange={setDraft}
-                onFilesSelected={handleFilesSelected}
-                photo={photo}
-                photoError={photoError}
-                user={user}
-              />
-            ) : null}
-            <div className="flex justify-end">
-              <Button disabled={disabled} loading={pending} type="submit">
-                {t("profile.saveButton")}
-              </Button>
-            </div>
-          </form>
-
-          <ConfirmDialog
-            cancelLabel={t("profile.cancel")}
-            closeLabel={t("profile.close")}
-            confirmLabel={t("profile.trackConfirmAction")}
-            description={t("profile.trackConfirmBody")}
-            onConfirm={() => {
-              setConfirmTrackOpen(false);
-              void executeSave();
-            }}
-            onOpenChange={setConfirmTrackOpen}
-            open={confirmTrackOpen}
-            title={t("profile.trackConfirmTitle")}
+      <form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit}>
+        <TextField
+          disabled={disabled}
+          id="account-name"
+          label={t("profile.nameLabel")}
+          onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+          required
+          value={draft.name}
+        />
+        <TextField
+          disabled={disabled}
+          id="account-phone"
+          label={t("profile.phoneLabel")}
+          onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
+          required
+          value={draft.phone}
+        />
+        {isStudent ? (
+          <StudentProfileFields
+            disabled={disabled}
+            draft={draft}
+            onChange={setDraft}
+            trackOptions={trackOptions}
           />
-        </Stack>
-      </CardBody>
-    </Card>
+        ) : null}
+        {isTeacher ? (
+          <TeacherProfileFields
+            disabled={disabled}
+            draft={draft}
+            onChange={setDraft}
+            onFilesSelected={handleFilesSelected}
+            photo={photo}
+            photoError={photoError}
+            user={user}
+          />
+        ) : null}
+        <div className="flex justify-end pt-2">
+          <Button disabled={disabled} loading={pending} size="lg" type="submit">
+            {t("profile.saveButton")}
+          </Button>
+        </div>
+      </form>
+
+      <ConfirmDialog
+        cancelLabel={t("profile.cancel")}
+        closeLabel={t("profile.close")}
+        confirmLabel={t("profile.trackConfirmAction")}
+        description={t("profile.trackConfirmBody")}
+        onConfirm={() => {
+          setConfirmTrackOpen(false);
+          void executeSave();
+        }}
+        onOpenChange={setConfirmTrackOpen}
+        open={confirmTrackOpen}
+        title={t("profile.trackConfirmTitle")}
+      />
+    </Stack>
   );
 }

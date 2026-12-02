@@ -1,64 +1,88 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import { Badge, ProgressBar, Text } from "@noldg/ui";
+import { Badge, Icon, Link, SegmentedProgress, Text } from "@noldg/ui";
 import type { StudentLesson } from "@noldg/api/contracts/learning";
 import { getStudentLessonPath } from "../../../shared/navigation/routes";
 import { formatCairoDateTime } from "../../../shared/time/time";
 
 function availabilityTone(availability: StudentLesson["availability"]) {
-  if (availability === "available") return "success" as const;
+  if (availability === "available") return "warning" as const;
   if (availability === "upcoming") return "info" as const;
   return "neutral" as const;
 }
 
-/** Renders a semantic list of lessons with progress and server availability.
- * @param props Lessons in the selected server page.
- */
+function lessonStatusIcon(lesson: StudentLesson): "check" | "play" | "clock" | "lock" {
+  if (lesson.progress.watchedPercent >= 80) return "check";
+  if (lesson.availability === "available") return "play";
+  if (lesson.availability === "upcoming") return "clock";
+  return "lock";
+}
+
+/** Renders an editorial hairline list of student lessons with segmented progress ticks. */
 export function MyLessonList({ items }: { items: readonly StudentLesson[] }) {
   const { t, i18n } = useTranslation("learning");
   return (
-    <ul className="grid gap-3" aria-label={t("myLessons.title")}>
-      {items.map((lesson) => (
-        <li className="rounded-lg border border-border bg-surface p-4" key={lesson.id}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <Link
-                className="font-semibold text-foreground underline"
-                to={getStudentLessonPath(lesson.id)}
-              >
-                {lesson.title}
-              </Link>
-              <Text size="sm" tone="muted">
-                {t("myLessons.lessonContext", {
-                  teacher: lesson.teacher.name,
-                  course: lesson.course.name,
-                })}
-              </Text>
-              <Text size="sm" tone="muted">
-                {t("myLessons.lessonWindow", {
-                  from: formatCairoDateTime(lesson.availableFrom, i18n.language),
-                  to: formatCairoDateTime(lesson.availableUntil, i18n.language),
-                })}
-              </Text>
+    <ul
+      aria-label={t("myLessons.title")}
+      className="divide-y divide-border border-t border-border-strong"
+    >
+      {items.map((lesson) => {
+        const completedTicks = Math.min(10, Math.round(lesson.progress.watchedPercent / 10));
+        return (
+          <li className="py-4" key={lesson.id}>
+            <div className="flex items-start gap-3">
+              <Icon
+                className="mt-1 shrink-0"
+                color={lesson.availability === "available" ? "primary" : "muted"}
+                name={lessonStatusIcon(lesson)}
+                size="sm"
+              />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <Link
+                      className="block font-display text-lg font-bold text-foreground no-underline hover:text-link"
+                      to={getStudentLessonPath(lesson.id)}
+                    >
+                      {lesson.title}
+                    </Link>
+                    <Text size="sm" tone="muted">
+                      {t("myLessons.lessonContext", {
+                        teacher: lesson.teacher.name,
+                        course: lesson.course.name,
+                      })}
+                    </Text>
+                    <Text size="sm" tone="muted">
+                      {t("myLessons.lessonWindow", {
+                        from: formatCairoDateTime(lesson.availableFrom, i18n.language),
+                        to: formatCairoDateTime(lesson.availableUntil, i18n.language),
+                      })}
+                    </Text>
+                  </div>
+                  <Badge size="sm" tone={availabilityTone(lesson.availability)}>
+                    {t(`availability.${lesson.availability}`)}
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-3 pt-1">
+                  <div className="flex-1">
+                    <SegmentedProgress
+                      completed={completedTicks}
+                      label={t("myLessons.progress", { title: lesson.title })}
+                      showCurrent={completedTicks < 10 && lesson.availability === "available"}
+                      total={10}
+                    />
+                  </div>
+                  <span className="shrink-0 font-display text-sm font-bold text-foreground">
+                    {t("myLessons.progressValue", { value: lesson.progress.watchedPercent })}
+                  </span>
+                </div>
+                <Text size="sm" tone="muted">
+                  {t(`myLessons.action.${lesson.availability}`)}
+                </Text>
+              </div>
             </div>
-            <Badge tone={availabilityTone(lesson.availability)}>
-              {t(`availability.${lesson.availability}`)}
-            </Badge>
-          </div>
-          <div className="mt-3 flex items-center gap-3">
-            <ProgressBar
-              label={t("myLessons.progress", { title: lesson.title })}
-              value={lesson.progress.watchedPercent}
-            />
-            <Text size="sm">
-              {t("myLessons.progressValue", { value: lesson.progress.watchedPercent })}
-            </Text>
-          </div>
-          <Text className="mt-2" size="sm" tone="muted">
-            {t(`myLessons.action.${lesson.availability}`)}
-          </Text>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

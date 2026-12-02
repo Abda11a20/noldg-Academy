@@ -11,7 +11,7 @@ interface TeacherProfileSummaryProps {
   language: string;
 }
 
-/** Renders the localized profile summary, ratings, subjects, and optional server timestamp. */
+/** Renders the editorial teacher profile header, ratings, subjects, bio, and server timestamp. */
 export function TeacherProfileSummary({
   teacher,
   name,
@@ -21,27 +21,32 @@ export function TeacherProfileSummary({
 }: TeacherProfileSummaryProps) {
   const { t } = useTranslation("browse");
   return (
-    <>
+    <div className="space-y-4 border-b border-border-strong pb-6">
       <header className="flex flex-wrap items-center gap-4">
         <Avatar
-          label={t("teacherPhoto", { name })}
           initials={name.slice(0, 1)}
+          label={t("teacherPhoto", { name })}
+          size="lg"
           {...(teacher.photoUrl ? { remoteSrc: teacher.photoUrl } : {})}
         />
-        <div>
-          <Heading level={1}>{name}</Heading>
+        <div className="space-y-1">
+          <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
+            {name}
+          </Heading>
           {teacher.ratingAverage !== null ? (
             <div className="flex items-center gap-2">
               <Stars
-                value={teacher.ratingAverage}
                 label={t("ratingLabel", { value: teacher.ratingAverage })}
+                value={teacher.ratingAverage}
               />
               <Text size="sm" tone="muted">
                 {t("ratingCount", { count: teacher.ratingCount })}
               </Text>
             </div>
           ) : (
-            <Badge tone="neutral">{t("newTeacher")}</Badge>
+            <Badge size="sm" tone="neutral">
+              {t("newTeacher")}
+            </Badge>
           )}
         </div>
       </header>
@@ -56,12 +61,14 @@ export function TeacherProfileSummary({
           </Chip>
         ))}
       </div>
-      <Text>{bio}</Text>
+      <Text className="max-w-3xl leading-relaxed" tone="muted">
+        {bio}
+      </Text>
       {teacher.serverNow ? (
-        <Badge tone="neutral">
+        <Badge size="sm" tone="neutral">
           {t("serverTime", { time: formatCairoDateTime(teacher.serverNow, locale) })}
         </Badge>
       ) : null}
-    </>
+    </div>
   );
 }

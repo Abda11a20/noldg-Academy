@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Alert, Button, ErrorState, Heading, Skeleton, StatCard } from "@noldg/ui";
+import { Alert, Button, ErrorState, Heading, Skeleton, StatCard, StatGrid } from "@noldg/ui";
 import type { StudentAttemptDetail } from "@noldg/api/contracts/attempts";
 import { AppError } from "@noldg/api/errors";
 import { isForbiddenError } from "../../../shared/errors/isForbiddenError";
@@ -70,7 +70,7 @@ function ResultSummaryCards({ detail, locale }: { detail: StudentAttemptDetail; 
     : "-";
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <StatGrid columns={3}>
       {showScore ? (
         <StatCard
           label={t("result.scoreLabel")}
@@ -84,7 +84,7 @@ function ResultSummaryCards({ detail, locale }: { detail: StudentAttemptDetail; 
           value={t(`result.reasons.${detail.submitReason}`)}
         />
       ) : null}
-    </div>
+    </StatGrid>
   );
 }
 

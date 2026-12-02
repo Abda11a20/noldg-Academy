@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Text } from "@noldg/ui";
+import { Button, Text } from "@noldg/ui";
 import type { ProductPricing } from "@noldg/api/contracts/catalog";
 import { useTranslation } from "react-i18next";
 import { formatMoney } from "../../../shared/i18n/formatting";
@@ -19,61 +19,63 @@ interface CheckoutFormProps extends CheckoutPaymentDetailsProps {
   onConfirm: () => void;
 }
 
-/** Renders the review, payment, and confirmation form for checkout.
- * @param props Display state and actions supplied by the page hook.
- */
+/** Renders the editorial review, payment, and confirmation form for checkout without boxed cards. */
 export function CheckoutForm(props: CheckoutFormProps): React.ReactElement {
   const { t } = useTranslation("orders");
   return (
-    <Card>
-      <CardBody className="space-y-4">
-        <Text>{props.productName}</Text>
-        <Text>{t("priceNow", { price: formatMoney(props.pricing.currentPrice) })}</Text>
+    <div className="space-y-6">
+      <div className="space-y-2 border-y border-border-strong py-5">
+        <p className="font-display text-2xl font-bold text-foreground">{props.productName}</p>
+        <p className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+          {t("priceNow", { price: formatMoney(props.pricing.currentPrice) })}
+        </p>
         <Text size="sm" tone="muted">
           {t("counts", {
             remaining: props.pricing.remainingLessonCount,
             announced: props.pricing.announcedLessonCount,
           })}
         </Text>
-        <CheckoutPaymentDetails
-          paymentInstructions={props.paymentInstructions}
-          supportNumber={props.supportNumber}
-          step={props.step}
-          method={props.method}
-          senderRef={props.senderRef}
-          senderRefTouched={props.senderRefTouched}
-          isSenderValid={props.isSenderValid}
-          copiedValue={props.copiedValue}
-          onMethodChange={props.onMethodChange}
-          onSenderChange={props.onSenderChange}
-          onSenderBlur={props.onSenderBlur}
-          onCopy={props.onCopy}
-        />
-        <CheckoutRequestError error={props.error} />
-        <div className="flex flex-wrap gap-3">
-          {props.step > 1 ? (
-            <Button variant="secondary" onClick={() => props.onStepChange(props.step - 1)}>
-              {t("back")}
-            </Button>
-          ) : null}
-          {props.step < 3 ? (
-            <Button
-              onClick={() => props.onStepChange(props.step + 1)}
-              disabled={props.step === 2 && !props.isSenderValid}
-            >
-              {t("continue")}
-            </Button>
-          ) : (
-            <Button
-              onClick={props.onConfirm}
-              disabled={!props.isSenderValid || props.pending}
-              loading={props.pending}
-            >
-              {props.pending ? t("pending") : t("confirm")}
-            </Button>
-          )}
-        </div>
-      </CardBody>
-    </Card>
+      </div>
+      <CheckoutPaymentDetails
+        copiedValue={props.copiedValue}
+        isSenderValid={props.isSenderValid}
+        method={props.method}
+        onCopy={props.onCopy}
+        onMethodChange={props.onMethodChange}
+        onSenderBlur={props.onSenderBlur}
+        onSenderChange={props.onSenderChange}
+        paymentInstructions={props.paymentInstructions}
+        senderRef={props.senderRef}
+        senderRefTouched={props.senderRefTouched}
+        step={props.step}
+        supportNumber={props.supportNumber}
+      />
+      <CheckoutRequestError error={props.error} />
+      <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+        {props.step > 1 ? (
+          <Button onClick={() => props.onStepChange(props.step - 1)} size="lg" variant="secondary">
+            {t("back")}
+          </Button>
+        ) : null}
+        {props.step < 3 ? (
+          <Button
+            disabled={props.step === 2 && !props.isSenderValid}
+            onClick={() => props.onStepChange(props.step + 1)}
+            size="lg"
+          >
+            {t("continue")}
+          </Button>
+        ) : (
+          <Button
+            disabled={!props.isSenderValid || props.pending}
+            loading={props.pending}
+            onClick={props.onConfirm}
+            size="lg"
+          >
+            {props.pending ? t("pending") : t("confirm")}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }

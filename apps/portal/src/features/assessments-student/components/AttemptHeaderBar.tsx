@@ -4,8 +4,8 @@ import {
   Badge,
   Button,
   Heading,
-  ProgressBar,
   SaveIndicator,
+  SegmentedProgress,
   TimerBadge,
   type SaveIndicatorStatus,
 } from "@noldg/ui";
@@ -33,9 +33,7 @@ function getAnnouncementText(
   return "";
 }
 
-/** Displays the attempt header with title, save status, display-only server timer, progress, and mobile palette button.
- * @param props Attempt title, sync/timer state, counts, and mobile palette trigger.
- */
+/** Editorial attempt header with server timer, save status, segmented tick progress, and mobile palette trigger. */
 export function AttemptHeaderBar({
   title,
   saveStatus,
@@ -68,12 +66,16 @@ export function AttemptHeaderBar({
     }
   };
 
-  const progress = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+  const segmentTotal = Math.max(1, Math.min(20, totalQuestions));
+  const segmentCompleted =
+    totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * segmentTotal) : 0;
 
   return (
-    <header className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
+    <header className="flex flex-col gap-3 border-b border-border-strong pb-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level={1}>{title}</Heading>
+        <Heading className="text-2xl sm:text-3xl" level={1} size="lg">
+          {title}
+        </Heading>
         <div className="flex flex-wrap items-center gap-2">
           <SaveIndicator label={t(`attempt.saveStatus.${saveStatus}`)} status={saveStatus} />
           {hasTimer ? (
@@ -104,7 +106,12 @@ export function AttemptHeaderBar({
         </Button>
       </div>
 
-      <ProgressBar label={t("attempt.paletteLabel")} value={progress} />
+      <SegmentedProgress
+        completed={segmentCompleted}
+        label={t("attempt.paletteLabel")}
+        showCurrent={segmentCompleted < segmentTotal}
+        total={segmentTotal}
+      />
     </header>
   );
 }

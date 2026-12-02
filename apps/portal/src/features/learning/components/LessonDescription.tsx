@@ -1,15 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { Heading, Text } from "@noldg/ui";
+import { SectionHeader, Text } from "@noldg/ui";
 
-/** Renders the lesson's plain-text description.
- * @param props Backend description rendered as text, never HTML.
- */
+/** Renders the lesson's plain-text description on editorial paper rules. */
 export function LessonDescription({ description }: { description: string }) {
   const { t } = useTranslation("learning");
   return (
-    <section className="flex flex-col gap-2">
-      <Heading level={2}>{t("lesson.about")}</Heading>
-      <Text>{description}</Text>
+    <section className="space-y-3">
+      <SectionHeader title={t("lesson.about")} />
+      <Text className="leading-relaxed">{description}</Text>
     </section>
   );
 }

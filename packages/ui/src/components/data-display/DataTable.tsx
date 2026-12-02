@@ -23,9 +23,7 @@ export interface DataTableProps<Row> {
   actionColumnLabel?: string;
 }
 
-/** Displays supplied table rows, responsive cards, state slots, sorting and row actions.
- * @param props Columns, rows, identity, optional sort/action renderers, and states.
- */
+/** Displays editorial hairline desktop tables and touch-friendly stacked hairline rows on mobile. */
 export function DataTable<Row>({
   label,
   columns,
@@ -47,12 +45,12 @@ export function DataTable<Row>({
     <>
       <div className="hidden lg:block">
         <Table label={label}>
-          <thead className="border-b border-border text-start">
+          <thead className="border-y border-border-strong text-start">
             <tr>
               {columns.map((column) => (
                 <th
                   aria-sort={column.sort ?? "none"}
-                  className="px-3 py-2 text-start font-semibold text-foreground"
+                  className="px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-foreground-muted"
                   key={column.id}
                   scope="col"
                 >
@@ -72,42 +70,43 @@ export function DataTable<Row>({
                 </th>
               ))}
               {rowActions ? (
-                <th className="px-3 py-2 text-start font-semibold text-foreground" scope="col">
+                <th
+                  className="px-3 py-3 text-start text-xs font-semibold text-foreground-muted"
+                  scope="col"
+                >
                   <span className="sr-only">{actionColumnLabel ?? label}</span>
                 </th>
               ) : null}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border">
             {rows.map((row) => (
-              <tr className="border-b border-border" key={getRowKey(row)}>
+              <tr className="transition-colors hover:bg-surface-muted/40" key={getRowKey(row)}>
                 {columns.map((column) => (
-                  <td className="px-3 py-3 text-foreground" key={column.id}>
+                  <td className="px-3 py-3.5 text-foreground" key={column.id}>
                     {column.render(row)}
                   </td>
                 ))}
-                {rowActions ? <td className="px-3 py-3">{rowActions(row)}</td> : null}
+                {rowActions ? <td className="px-3 py-3.5">{rowActions(row)}</td> : null}
               </tr>
             ))}
           </tbody>
         </Table>
       </div>
-      <div className="flex flex-col gap-3 lg:hidden">
+      <div className="divide-y divide-border border-t border-border-strong lg:hidden">
         {rows.map((row) => (
-          <article
-            aria-label={label}
-            className="rounded-md border border-border bg-surface p-3"
-            key={getRowKey(row)}
-          >
+          <article aria-label={label} className="py-4" key={getRowKey(row)}>
             <dl className="flex flex-col gap-2">
               {columns.map((column) => (
-                <div className="flex justify-between gap-3" key={column.id}>
-                  <dt className="text-foreground-muted">{column.header}</dt>
-                  <dd className="text-end text-foreground">{column.render(row)}</dd>
+                <div className="flex items-baseline justify-between gap-3" key={column.id}>
+                  <dt className="text-xs text-foreground-muted">{column.header}</dt>
+                  <dd className="text-end text-sm font-medium text-foreground">
+                    {column.render(row)}
+                  </dd>
                 </div>
               ))}
             </dl>
-            {rowActions ? <div className="mt-3">{rowActions(row)}</div> : null}
+            {rowActions ? <div className="mt-3 flex flex-wrap gap-2">{rowActions(row)}</div> : null}
           </article>
         ))}
       </div>

@@ -5,6 +5,7 @@ import { DetailBlock, Dialog, ErrorState, Skeleton, Stack, Text } from "@noldg/u
 import { getAuditLogDetail } from "@noldg/api/endpoints/settings-audit";
 import { getFormattingLocale } from "../../../shared/i18n/formatting";
 import { formatCairoDateTime } from "../../../shared/time/time";
+import { formatAuditAction, formatAuditEntityType } from "../audit-labels";
 
 function copyPlainText(text: string, onDone: () => void) {
   if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -52,7 +53,7 @@ export function AuditDetailDialog({
       ) : query.data ? (
         <Stack spacing="md">
           <Text tone="muted">
-            {`${query.data.actor.name} · ${query.data.action} · ${query.data.entityType}/${query.data.entityId} · ${formatCairoDateTime(query.data.createdAt, locale)}`}
+            {`${query.data.actor.name} · ${formatAuditAction(i18n, query.data.action)} · ${formatAuditEntityType(i18n, query.data.entityType)} (${query.data.entityId}) · ${formatCairoDateTime(query.data.createdAt, locale)}`}
           </Text>
           <DetailBlock
             copied={copiedSlot === "before"}

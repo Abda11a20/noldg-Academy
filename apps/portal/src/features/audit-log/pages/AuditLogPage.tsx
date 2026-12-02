@@ -24,6 +24,7 @@ import { getFormattingLocale } from "../../../shared/i18n/formatting";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import { AuditDetailDialog } from "../components/AuditDetailDialog";
 import { AuditFiltersBar, type AuditFiltersState } from "../components/AuditFiltersBar";
+import { formatAuditAction, formatAuditEntityType } from "../audit-labels";
 
 function parseAuditFilters(searchParams: URLSearchParams) {
   const filters: AuditFiltersState = {
@@ -142,25 +143,30 @@ function AuditLogContent() {
             {
               id: "actor",
               header: t("auditLog:table.actor"),
-              render: (row) => row.actor.name,
+              render: (row) => <span className="whitespace-nowrap">{row.actor.name}</span>,
             },
             {
               id: "action",
               header: t("auditLog:table.action"),
-              render: (row) => <Badge tone="info">{row.action}</Badge>,
+              render: (row) => <Badge tone="info">{formatAuditAction(i18n, row.action)}</Badge>,
             },
             {
               id: "entity",
               header: t("auditLog:table.entity"),
               render: (row) => (
-                <span className="font-latin">{`${row.entityType}/${row.entityId}`}</span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-medium">{formatAuditEntityType(i18n, row.entityType)}</span>
+                  <span className="font-latin text-xs text-foreground-muted">{row.entityId}</span>
+                </div>
               ),
             },
             {
               id: "date",
               header: t("auditLog:table.date"),
               render: (row) => (
-                <span className="font-latin">{formatCairoDateTime(row.createdAt, locale)}</span>
+                <span className="font-latin whitespace-nowrap">
+                  {formatCairoDateTime(row.createdAt, locale)}
+                </span>
               ),
             },
           ]}
@@ -185,9 +191,11 @@ function AuditLogContent() {
           loading={query.isLoading}
           loadingContent={<Skeleton className="h-48 w-full" />}
           rowActions={(row) => (
-            <Button onClick={() => setSelectedId(row.id)} size="sm" variant="secondary">
-              {t("auditLog:table.viewDetails")}
-            </Button>
+            <div className="whitespace-nowrap">
+              <Button onClick={() => setSelectedId(row.id)} size="sm" variant="secondary">
+                {t("auditLog:table.viewDetails")}
+              </Button>
+            </div>
           )}
           rows={items}
         />

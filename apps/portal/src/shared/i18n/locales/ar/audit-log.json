@@ -36,5 +36,43 @@
     "copy": "نسخ JSON",
     "copied": "تم النسخ",
     "loading": "جارٍ تحميل تفاصيل السجل..."
+  },
+  "actions": {
+    "settings_updated": "تحديث إعدادات المنصة",
+    "order_reviewed": "مراجعة طلب شراء",
+    "order_approved": "قبول طلب شراء",
+    "order_rejected": "رفض طلب شراء",
+    "manual_order_created": "إنشاء طلب يدوي",
+    "teacher_application_reviewed": "مراجعة طلب معلم",
+    "teacher_approved": "قبول معلم",
+    "admin_created": "إنشاء حساب مشرف",
+    "user_status_changed": "تغيير حالة حساب",
+    "device_change_approved": "قبول تغيير جهاز",
+    "device_change_rejected": "رفض تغيير جهاز",
+    "device_request_approved": "قبول تغيير جهاز",
+    "student_device_revoked": "إلغاء جهاز طالب",
+    "platform_commission_updated": "تحديث عمولة المنصة",
+    "teacher_commission_updated": "تحديث عمولة معلم",
+    "teacher_grant_created": "منح وصول مجاني",
+    "access_granted": "منح وصول مجاني",
+    "course_published": "نشر كورس",
+    "track_created": "إنشاء مسار دراسي",
+    "track_updated": "تحديث مسار دراسي",
+    "subject_created": "إنشاء مادة دراسية",
+    "subject_updated": "تحديث مادة دراسية"
+  },
+  "entities": {
+    "platform_settings": "إعدادات المنصة",
+    "order": "طلب شراء",
+    "teacher_application": "طلب معلم",
+    "user": "حساب مستخدم",
+    "device_request": "طلب تغيير جهاز",
+    "device_change_request": "طلب تغيير جهاز",
+    "device": "جهاز مسجّل",
+    "course": "كورس",
+    "study_track": "مسار دراسي",
+    "subject": "مادة دراسية",
+    "product_access": "صلاحية وصول",
+    "record": "سجل"
   }
 }

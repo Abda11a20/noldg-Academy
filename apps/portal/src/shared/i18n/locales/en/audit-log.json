@@ -36,5 +36,43 @@
     "copy": "Copy JSON",
     "copied": "Copied",
     "loading": "Loading audit details..."
+  },
+  "actions": {
+    "settings_updated": "Platform settings updated",
+    "order_reviewed": "Order reviewed",
+    "order_approved": "Order approved",
+    "order_rejected": "Order rejected",
+    "manual_order_created": "Manual order created",
+    "teacher_application_reviewed": "Teacher application reviewed",
+    "teacher_approved": "Teacher approved",
+    "admin_created": "Admin account created",
+    "user_status_changed": "Account status changed",
+    "device_change_approved": "Device change approved",
+    "device_change_rejected": "Device change rejected",
+    "device_request_approved": "Device change approved",
+    "student_device_revoked": "Student device revoked",
+    "platform_commission_updated": "Platform commission updated",
+    "teacher_commission_updated": "Teacher commission updated",
+    "teacher_grant_created": "Free access granted",
+    "access_granted": "Free access granted",
+    "course_published": "Course published",
+    "track_created": "Study track created",
+    "track_updated": "Study track updated",
+    "subject_created": "Subject created",
+    "subject_updated": "Subject updated"
+  },
+  "entities": {
+    "platform_settings": "Platform settings",
+    "order": "Order",
+    "teacher_application": "Teacher application",
+    "user": "User account",
+    "device_request": "Device request",
+    "device_change_request": "Device request",
+    "device": "Registered device",
+    "course": "Course",
+    "study_track": "Study track",
+    "subject": "Subject",
+    "product_access": "Product access",
+    "record": "Record"
   }
 }

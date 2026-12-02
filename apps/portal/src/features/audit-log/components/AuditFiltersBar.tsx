@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button, DateRangeFields, Select, Stack, TextField } from "@noldg/ui";
+import { formatAuditAction, formatAuditEntityType } from "../audit-labels";
 
 export interface AuditFiltersState {
   actorId: string;
@@ -11,14 +12,15 @@ export interface AuditFiltersState {
 }
 
 const AUDIT_ACTIONS = [
-  "settings.updated",
-  "order.approved",
-  "order.rejected",
-  "teacher.approved",
-  "admin.created",
-  "user.status_changed",
-  "device_request.approved",
-  "course.published",
+  "settings_updated",
+  "order_reviewed",
+  "manual_order_created",
+  "teacher_application_reviewed",
+  "admin_created",
+  "user_status_changed",
+  "device_change_approved",
+  "device_change_rejected",
+  "student_device_revoked",
 ] as const;
 
 const AUDIT_ENTITY_TYPES = [
@@ -26,8 +28,10 @@ const AUDIT_ENTITY_TYPES = [
   "order",
   "teacher_application",
   "user",
-  "device_request",
-  "course",
+  "device_change_request",
+  "device",
+  "study_track",
+  "subject",
 ] as const;
 
 /** Renders URL-backed filter inputs for the append-only audit log. */
@@ -42,7 +46,7 @@ export function AuditFiltersBar({
   onPatch: (updates: Record<string, string | undefined>) => void;
   onReset: () => void;
 }) {
-  const { t } = useTranslation("auditLog");
+  const { t, i18n } = useTranslation("auditLog");
   return (
     <Stack spacing="md">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -54,7 +58,10 @@ export function AuditFiltersBar({
           }
           options={[
             { value: "__all__", label: t("filters.allActions") },
-            ...AUDIT_ACTIONS.map((action) => ({ value: action, label: action })),
+            ...AUDIT_ACTIONS.map((action) => ({
+              value: action,
+              label: formatAuditAction(i18n, action),
+            })),
           ]}
           placeholder={t("filters.allActions")}
           value={filters.action || "__all__"}
@@ -67,7 +74,10 @@ export function AuditFiltersBar({
           }
           options={[
             { value: "__all__", label: t("filters.allEntities") },
-            ...AUDIT_ENTITY_TYPES.map((entity) => ({ value: entity, label: entity })),
+            ...AUDIT_ENTITY_TYPES.map((entity) => ({
+              value: entity,
+              label: formatAuditEntityType(i18n, entity),
+            })),
           ]}
           placeholder={t("filters.allEntities")}
           value={filters.entityType || "__all__"}

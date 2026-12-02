@@ -31,11 +31,17 @@ function unwrapData(value: unknown): unknown {
 export function adaptAcademicTrack(value: unknown, mode: "mock" | "live" = "mock"): AcademicTrack {
   if (mode === "mock") return AcademicTrackSchema.parse(value);
   const record = normalizeLegacyIds(value) as Record<string, unknown>;
+  const active =
+    typeof record.isActive === "boolean"
+      ? record.isActive
+      : typeof record.active === "boolean"
+        ? record.active
+        : true;
   return AcademicTrackSchema.parse({
     ...record,
     system: legacySystems[String(record.system)],
     stage: legacyStages[String(record.stage)],
-    active: record.isActive,
+    active,
   });
 }
 
@@ -49,7 +55,13 @@ export function adaptAcademicSubject(
 ): AcademicSubject {
   if (mode === "mock") return AcademicSubjectSchema.parse(value);
   const record = normalizeLegacyIds(value) as Record<string, unknown>;
-  return AcademicSubjectSchema.parse({ ...record, active: record.isActive });
+  const active =
+    typeof record.isActive === "boolean"
+      ? record.isActive
+      : typeof record.active === "boolean"
+        ? record.active
+        : true;
+  return AcademicSubjectSchema.parse({ ...record, active });
 }
 
 function nestedRecord(value: unknown): Record<string, unknown> | undefined {
@@ -118,13 +130,19 @@ function normalizeLegacyApplication(
   const profileImage = nestedRecord(profile.profileImage);
   const phone = typeof user.phone === "string" ? user.phone : "";
   const status = profile.approvalStatus;
+  const imageUrl =
+    typeof profileImage?.url === "string"
+      ? profileImage.url
+      : typeof profileImage?.secure_url === "string"
+        ? profileImage.secure_url
+        : undefined;
   return {
     id: profile.id,
     userId: { id: user.id, name: user.name, phone },
     name: user.name,
     phone,
     bio: profile.bio ?? "",
-    ...(typeof profileImage?.url === "string" ? { imageUrl: profileImage.url } : {}),
+    ...(imageUrl ? { imageUrl } : {}),
     status,
     ...(typeof profile.rejectionReason === "string"
       ? { rejectionReason: profile.rejectionReason }

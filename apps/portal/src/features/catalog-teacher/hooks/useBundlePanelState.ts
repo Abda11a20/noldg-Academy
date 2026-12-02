@@ -146,8 +146,10 @@ export function useBundlePanelState(courseId: string) {
     isPending:
       mutations.createPackageMutation.isPending || mutations.updatePackageMutation.isPending,
     isValid: isValidBundle(form),
+    allLessons: lessonRows,
     lessonSearch,
     lessons: matchingLessons,
+    lessonsLoading: lessons.isPending,
     openCreate,
     openEdit,
     products,

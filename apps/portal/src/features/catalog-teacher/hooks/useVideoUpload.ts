@@ -30,6 +30,30 @@ function delay(milliseconds: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+function isReadyLesson(lesson: { id: string }): boolean {
+  return "videoState" in lesson && lesson.videoState === "ready";
+}
+
+async function pollLessonVideo(courseId: string, lessonId: string, signal: AbortSignal) {
+  for (const waitMs of VIDEO_UPLOAD_POLL_DELAYS_MS) {
+    await delay(waitMs, signal);
+    const current = await getCourseLesson(courseId, lessonId, signal);
+    if (current.videoState === "ready") return current;
+    if (current.videoState === "failed") {
+      throw new AppError({
+        code: "UPLOAD_PROCESSING_FAILED",
+        status: 422,
+        message_key: "errors:uploadRejected",
+      });
+    }
+  }
+  throw new AppError({
+    code: "UPLOAD_PROCESSING_TIMEOUT",
+    status: 408,
+    message_key: "errors:requestTimeout",
+  });
+}
+
 /** Manages one video upload, transient token, cancellation, and bounded processing polling. */
 export function useVideoUpload() {
   const [state, setState] = useState<VideoUploadState>({ status: "idle" });
@@ -112,27 +136,14 @@ export function useVideoUpload() {
           setState({ status: "failed", fileName, reason: "processing" });
           return undefined;
         }
-        setState({ status: "processing", fileName });
-        for (const waitMs of VIDEO_UPLOAD_POLL_DELAYS_MS) {
-          await delay(waitMs, abortController.signal);
-          const current = await getCourseLesson(courseId, savedLesson.id, abortController.signal);
-          if (current.videoState === "ready") {
-            setState({ status: "ready", fileName, uploadToken });
-            return current;
-          }
-          if (current.videoState === "failed") {
-            throw new AppError({
-              code: "UPLOAD_PROCESSING_FAILED",
-              status: 422,
-              message_key: "errors:uploadRejected",
-            });
-          }
+        if (isReadyLesson(savedLesson)) {
+          setState({ status: "ready", fileName, uploadToken });
+          return savedLesson;
         }
-        throw new AppError({
-          code: "UPLOAD_PROCESSING_TIMEOUT",
-          status: 408,
-          message_key: "errors:requestTimeout",
-        });
+        setState({ status: "processing", fileName });
+        const readyLesson = await pollLessonVideo(courseId, savedLesson.id, abortController.signal);
+        setState({ status: "ready", fileName, uploadToken });
+        return readyLesson;
       } catch (error) {
         if (!abortController.signal.aborted) {
           reportError(error);

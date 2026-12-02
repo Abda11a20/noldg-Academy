@@ -1,15 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { capabilities } from "@noldg/api/config/capabilities";
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Dialog,
-  Heading,
-  MoneyField,
-  SearchField,
-  TextField,
-} from "@noldg/ui";
+import { Alert, Button, Dialog, Heading, MoneyField, TextField } from "@noldg/ui";
 import {
   MAX_CATALOG_PRICE_EGP,
   MIN_CATALOG_PRICE_EGP,
@@ -18,12 +9,15 @@ import {
   type CatalogProduct,
 } from "@noldg/api/contracts/catalog";
 import type { BundleFormValues } from "../hooks/useBundlePanelState";
+import { BundleLessonPicker } from "./BundleLessonPicker";
 
 interface BundleEditorDialogProps {
   open: boolean;
   editing: CatalogProduct | undefined;
   form: BundleFormValues;
   lessons: CatalogLesson[];
+  allLessons?: CatalogLesson[];
+  lessonsLoading?: boolean;
   search: string;
   pending: boolean;
   valid: boolean;
@@ -78,26 +72,16 @@ export function BundleEditorDialog(props: BundleEditorDialogProps) {
           required
         />
         {capabilities.bundleLessons ? (
-          <fieldset className="space-y-3">
-            <legend className="font-medium text-foreground">{t("catalog:chooseLessons")}</legend>
-            <SearchField
-              label={t("catalog:searchLessons")}
-              value={props.search}
-              onChange={(event) => props.onSearchChange(event.currentTarget.value)}
-            />
-            {props.lessons.map((lesson) => (
-              <Checkbox
-                checked={props.form.lessonIds.includes(lesson.id)}
-                id={`bundle-lesson-${lesson.id}`}
-                key={lesson.id}
-                label={lesson.title}
-                onCheckedChange={(checked) => props.onToggleLesson(lesson.id, checked)}
-              />
-            ))}
-            {props.form.lessonIds.length > Number(props.form.announcedLessonCount) ? (
-              <p className="text-sm text-danger">{t("catalog:bundleLessonLimit")}</p>
-            ) : null}
-          </fieldset>
+          <BundleLessonPicker
+            allLessons={props.allLessons ?? props.lessons}
+            announcedCount={Number(props.form.announcedLessonCount)}
+            lessons={props.lessons}
+            loading={props.lessonsLoading ?? false}
+            onSearchChange={props.onSearchChange}
+            onToggleLesson={props.onToggleLesson}
+            search={props.search}
+            selectedIds={props.form.lessonIds}
+          />
         ) : null}
         <p className="text-sm text-foreground-muted">{t("catalog:studentPricePreviewHint")}</p>
         <div className="flex justify-end gap-3">

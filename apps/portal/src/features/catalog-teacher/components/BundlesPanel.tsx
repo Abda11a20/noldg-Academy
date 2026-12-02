@@ -37,9 +37,11 @@ export function BundlesPanel({ courseId }: { courseId: string }) {
         rows={state.pricedRows}
       />
       <BundleEditorDialog
+        allLessons={state.allLessons}
         editing={state.editing}
         form={state.form}
         lessons={state.lessons}
+        lessonsLoading={state.lessonsLoading}
         onFormChange={state.setForm}
         onOpenChange={(open) =>
           closeEditor(open, state.setDialogOpen, () => state.setEditing(undefined))

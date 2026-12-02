@@ -94,7 +94,8 @@ function isVideoReady(lesson: CatalogLesson | undefined, uploadStatus: string): 
   return (
     lesson?.videoState === "ready" ||
     uploadStatus === "ready" ||
-    (!lesson && !capabilities.lessonDrafts && uploadStatus === "uploaded")
+    (uploadStatus === "uploaded" &&
+      (!capabilities.lessonVideoProcessing || (!lesson && !capabilities.lessonDrafts)))
   );
 }
 

@@ -141,7 +141,9 @@ export function LessonEditorContent(props: LessonEditorContentProps) {
         />
         {props.lesson ? (
           <LessonQuizSection courseId={props.courseId} lessonId={props.lesson.id} />
-        ) : null}
+        ) : (
+          <Alert tone="info">{t("catalog:lessonQuizAfterSaveHint")}</Alert>
+        )}
       </form>
       <LessonEditorDialogs
         leaveBlocked={dialogs.leaveBlocked}

@@ -124,5 +124,13 @@
   "pageSize": "الصفوف في الصفحة",
   "previousPage": "السابق",
   "nextPage": "التالي",
-  "paginationLabel": "صفحات الحصص"
+  "paginationLabel": "صفحات الحصص",
+  "lessonQuizAfterSaveHint": "يمكنك إضافة كويز للحصة من أسفل هذه الصفحة مباشرة بعد حفظ الحصة كمسودة أو نشرها.",
+  "bundleLessonsPlaceholder": "اختر الحصص المشمولة في الباقة",
+  "bundleLessonsSelectedCount": "تم اختيار {{count}} حصة",
+  "searchLessonsPlaceholder": "اكتب اسم الحصة للبحث والتصفية...",
+  "loadingLessons": "جارٍ تحميل حصص الكورس...",
+  "bundleNoLessonsInCourse": "لا توجد حصص في هذا الكورس بعد. أضف حصصًا من تبويب الحصص أولاً لتتمكن من اختيارها داخل الباقة.",
+  "bundleNoMatchingLessons": "لا توجد حصص مطابقة لكلمة البحث.",
+  "removeBundleLesson": "إزالة الحصة {{title}}"
 }

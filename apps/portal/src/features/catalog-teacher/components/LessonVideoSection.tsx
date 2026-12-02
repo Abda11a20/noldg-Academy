@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Alert, Button, FileDropzone, FileRow } from "@noldg/ui";
+import { capabilities } from "@noldg/api/config/capabilities";
 import type { CatalogLesson } from "@noldg/api/contracts/catalog";
 import type { VideoUploadState } from "../hooks/useVideoUpload";
 import { formatFileSize } from "../../../shared/i18n/formatting";
@@ -30,7 +31,12 @@ function getCurrentStatusKey(
 ): "uploadFailed" | "videoReady" | "videoProcessing" | "fileSelected" {
   if (uploadState.status === "failed") return "uploadFailed";
   if (uploadState.status === "ready") return "videoReady";
-  if (uploadState.status === "uploaded") return "videoProcessing";
+  if (uploadState.status === "attaching" || uploadState.status === "processing") {
+    return "videoProcessing";
+  }
+  if (uploadState.status === "uploaded") {
+    return capabilities.lessonVideoProcessing ? "videoProcessing" : "videoReady";
+  }
   return "fileSelected";
 }
 

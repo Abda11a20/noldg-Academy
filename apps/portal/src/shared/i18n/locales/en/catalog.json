@@ -124,5 +124,13 @@
   "pageSize": "Rows per page",
   "previousPage": "Previous",
   "nextPage": "Next",
-  "paginationLabel": "Lesson pages"
+  "paginationLabel": "Lesson pages",
+  "lessonQuizAfterSaveHint": "You can add a quiz for this lesson at the bottom of this page right after saving it as a draft or publishing it.",
+  "bundleLessonsPlaceholder": "Select lessons included in this bundle",
+  "bundleLessonsSelectedCount": "{{count}} lesson(s) selected",
+  "searchLessonsPlaceholder": "Type a lesson title to filter...",
+  "loadingLessons": "Loading course lessons...",
+  "bundleNoLessonsInCourse": "There are no lessons in this course yet. Create lessons in the Lessons tab first so you can add them to a bundle.",
+  "bundleNoMatchingLessons": "No lessons match your search.",
+  "removeBundleLesson": "Remove lesson {{title}}"
 }

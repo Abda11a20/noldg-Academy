@@ -18,3 +18,11 @@ playwright-report/
 test-results/
 docs/reports/*.png
 .DS_Store
+mobile/node_modules/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/android/app/src/main/assets/public/
+mobile/android/app/google-services.json
+mobile/output/*.apk

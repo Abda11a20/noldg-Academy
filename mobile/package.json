@@ -1,0 +1,23 @@
+{
+  "name": "noldg-academy-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android APK wrapper for Noldg Academy portal",
+  "scripts": {
+    "build:web": "node scripts/build-native-web.mjs",
+    "sync": "npx cap sync android",
+    "android:assets": "node scripts/generate-android-assets.mjs",
+    "apk:debug": "node scripts/build-apk.mjs debug",
+    "apk:release": "node scripts/build-apk.mjs release"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/push-notifications": "8.1.3",
+    "@capacitor/splash-screen": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

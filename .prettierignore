@@ -8,3 +8,6 @@ coverage/
 .turbo/
 pnpm-lock.yaml
 apps/portal/public/mockServiceWorker.js
+mobile/android/
+mobile/node_modules/
+mobile/package-lock.json

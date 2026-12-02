@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreFiles": ["tools/lint-fixtures/**", "apps/portal/public/mockServiceWorker.js"],
+  "ignoreFiles": ["tools/lint-fixtures/**", "apps/portal/public/mockServiceWorker.js", "mobile/**"],
   "ignoreDependencies": ["@fontsource/ibm-plex-sans-arabic", "jest-axe"],
   "workspaces": {
     "apps/portal": {

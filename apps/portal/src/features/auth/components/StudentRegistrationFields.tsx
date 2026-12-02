@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button, Checkbox, PasswordField, Select, Text, TextField } from "@noldg/ui";
+import { Button, Checkbox, PasswordField, SectionHeader, Select, Text, TextField } from "@noldg/ui";
 import type { AcademicTrack } from "@noldg/api/contracts/auth";
 import { useStudentRegistration } from "../hooks/useRegistration";
 import { CatalogSystemSelect } from "./CatalogSystemSelect";
@@ -31,7 +31,8 @@ function StudentAcademicProfileFields({
   const selectedTrack = form.watch("trackId");
   const catalogDisabled = loading || unavailable;
   return (
-    <>
+    <div className="flex flex-col gap-4 pt-2">
+      <SectionHeader title={t("student.sections.academic")} />
       <Select
         disabled={catalogDisabled}
         id="student-stage"
@@ -75,7 +76,7 @@ function StudentAcademicProfileFields({
       {form.formState.errors.acceptTerms ? (
         <Text tone="danger">{t("validation.terms")}</Text>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -85,7 +86,8 @@ export function StudentRegistrationFields(props: StudentRegistrationFieldsProps)
   const { form, pending, unavailable, supportsStudentProfileFields } = props.registration;
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={props.registration.submit}>
+    <form className="flex flex-col gap-5" noValidate onSubmit={props.registration.submit}>
+      <SectionHeader title={t("student.sections.account")} />
       <TextField
         autoComplete="name"
         {...fieldErrorProps(form.formState.errors.name)}
@@ -131,7 +133,7 @@ export function StudentRegistrationFields(props: StudentRegistrationFieldsProps)
         {...form.register("passwordConfirmation")}
       />
       {supportsStudentProfileFields ? <StudentAcademicProfileFields {...props} /> : null}
-      <Button disabled={pending || unavailable} loading={pending} type="submit" fullWidth>
+      <Button disabled={pending || unavailable} loading={pending} size="lg" type="submit" fullWidth>
         {t("student.submit")}
       </Button>
     </form>

@@ -18,9 +18,9 @@ async function signInStudent(page: Page, language: "en" | "ar") {
     await page.getByRole("button", { name: "Sign in" }).click();
   } else {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.student);
+    await page.getByLabel("رقم الموبايل").fill(AUTH_SCENARIO_PHONES.student);
     await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
-    await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+    await page.getByRole("button", { name: "دخول" }).click();
   }
   await expect(page).toHaveURL(/\/student$/u);
 }

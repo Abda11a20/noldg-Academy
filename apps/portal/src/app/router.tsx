@@ -1,5 +1,6 @@
 import { createBrowserRouter, redirect, type RouteObject } from "react-router";
 import { ROUTE_PATHS } from "../shared/navigation/routes";
+import { isNativeApp } from "../shared/platform/native";
 import { RouteErrorPage } from "../pages/RouteErrorPage";
 
 function AuthHydrateFallback() {
@@ -41,7 +42,13 @@ const routes: RouteObject[] = [
     HydrateFallback: AuthHydrateFallback,
     errorElement: <RouteErrorPage />,
     children: [
-      { index: true, loader: () => redirect(ROUTE_PATHS.login) },
+      {
+        index: true,
+        loader: () => (isNativeApp() ? redirect(ROUTE_PATHS.login) : null),
+        lazy: async () => ({ Component: (await import("../pages/LandingPage")).LandingPage }),
+        HydrateFallback: AuthHydrateFallback,
+        errorElement: <RouteErrorPage />,
+      },
       lazyAuthRoute("login", async () => ({
         Component: (await import("../features/auth/pages/LoginPage")).LoginPage,
       })),

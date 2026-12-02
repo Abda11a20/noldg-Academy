@@ -34,8 +34,13 @@ export function LoginPage() {
   const disabled = pending || secondsRemaining > 0;
 
   return (
-    <AuthPanel title={t("login.title")} subtitle={t("login.subtitle")}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={submit}>
+    <AuthPanel
+      brandAlt={t("brandAlt")}
+      showBrandMark
+      subtitle={t("login.subtitle")}
+      title={t("login.title")}
+    >
+      <form className="flex flex-col gap-5" noValidate onSubmit={submit}>
         <LoginNotices
           error={loginError}
           passwordReset={notice?.passwordReset === true}
@@ -60,13 +65,29 @@ export function LoginPage() {
           showLabel={t("login.showPassword")}
           {...form.register("password")}
         />
-        <Button disabled={disabled} loading={pending} type="submit" fullWidth>
+        <div className="flex justify-start">
+          <Link
+            className="border-b border-link pb-0.5 text-sm no-underline"
+            to={ROUTE_PATHS.forgotPassword}
+          >
+            {t("login.forgotLink")}
+          </Link>
+        </div>
+        <Button
+          className="mt-2"
+          disabled={disabled}
+          fullWidth
+          loading={pending}
+          size="lg"
+          type="submit"
+        >
           {t("login.submit")}
         </Button>
       </form>
-      <Stack className="gap-2">
-        <Link to={ROUTE_PATHS.forgotPassword}>{t("login.forgotLink")}</Link>
-        <Link to={ROUTE_PATHS.register}>{t("login.registerLink")}</Link>
+      <Stack className="gap-2 border-t border-border pt-4">
+        <Link className="text-sm font-medium" to={ROUTE_PATHS.register}>
+          {t("login.registerLink")}
+        </Link>
       </Stack>
       {DemoQuickLogin ? (
         <Suspense fallback={null}>

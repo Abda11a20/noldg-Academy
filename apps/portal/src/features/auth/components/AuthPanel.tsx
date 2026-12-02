@@ -1,25 +1,34 @@
 import type { ReactNode } from "react";
-import { Card, CardBody, Heading, Text } from "@noldg/ui/shell";
+import { Heading, Logo, Text } from "@noldg/ui/shell";
 
 export interface AuthPanelProps {
   title: string;
   subtitle: string;
+  brandAlt?: string;
+  showBrandMark?: boolean;
   children: ReactNode;
 }
 
-/** Composes a centered authentication page panel from shared design-system primitives. @param props Page heading, description, and content. */
-export function AuthPanel({ title, subtitle, children }: AuthPanelProps) {
+/** Editorial paper-canvas authentication container matching the mobile and desktop design screens. */
+export function AuthPanel({
+  title,
+  subtitle,
+  brandAlt,
+  showBrandMark = false,
+  children,
+}: AuthPanelProps) {
   return (
-    <Card className="mx-auto w-full max-w-xl">
-      <CardBody className="flex flex-col gap-5 p-6">
-        <div className="flex flex-col gap-2">
-          <Heading level={1} size="lg">
-            {title}
-          </Heading>
-          <Text tone="muted">{subtitle}</Text>
-        </div>
-        {children}
-      </CardBody>
-    </Card>
+    <section className="mx-auto flex w-full max-w-md flex-col gap-6 py-4 sm:py-10">
+      {showBrandMark && brandAlt ? <Logo alt={brandAlt} className="h-11 self-start" /> : null}
+      <header className="flex flex-col gap-1.5 border-b border-border pb-4">
+        <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
+          {title}
+        </Heading>
+        <Text className="text-sm" tone="muted">
+          {subtitle}
+        </Text>
+      </header>
+      <div className="flex flex-col gap-5">{children}</div>
+    </section>
   );
 }

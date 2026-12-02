@@ -39,7 +39,7 @@ describe("registration hooks", () => {
     expect(document.getElementById("student-track")).toBeNull();
     expect(document.getElementById("student-terms")).toBeNull();
     const submitButton = screen.getByRole("button", {
-      name: /إنشاء حساب الطالب|Create student account/,
+      name: /عمل الحساب|إنشاء حساب الطالب|Create student account/,
     }) as HTMLButtonElement;
     expect(submitButton.disabled).toBe(false);
     cleanup();

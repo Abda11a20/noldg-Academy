@@ -135,9 +135,9 @@ test("teacher navigates question bank and exam builder in Arabic RTL at 375px", 
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
+  await page.getByLabel("رقم الموبايل").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
-  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.getByRole("button", { name: "دخول" }).click();
   await expect(page).toHaveURL(/\/teacher$/u);
 
   await page.getByRole("button", { name: "فتح قائمة التنقل" }).click();

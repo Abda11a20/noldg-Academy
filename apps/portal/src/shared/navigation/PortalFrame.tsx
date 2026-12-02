@@ -69,7 +69,7 @@ function createNavigationSlots(
     desktopNavigation: useHorizontalDesktopNav ? (
       <DesktopNavBar items={desktopItems} label={labels.navigation} />
     ) : null,
-    mobileDrawer: (
+    mobileDrawer: useHorizontalDesktopNav ? null : (
       <Suspense fallback={null}>
         <LazyMobileNav
           items={items}

@@ -197,9 +197,9 @@ test("dashboards and teacher students switch cleanly between Arabic RTL and Engl
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.student);
+  await page.getByLabel("رقم الموبايل").fill(AUTH_SCENARIO_PHONES.student);
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
-  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.getByRole("button", { name: "دخول" }).click();
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: /مرحبًا/ })).toBeVisible();
   await page.screenshot({
@@ -223,9 +223,9 @@ test("dashboards and teacher students switch cleanly between Arabic RTL and Engl
   await navigateClient(page, "/login");
   await switchLanguage(page, "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByLabel("رقم الهاتف المحمول").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
+  await page.getByLabel("رقم الموبايل").fill(AUTH_SCENARIO_PHONES.approvedTeacher);
   await page.getByLabel("كلمة المرور", { exact: true }).fill("Aa1!pass");
-  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.getByRole("button", { name: "دخول" }).click();
   await expect(page).toHaveURL(/\/teacher$/);
 
   await navigateClient(page, "/teacher/students");

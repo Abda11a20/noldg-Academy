@@ -156,6 +156,9 @@ function AuditLogContent() {
               render: (row) => (
                 <div className="flex flex-col gap-0.5">
                   <span className="font-medium">{formatAuditEntityType(i18n, row.entityType)}</span>
+                  {row.entityLabel ? (
+                    <span className="text-sm text-foreground">{row.entityLabel}</span>
+                  ) : null}
                   <span className="font-latin text-xs text-foreground-muted">{row.entityId}</span>
                 </div>
               ),

@@ -63,6 +63,7 @@ export const AuditLogItemSchema = z
     action: z.string().min(1),
     entityType: z.string().min(1),
     entityId: z.string().min(1),
+    entityLabel: z.string().min(1).optional(),
     createdAt: IsoTimestampSchema,
   })
   .strict();

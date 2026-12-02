@@ -27,10 +27,13 @@ export function Tabs({ items, defaultValue, value, onValueChange, label }: TabsP
       onValueChange={onValueChange}
       dir={direction === "rtl" ? "rtl" : "ltr"}
     >
-      <Primitive.List aria-label={label} className="flex gap-1 border-b border-border">
+      <Primitive.List
+        aria-label={label}
+        className="flex gap-5 overflow-x-auto border-b border-border"
+      >
         {items.map((item) => (
           <Primitive.Trigger
-            className="border-b-2 border-transparent px-4 py-3 text-foreground-muted data-[state=active]:border-primary data-[state=active]:text-primary"
+            className="whitespace-nowrap border-b-[3px] border-transparent px-1 py-2.5 text-sm font-medium text-foreground-muted transition-colors duration-(--duration-fast) hover:text-foreground data-[state=active]:border-accent data-[state=active]:font-bold data-[state=active]:text-foreground"
             key={item.value}
             value={item.value}
           >

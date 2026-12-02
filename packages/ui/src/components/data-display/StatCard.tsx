@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Card } from "./Card";
 import { Skeleton } from "../feedback/Skeleton";
+
 export interface StatCardProps {
   label: string;
   value: string;
@@ -8,22 +8,25 @@ export interface StatCardProps {
   icon?: ReactNode;
   loading?: boolean;
 }
-/** Displays a single metric with optional trend and icon. @param props Metric copy and loading state. */
+
+/** Displays a single editorial metric with prominent display numeral and calm caption. @param props Metric copy and loading state. */
 export function StatCard({ label, value, trend, icon, loading = false }: StatCardProps) {
   return (
-    <Card className="p-4">
+    <article className="bg-background px-4 py-5 sm:px-5">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-foreground-muted">{label}</p>
+        <div className="min-w-0">
           {loading ? (
-            <Skeleton className="mt-2" width="half" height="lg" />
+            <Skeleton className="mb-2" height="lg" width="half" />
           ) : (
-            <p className="mt-2 text-2xl font-semibold text-foreground">{value}</p>
+            <p className="font-display text-3xl font-bold leading-none text-foreground sm:text-4xl">
+              {value}
+            </p>
           )}
-          {trend && !loading ? <p className="mt-1 text-sm text-foreground-muted">{trend}</p> : null}
+          <p className="mt-2 text-sm text-foreground-muted">{label}</p>
+          {trend && !loading ? <p className="mt-1 text-xs text-foreground-muted">{trend}</p> : null}
         </div>
-        {icon}
+        {icon ? <span className="text-foreground-muted">{icon}</span> : null}
       </div>
-    </Card>
+    </article>
   );
 }

@@ -55,9 +55,16 @@ export {
 export { AppShell, type AppShellProps } from "./components/layout/AppShell";
 export { Sidebar, type SidebarProps } from "./components/navigation/Sidebar";
 export { MobileNav, type MobileNavProps } from "./components/navigation/MobileNav";
+export { BottomTabBar, type BottomTabBarProps } from "./components/navigation/BottomTabBar";
+export { DesktopNavBar, type DesktopNavBarProps } from "./components/navigation/DesktopNavBar";
 export { NavItem, type NavItemProps } from "./components/navigation/NavItem";
 export { Divider, type DividerProps } from "./components/layout/Divider";
+export { SectionHeader, type SectionHeaderProps } from "./components/layout/SectionHeader";
 export { Heading, type HeadingProps } from "./components/typography/Heading";
+export {
+  EditorialHighlight,
+  type EditorialHighlightProps,
+} from "./components/typography/EditorialHighlight";
 export { Text, type TextProps } from "./components/typography/Text";
 export { Link, type LinkProps } from "./components/typography/Link";
 export { Field, type FieldProps } from "./components/forms/Field";
@@ -96,6 +103,10 @@ export { Badge, type BadgeProps } from "./components/feedback/Badge";
 export { EmptyState, type EmptyStateProps } from "./components/feedback/EmptyState";
 export { ErrorState, type ErrorStateProps } from "./components/feedback/ErrorState";
 export { ProgressBar, type ProgressBarProps } from "./components/feedback/ProgressBar";
+export {
+  SegmentedProgress,
+  type SegmentedProgressProps,
+} from "./components/feedback/SegmentedProgress";
 export {
   VideoPlayer,
   type VideoPlayerProps,

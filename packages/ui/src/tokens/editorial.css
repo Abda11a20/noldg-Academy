@@ -1,0 +1,17 @@
+/* Shared editorial utilities driven strictly by semantic tokens. */
+
+.editorial-highlight {
+  background: linear-gradient(
+    transparent 60%,
+    var(--color-accent) 60%,
+    var(--color-accent) 88%,
+    transparent 88%
+  );
+  padding-inline: 0.25rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

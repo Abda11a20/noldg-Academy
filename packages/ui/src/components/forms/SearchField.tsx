@@ -15,7 +15,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
       </span>
       <input
         aria-label={label}
-        className={`min-h-(--input-height-md) w-full rounded-md border border-border bg-surface ps-10 pe-3 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${className}`.trim()}
+        className={`min-h-(--input-height-md) w-full rounded-none border-0 border-b border-border-strong bg-transparent ps-9 pe-2 text-foreground transition-colors duration-(--duration-fast) placeholder:text-foreground-muted/70 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/30 ${className}`.trim()}
         ref={ref}
         type="search"
         {...props}

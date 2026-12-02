@@ -1,19 +1,23 @@
 import type { HTMLAttributes, ReactNode } from "react";
+
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
   tone?: "neutral" | "primary" | "success" | "warning" | "danger" | "info";
   size?: "sm" | "md";
 }
+
 const tones = {
-  neutral: "bg-surface-muted text-foreground",
-  primary: "bg-primary-soft text-primary",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
+  neutral: "border border-border bg-transparent text-foreground-muted",
+  primary: "border border-primary bg-primary text-primary-foreground",
+  success: "border border-success/40 bg-success-soft text-success",
+  warning: "border border-accent bg-accent text-accent-foreground",
+  danger: "border border-danger bg-transparent text-danger",
+  info: "border border-border-strong bg-transparent text-foreground",
 } as const;
-const sizes = { sm: "px-2 py-0.5 text-xs", md: "px-2.5 py-1 text-sm" } as const;
-/** Renders a compact status label. @param props Badge text, semantic tone, and size. */
+
+const sizes = { sm: "px-2.5 py-0.5 text-xs", md: "px-3 py-0.5 text-sm" } as const;
+
+/** Renders an editorial pill status tag following the ink/accent/brick contrast scale. */
 export function Badge({
   children,
   tone = "neutral",
@@ -23,7 +27,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full font-medium ${tones[tone]} ${sizes[size]} ${className}`.trim()}
+      className={`inline-flex items-center whitespace-nowrap rounded-full font-medium leading-relaxed ${tones[tone]} ${sizes[size]} ${className}`.trim()}
       {...props}
     >
       {children}

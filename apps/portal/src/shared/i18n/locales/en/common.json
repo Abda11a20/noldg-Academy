@@ -30,6 +30,7 @@
   },
   "navigation": {
     "label": "Main navigation",
+    "bottomLabel": "Quick navigation",
     "open": "Open navigation",
     "close": "Close navigation",
     "studentHome": "Student home",

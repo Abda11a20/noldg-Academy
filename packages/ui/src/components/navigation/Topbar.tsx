@@ -4,6 +4,7 @@ import { Logo } from "../logo/Logo";
 
 export interface TopbarProps {
   logoAlt: string;
+  desktopNavigationSlot?: ReactNode;
   languageSwitchSlot?: ReactNode;
   themeSwitchSlot?: ReactNode;
   notificationSlot?: ReactNode;
@@ -16,9 +17,10 @@ export interface TopbarProps {
   loggingOut?: boolean;
 }
 
-/** Renders the shared portal header with injected theme/language/user slots and optional logout. @param props Slots, labels, and logout event. */
+/** Renders the shared editorial portal header with horizontal nav, theme/language switches, and user controls. */
 export function Topbar({
   logoAlt,
+  desktopNavigationSlot,
   languageSwitchSlot,
   themeSwitchSlot,
   notificationSlot,
@@ -31,27 +33,30 @@ export function Topbar({
   loggingOut = false,
 }: TopbarProps) {
   return (
-    <header className="flex items-center gap-3 border-b border-border bg-background px-4 py-3">
-      {mobileNavigationSlot}
-      <Logo alt={logoAlt} className="h-6 sm:h-7" />
-      <div className="ms-auto flex items-center gap-2 sm:gap-3">
-        {themeSwitchSlot}
-        {notificationSlot}
-        {userName ? (
-          <span className="hidden text-sm font-medium text-foreground md:inline">{userName}</span>
-        ) : null}
-        {roleLabel ? (
-          <span className="hidden text-sm text-foreground-muted md:inline">{roleLabel}</span>
-        ) : null}
-        {userMenuSlot ? <div className="md:hidden">{userMenuSlot}</div> : null}
-        {onLogout && logoutLabel ? (
-          <span className="hidden md:inline-flex">
-            <Button loading={loggingOut} onClick={onLogout} size="sm" variant="ghost">
-              {logoutLabel}
-            </Button>
-          </span>
-        ) : null}
-        <span className="hidden md:inline-flex">{languageSwitchSlot}</span>
+    <header className="sticky top-0 z-sticky border-b border-border-strong bg-background/95 backdrop-blur-xs">
+      <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
+        {mobileNavigationSlot}
+        <Logo alt={logoAlt} className="h-6 sm:h-7" />
+        {desktopNavigationSlot}
+        <div className="ms-auto flex items-center gap-2 sm:gap-3">
+          {themeSwitchSlot}
+          {notificationSlot}
+          {userName ? (
+            <span className="hidden text-sm font-medium text-foreground lg:inline">{userName}</span>
+          ) : null}
+          {roleLabel ? (
+            <span className="hidden text-xs text-foreground-muted xl:inline">{roleLabel}</span>
+          ) : null}
+          {userMenuSlot ? <div className="md:hidden">{userMenuSlot}</div> : null}
+          {onLogout && logoutLabel ? (
+            <span className="hidden md:inline-flex">
+              <Button loading={loggingOut} onClick={onLogout} size="sm" variant="ghost">
+                {logoutLabel}
+              </Button>
+            </span>
+          ) : null}
+          <span className="hidden md:inline-flex">{languageSwitchSlot}</span>
+        </div>
       </div>
     </header>
   );

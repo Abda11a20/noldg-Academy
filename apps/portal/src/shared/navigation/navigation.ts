@@ -256,10 +256,38 @@ const navigationItems: readonly NavigationItem[] = [
   },
 ];
 
+const MOBILE_TAB_IDS_BY_ROLE: Readonly<Record<PortalRole, readonly string[]>> = {
+  student: [
+    "student-home",
+    "student-teachers",
+    "student-lessons",
+    "student-assessments",
+    "student-account",
+  ],
+  teacher: [
+    "teacher-dashboard",
+    "teacher-home",
+    "teacher-students",
+    "teacher-question-bank",
+    "teacher-account",
+  ],
+  admin: ["admin-home", "admin-orders", "admin-teachers", "admin-students", "admin-academic"],
+  super_admin: ["admin-home", "admin-admins", "admin-settings", "admin-audit", "admin-finance"],
+};
+
 /** Selects enabled navigation entries assigned to the current user role.
  * @param role Authenticated user's role.
  * @returns Allowed navigation entries in display order.
  */
 export function getNavigationForRole(role: PortalRole): readonly NavigationItem[] {
   return navigationItems.filter((item) => item.enabled && item.allowedRoles.includes(role));
+}
+
+/** Selects the 5 primary mobile & APK bottom tab bar entries for the current user role. */
+export function getMobileBottomTabsForRole(role: PortalRole): readonly NavigationItem[] {
+  const allowed = getNavigationForRole(role);
+  const tabIds = MOBILE_TAB_IDS_BY_ROLE[role];
+  return tabIds
+    .map((id) => allowed.find((item) => item.id === id))
+    .filter((item): item is NavigationItem => Boolean(item));
 }

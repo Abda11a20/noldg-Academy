@@ -21,7 +21,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       <input
         aria-describedby={describedBy}
         aria-invalid={Boolean(error)}
-        className={`min-h-(--input-height-md) rounded-md border border-border bg-surface px-3 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${className}`.trim()}
+        className={`min-h-(--input-height-md) rounded-none border-0 border-b border-border-strong bg-transparent px-1 text-foreground transition-colors duration-(--duration-fast) placeholder:text-foreground-muted/70 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/30 ${className}`.trim()}
         id={id}
         ref={ref}
         required={required}

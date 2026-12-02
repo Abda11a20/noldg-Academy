@@ -1,11 +1,22 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AppShell, ToastProvider, Topbar, type NavItemProps } from "@noldg/ui";
+import {
+  AppShell,
+  BottomTabBar,
+  DesktopNavBar,
+  ToastProvider,
+  Topbar,
+  type NavItemProps,
+} from "@noldg/ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { DeferredMobileAccountMenu } from "./DeferredMobileAccountMenu";
 import { useLocation } from "react-router";
-import { getNavigationForRole } from "./navigation";
+import {
+  getMobileBottomTabsForRole,
+  getNavigationForRole,
+  type NavigationItem,
+} from "./navigation";
 import { ROUTE_PATHS } from "./routes";
 
 const ROLE_ROOT_PATHS = new Set<string>([
@@ -25,19 +36,40 @@ const LazyMobileNav = lazy(() =>
 );
 const LazySidebar = lazy(() => import("@noldg/ui").then(({ Sidebar }) => ({ default: Sidebar })));
 
+function toNavProps(
+  items: readonly NavigationItem[],
+  pathname: string,
+  translate: (key: NavigationItem["labelKey"]) => string,
+): readonly NavItemProps[] {
+  return items.map((item) => ({
+    to: item.route,
+    label: translate(item.labelKey),
+    icon: item.icon,
+    active: isNavRouteActive(pathname, item.route),
+  }));
+}
+
 function createNavigationSlots(
   userRole: PortalFrameProps["userRole"],
   items: readonly NavItemProps[],
-  labels: { navigation: string; open: string; close: string },
+  mobileTabs: readonly NavItemProps[],
+  labels: { navigation: string; bottomLabel: string; open: string; close: string },
 ) {
-  if (!userRole) return { sidebar: null, mobileNavigation: null };
+  if (!userRole) {
+    return { sidebar: null, desktopNavigation: null, mobileDrawer: null, bottomTabs: null };
+  }
+  const useHorizontalDesktopNav = userRole === "student";
+  const desktopItems = items.filter((item) => item.to !== ROUTE_PATHS.studentNotifications);
   return {
-    sidebar: (
+    sidebar: useHorizontalDesktopNav ? null : (
       <Suspense fallback={null}>
         <LazySidebar items={items} label={labels.navigation} />
       </Suspense>
     ),
-    mobileNavigation: (
+    desktopNavigation: useHorizontalDesktopNav ? (
+      <DesktopNavBar items={desktopItems} label={labels.navigation} />
+    ) : null,
+    mobileDrawer: (
       <Suspense fallback={null}>
         <LazyMobileNav
           items={items}
@@ -47,6 +79,7 @@ function createNavigationSlots(
         />
       </Suspense>
     ),
+    bottomTabs: <BottomTabBar items={mobileTabs} label={labels.bottomLabel} />,
   };
 }
 
@@ -70,7 +103,7 @@ function buildMenuProps(props: PortalFrameProps) {
   };
 }
 
-/** Renders the shared empty portal header and page region. */
+/** Renders the responsive editorial portal shell (horizontal desktop nav for students, sidebar for staff, 5-tab bottom bar on mobile). */
 export function PortalFrame(props: PortalFrameProps) {
   const {
     children,
@@ -84,30 +117,33 @@ export function PortalFrame(props: PortalFrameProps) {
   } = props;
   const { t } = useTranslation("common");
   const location = useLocation();
-  const navItems = (userRole ? getNavigationForRole(userRole) : []).map((item) => ({
-    to: item.route,
-    label: t(item.labelKey),
-    icon: item.icon,
-    active: isNavRouteActive(location.pathname, item.route),
-  })) satisfies readonly NavItemProps[];
-  const navigationSlots = createNavigationSlots(userRole, navItems, {
+  const translateLabel = (key: NavigationItem["labelKey"]) => t(key);
+  const navItems = userRole
+    ? toNavProps(getNavigationForRole(userRole), location.pathname, translateLabel)
+    : [];
+  const mobileTabs = userRole
+    ? toNavProps(getMobileBottomTabsForRole(userRole), location.pathname, translateLabel)
+    : [];
+  const slots = createNavigationSlots(userRole, navItems, mobileTabs, {
     navigation: t("navigation.label"),
+    bottomLabel: t("navigation.bottomLabel"),
     open: t("navigation.open"),
     close: t("navigation.close"),
   });
   return (
     <ToastProvider dismissLabel={t("toastDismiss")} regionLabel={t("notificationsRegion")}>
       <AppShell
-        sidebar={navigationSlots.sidebar}
-        mobileNavigation={null}
+        mobileNavigation={slots.bottomTabs}
+        sidebar={slots.sidebar}
         topbar={
           <Topbar
-            notificationSlot={notificationSlot}
-            userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
-            mobileNavigationSlot={navigationSlots.mobileNavigation}
-            themeSwitchSlot={<ThemeSwitcher />}
+            desktopNavigationSlot={slots.desktopNavigation}
             languageSwitchSlot={<LanguageSwitcher />}
             logoAlt={t("logoAlt")}
+            mobileNavigationSlot={slots.mobileDrawer}
+            notificationSlot={notificationSlot}
+            themeSwitchSlot={<ThemeSwitcher />}
+            userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
             {...(userName ? { userName } : {})}
             {...(roleLabel ? { roleLabel } : {})}
             {...(logoutLabel ? { logoutLabel } : {})}

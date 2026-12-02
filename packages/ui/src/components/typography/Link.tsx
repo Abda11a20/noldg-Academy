@@ -23,7 +23,7 @@ export function Link({ to, children, className = "", target, rel, ...props }: Li
       to={to}
       target={target}
       rel={resolveSafeLinkRel(target, rel)}
-      className={`text-primary underline-offset-4 hover:underline ${className}`.trim()}
+      className={`text-link underline-offset-4 hover:underline ${className}`.trim()}
       {...props}
     >
       {children}

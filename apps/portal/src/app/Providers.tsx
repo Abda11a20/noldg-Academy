@@ -3,9 +3,10 @@ import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from "r
 import { ErrorBoundary } from "./ErrorBoundary";
 import { useDocumentLanguage } from "../shared/i18n/useDocumentLanguage";
 import { Link as RouterLink } from "react-router";
-import { UiProvider, type UiLinkProps } from "@noldg/ui/shell";
+import { ThemeProvider, UiProvider, type UiLinkProps } from "@noldg/ui/shell";
 import { useTranslation } from "react-i18next";
 import { AUTH_LOGOUT_EVENT } from "@noldg/api/auth/events";
+import { readThemePreference, writeThemePreference } from "@noldg/api/auth/preferences-store";
 import { AppError } from "@noldg/api/errors";
 import { clearAuthSession, initializeAuthSession } from "../shared/auth/auth-store";
 
@@ -88,7 +89,9 @@ export function Providers({ children }: ProvidersProps) {
       <DocumentLanguageSync />
       <AuthSessionInitializer />
       <ErrorBoundary>
-        <PortalUiProvider>{children}</PortalUiProvider>
+        <ThemeProvider readTheme={readThemePreference} writeTheme={writeThemePreference}>
+          <PortalUiProvider>{children}</PortalUiProvider>
+        </ThemeProvider>
       </ErrorBoundary>
     </QueryClientProvider>
   );

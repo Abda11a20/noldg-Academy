@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AppShell, ToastProvider, Topbar, type NavItemProps } from "@noldg/ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 import { DeferredMobileAccountMenu } from "./DeferredMobileAccountMenu";
 import { useLocation } from "react-router";
 import { getNavigationForRole } from "./navigation";
@@ -104,6 +105,7 @@ export function PortalFrame(props: PortalFrameProps) {
             notificationSlot={notificationSlot}
             userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
             mobileNavigationSlot={navigationSlots.mobileNavigation}
+            themeSwitchSlot={<ThemeSwitcher />}
             languageSwitchSlot={<LanguageSwitcher />}
             logoAlt={t("logoAlt")}
             {...(userName ? { userName } : {})}

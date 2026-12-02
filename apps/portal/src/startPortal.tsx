@@ -2,6 +2,8 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 import { apiMode } from "@noldg/api/mocks/mode";
 import { AUTH_LOGOUT_EVENT } from "@noldg/api/auth/events";
+import { readThemePreference } from "@noldg/api/auth/preferences-store";
+import { applyThemeToDocument } from "@noldg/ui/shell";
 import { Providers } from "./app/Providers";
 import { router } from "./app/router";
 import { clearAuthSession } from "./shared/auth/auth-store";
@@ -12,6 +14,7 @@ import "./shell.css";
 
 /** Starts the portal after the small HTML entry has loaded. */
 export async function startPortal(): Promise<void> {
+  applyThemeToDocument(readThemePreference());
   const mockWorkerEnabled =
     import.meta.env.DEV ||
     import.meta.env.VITE_E2E_MOCKS === "true" ||

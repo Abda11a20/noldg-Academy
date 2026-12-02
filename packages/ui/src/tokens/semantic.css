@@ -4,7 +4,9 @@
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-foreground: var(--color-primary-foreground);
   --color-primary-soft: var(--color-primary-soft);
+  --color-link: var(--color-link);
   --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
   --color-accent-soft: var(--color-accent-soft);
   --color-background: var(--color-background);
   --color-surface: var(--color-surface);
@@ -27,6 +29,8 @@
   --font-sans: var(--font-family-arabic);
   --font-arabic: var(--font-family-arabic);
   --font-latin: var(--font-family-latin);
+  --font-display: var(--font-family-display);
+  --font-latin-display: var(--font-family-latin-display);
   --spacing: var(--space-1);
   --text-xs: var(--text-xs);
   --text-sm: var(--text-sm);
@@ -40,6 +44,7 @@
   --radius-full: var(--radius-full);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
+  --shadow-offset: var(--button-offset-shadow);
   --z-base: var(--z-base);
   --z-dropdown: var(--z-dropdown);
   --z-sticky: var(--z-sticky);
@@ -47,12 +52,15 @@
   --z-toast: var(--z-toast);
 }
 
-:root {
+:root,
+[data-theme] {
   --color-primary: var(--palette-primary);
   --color-primary-hover: var(--palette-primary-hover);
-  --color-primary-foreground: var(--palette-surface);
+  --color-primary-foreground: var(--palette-primary-foreground);
   --color-primary-soft: var(--palette-primary-soft);
+  --color-link: var(--palette-primary-hover);
   --color-accent: var(--palette-accent);
+  --color-accent-foreground: var(--palette-accent-foreground);
   --color-accent-soft: var(--palette-accent-soft);
   --color-background: var(--palette-background);
   --color-surface: var(--palette-surface);

@@ -1,0 +1,34 @@
+/* Single source of truth for Noldg Academy color modes (green default + baby-blue sky). */
+
+:root,
+[data-theme="green"] {
+  --paper: #f4efe4;
+  --paper-2: #ece6d8;
+  --surface-elevated: #faf7f0;
+  --ink: #1d3a33;
+  --ink-2: #55655e;
+  --line: #d6cfbe;
+  --primary: #1d3a33;
+  --primary-hover: #12261f;
+  --primary-foreground: #ffffff;
+  --accent: #d9a63a;
+  --accent-foreground: #1d3a33;
+  --brick: #a4493d;
+  --focus-ring: #1d3a33;
+}
+
+[data-theme="sky"] {
+  --paper: #eef0f2;
+  --paper-2: #e3e6e9;
+  --surface-elevated: #f7f8fa;
+  --ink: #2e3034;
+  --ink-2: #5d6368;
+  --line: #cfd3d7;
+  --primary: #2a74a0;
+  --primary-hover: #1f5c80;
+  --primary-foreground: #ffffff;
+  --accent: #86bfe0;
+  --accent-foreground: #2e3034;
+  --brick: #9a4a2f;
+  --focus-ring: #1f5c80;
+}

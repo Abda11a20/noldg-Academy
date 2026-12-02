@@ -1,7 +1,12 @@
 {
-  "appName": "Noldg Academy",
-  "logoAlt": "شعار Noldg Academy",
+  "appName": "نولدج",
+  "logoAlt": "شعار نولدج",
   "changeLanguage": "تغيير اللغة",
+  "theme": {
+    "green": "أخضر",
+    "sky": "أزرق سماوي",
+    "switchTo": "التبديل إلى الوضع {{theme}}"
+  },
   "mobileAccountMenu": "قائمة الحساب",
   "languageArabic": "العربية",
   "languageEnglish": "English",

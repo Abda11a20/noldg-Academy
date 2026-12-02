@@ -2,6 +2,11 @@
   "appName": "Noldg Academy",
   "logoAlt": "Noldg Academy logo",
   "changeLanguage": "Change language",
+  "theme": {
+    "green": "Green",
+    "sky": "Baby Blue",
+    "switchTo": "Switch to {{theme}} theme"
+  },
   "mobileAccountMenu": "Account menu",
   "languageArabic": "العربية",
   "languageEnglish": "English",

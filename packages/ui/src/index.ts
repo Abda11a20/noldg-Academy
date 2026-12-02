@@ -4,7 +4,15 @@ export { CopyButton, type CopyButtonProps } from "./components/button/CopyButton
 export { ButtonGroup, type ButtonGroupProps } from "./components/button/ButtonGroup";
 export { Icon, type IconColor, type IconProps } from "./components/icon/Icon";
 export { Image, type ImageProps } from "./components/image/Image";
-export { Logo, type LogoProps } from "./components/logo/Logo";
+export { Logo, type LogoProps, type LogoVariant } from "./components/logo/Logo";
+export {
+  ThemeProvider,
+  useTheme,
+  type ThemeContextValue,
+  type ThemeProviderProps,
+} from "./theme/ThemeProvider";
+export { ThemeSwatch, type ThemeSwatchProps } from "./theme/ThemeSwatch";
+export { applyThemeToDocument, getNextPortalTheme, type PortalTheme } from "./theme/theme";
 export { Spinner } from "./components/spinner/Spinner";
 export {
   UiProvider,

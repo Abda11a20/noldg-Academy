@@ -9,7 +9,10 @@ const sizes = { sm: "text-lg", md: "text-xl", lg: "text-2xl", xl: "text-3xl" } a
 export function Heading({ children, level, size = "lg", className = "", ...props }: HeadingProps) {
   const Tag = `h${level}` as ElementType;
   return (
-    <Tag className={`font-semibold text-foreground ${sizes[size]} ${className}`.trim()} {...props}>
+    <Tag
+      className={`font-display font-bold text-foreground ${sizes[size]} ${className}`.trim()}
+      {...props}
+    >
       {children}
     </Tag>
   );

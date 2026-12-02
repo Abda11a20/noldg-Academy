@@ -1,7 +1,7 @@
 /** Brand identity configuration shared by the portal and UI package. */
 export const brand = {
-  name: { ar: "Noldg Academy", en: "Noldg Academy" },
-  ownerConfirmation: "TODO: owner to confirm platform name",
+  name: { ar: "نولدج", en: "Noldg Academy" },
+  ownerConfirmation: "Provisional brand name: نولدج / Noldg Academy",
   logoAsset: "wordmark",
   supportedLanguages: ["ar", "en"] as const,
   defaultLanguage: "ar" as const,

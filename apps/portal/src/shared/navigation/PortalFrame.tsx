@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
   AppShell,
   BottomTabBar,
-  DesktopNavBar,
   ToastProvider,
   Topbar,
   type NavItemProps,
@@ -58,18 +57,15 @@ function createNavigationSlots(
   if (!userRole) {
     return { sidebar: null, desktopNavigation: null, mobileDrawer: null, bottomTabs: null };
   }
-  const useHorizontalDesktopNav = userRole === "student";
-  const desktopItems = items.filter((item) => item.to !== ROUTE_PATHS.studentNotifications);
+  const isStudent = userRole === "student";
   return {
-    sidebar: useHorizontalDesktopNav ? null : (
+    sidebar: (
       <Suspense fallback={null}>
         <LazySidebar items={items} label={labels.navigation} />
       </Suspense>
     ),
-    desktopNavigation: useHorizontalDesktopNav ? (
-      <DesktopNavBar items={desktopItems} label={labels.navigation} />
-    ) : null,
-    mobileDrawer: useHorizontalDesktopNav ? null : (
+    desktopNavigation: null,
+    mobileDrawer: isStudent ? null : (
       <Suspense fallback={null}>
         <LazyMobileNav
           items={items}
@@ -103,7 +99,7 @@ function buildMenuProps(props: PortalFrameProps) {
   };
 }
 
-/** Renders the responsive editorial portal shell (horizontal desktop nav for students, sidebar for staff, 5-tab bottom bar on mobile). */
+/** Renders the responsive editorial portal shell (desktop sidebar for every role, 5-tab bottom bar on mobile). */
 export function PortalFrame(props: PortalFrameProps) {
   const {
     children,

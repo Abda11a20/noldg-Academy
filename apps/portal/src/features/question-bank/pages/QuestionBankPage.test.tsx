@@ -63,15 +63,15 @@ describe("question bank page", () => {
         return HttpResponse.json({ items: [question], page: 1, pageSize: 20, total: 1 });
       }),
     );
-    const filters = encodeURIComponent(JSON.stringify({ difficulty: "easy" }));
+    const filters = encodeURIComponent(
+      JSON.stringify({ difficulty: "easy", subjectId: "subject-9" }),
+    );
     renderPage(<QuestionBankPage />, undefined, [`/teacher/questions?filters=${filters}`]);
     expect((await screen.findAllByText(question.text)).length).toBeGreaterThan(0);
     await waitFor(() => expect(requestedDifficulty).toBe("easy"));
-    expect(screen.getByLabelText("Difficulty").textContent).toContain("Easy");
-    fireEvent.change(screen.getByLabelText("Subject ID"), { target: { value: "subject-9" } });
     await waitFor(() => expect(requestedSubjectId).toBe("subject-9"));
-    fireEvent.change(screen.getByLabelText("Subject ID"), { target: { value: "" } });
-    await waitFor(() => expect(requestedSubjectId).toBe(""));
+    expect(screen.getByLabelText("Difficulty").textContent).toContain("Easy");
+    expect(screen.getByLabelText("Subject").textContent).toContain("subject-9");
   });
 
   it("keeps unsupported legacy questions read-only", async () => {

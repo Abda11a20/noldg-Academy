@@ -6,6 +6,7 @@ import {
   type QuestionInput,
 } from "@noldg/api/contracts/assessments";
 import type { QuestionBankLabels, QuestionEditorOption } from "../types";
+import { useTeacherQuestionOptions, withSelectedOption } from "../hooks/useTeacherQuestionOptions";
 import { QuestionLivePreview } from "./QuestionLivePreview";
 import { QuestionOptionsEditor } from "./QuestionOptionsEditor";
 
@@ -66,6 +67,63 @@ function editorValues(question?: Question): EditorValues {
     })),
     correctIndex: question.correctIndex,
   };
+}
+
+function QuestionMetadataFields({
+  values,
+  labels,
+  onChange,
+}: {
+  values: EditorValues;
+  labels: QuestionBankLabels;
+  onChange: (patch: Partial<EditorValues>) => void;
+}) {
+  const teacherOptions = useTeacherQuestionOptions();
+  return (
+    <>
+      <Textarea
+        id="question-explanation"
+        label={labels.explanation}
+        value={values.explanation}
+        onChange={(event) => onChange({ explanation: event.currentTarget.value })}
+      />
+      <Select
+        id="question-subject"
+        label={labels.subjectId}
+        value={values.subjectId || "none"}
+        onValueChange={(value) => onChange({ subjectId: value === "none" ? "" : value })}
+        options={[
+          { value: "none", label: labels.noDifficulty },
+          ...withSelectedOption(teacherOptions.subjects, values.subjectId),
+        ]}
+        placeholder={labels.noDifficulty}
+      />
+      <Select
+        id="question-lesson"
+        label={labels.lessonId}
+        value={values.lessonId || "none"}
+        onValueChange={(value) => onChange({ lessonId: value === "none" ? "" : value })}
+        options={[
+          { value: "none", label: labels.noDifficulty },
+          ...withSelectedOption(teacherOptions.lessons, values.lessonId),
+        ]}
+        placeholder={labels.noDifficulty}
+      />
+      <Select
+        id="question-difficulty"
+        label={labels.difficultyLabel}
+        value={values.difficulty}
+        onValueChange={(difficulty) => onChange({ difficulty })}
+        options={[
+          { value: "none", label: labels.noDifficulty },
+          { value: "easy", label: labels.easy },
+          { value: "medium", label: labels.medium },
+          { value: "hard", label: labels.hard },
+        ]}
+        placeholder={labels.difficultyLabel}
+      />
+    </>
+  );
 }
 
 /** Edits a target MCQ and validates all option constraints before the API call.
@@ -164,45 +222,11 @@ export function QuestionEditorDialog({
           onCorrectChange={(correctIndex) => setValues((current) => ({ ...current, correctIndex }))}
         />
         {metadataEnabled ? (
-          <>
-            <Textarea
-              id="question-explanation"
-              label={labels.explanation}
-              value={values.explanation}
-              onChange={(event) =>
-                setValues((current) => ({ ...current, explanation: event.currentTarget.value }))
-              }
-            />
-            <TextField
-              id="question-subject"
-              label={labels.subjectId}
-              value={values.subjectId}
-              onChange={(event) =>
-                setValues((current) => ({ ...current, subjectId: event.currentTarget.value }))
-              }
-            />
-            <TextField
-              id="question-lesson"
-              label={labels.lessonId}
-              value={values.lessonId}
-              onChange={(event) =>
-                setValues((current) => ({ ...current, lessonId: event.currentTarget.value }))
-              }
-            />
-            <Select
-              id="question-difficulty"
-              label={labels.difficultyLabel}
-              value={values.difficulty}
-              onValueChange={(difficulty) => setValues((current) => ({ ...current, difficulty }))}
-              options={[
-                { value: "none", label: labels.noDifficulty },
-                { value: "easy", label: labels.easy },
-                { value: "medium", label: labels.medium },
-                { value: "hard", label: labels.hard },
-              ]}
-              placeholder={labels.difficultyLabel}
-            />
-          </>
+          <QuestionMetadataFields
+            labels={labels}
+            onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
+            values={values}
+          />
         ) : null}
         <QuestionLivePreview
           heading={labels.livePreviewHeading}

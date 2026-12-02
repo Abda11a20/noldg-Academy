@@ -6,6 +6,9 @@ export interface QuestionBankLabels {
   subjectFilter: string;
   lessonFilter: string;
   courseFilter: string;
+  allSubjects: string;
+  allLessons: string;
+  allCourses: string;
   difficultyFilter: string;
   statusFilter: string;
   allDifficulties: string;

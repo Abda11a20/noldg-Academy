@@ -158,7 +158,9 @@ export function adaptProduct(value: unknown, mode: "mock" | "live" = "mock") {
     name: source.name,
     price: source.price,
     ...(typeof source.lessonId === "string" ? { lessonId: source.lessonId } : {}),
-    announcedLessonCount: source.announcedLessonCount,
+    ...(typeof source.announcedLessonCount === "number"
+      ? { announcedLessonCount: source.announcedLessonCount }
+      : {}),
     ...(lessonIds !== undefined ? { lessonIds } : {}),
     status: source.isActive === false ? "archived" : "active",
   });

@@ -3,14 +3,12 @@ import { useTranslation } from "react-i18next";
 import {
   AppShell,
   BottomTabBar,
-  DesktopNavBar,
   ToastProvider,
   Topbar,
   type NavItemProps,
 } from "@noldg/ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { DeferredMobileAccountMenu } from "./DeferredMobileAccountMenu";
 import { useLocation } from "react-router";
 import {
   getMobileBottomTabsForRole,
@@ -58,18 +56,15 @@ function createNavigationSlots(
   if (!userRole) {
     return { sidebar: null, desktopNavigation: null, mobileDrawer: null, bottomTabs: null };
   }
-  const useHorizontalDesktopNav = userRole === "student";
-  const desktopItems = items.filter((item) => item.to !== ROUTE_PATHS.studentNotifications);
+  const isStudent = userRole === "student";
   return {
-    sidebar: useHorizontalDesktopNav ? null : (
+    sidebar: (
       <Suspense fallback={null}>
         <LazySidebar items={items} label={labels.navigation} />
       </Suspense>
     ),
-    desktopNavigation: useHorizontalDesktopNav ? (
-      <DesktopNavBar items={desktopItems} label={labels.navigation} />
-    ) : null,
-    mobileDrawer: useHorizontalDesktopNav ? null : (
+    desktopNavigation: null,
+    mobileDrawer: isStudent ? null : (
       <Suspense fallback={null}>
         <LazyMobileNav
           items={items}
@@ -94,16 +89,7 @@ export interface PortalFrameProps {
   userRole?: "student" | "teacher" | "admin" | "super_admin";
 }
 
-function buildMenuProps(props: PortalFrameProps) {
-  return {
-    ...(props.userRole ? { userRole: props.userRole } : {}),
-    ...(props.logoutLabel ? { logoutLabel: props.logoutLabel } : {}),
-    ...(props.onLogout ? { onLogout: props.onLogout } : {}),
-    ...(props.loggingOut ? { loggingOut: props.loggingOut } : {}),
-  };
-}
-
-/** Renders the responsive editorial portal shell (horizontal desktop nav for students, sidebar for staff, 5-tab bottom bar on mobile). */
+/** Renders the responsive editorial portal shell (desktop sidebar for every role, 5-tab bottom bar on mobile). */
 export function PortalFrame(props: PortalFrameProps) {
   const {
     children,
@@ -143,7 +129,6 @@ export function PortalFrame(props: PortalFrameProps) {
             mobileNavigationSlot={slots.mobileDrawer}
             notificationSlot={notificationSlot}
             themeSwitchSlot={<ThemeSwitcher />}
-            userMenuSlot={<DeferredMobileAccountMenu {...buildMenuProps(props)} />}
             {...(userName ? { userName } : {})}
             {...(roleLabel ? { roleLabel } : {})}
             {...(logoutLabel ? { logoutLabel } : {})}

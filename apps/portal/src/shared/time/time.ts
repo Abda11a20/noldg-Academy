@@ -15,6 +15,11 @@ type LocalDateTimeParts = {
 
 export type AmbiguousTimeChoice = "earlier" | "later";
 
+/** Pins the numeral system to the language: Arabic-Indic digits for Arabic, Latin for everything else. */
+export function digitLocale(locale: string): string {
+  return locale.startsWith("ar") ? "ar-EG-u-nu-arab" : "en-EG-u-nu-latn";
+}
+
 const cairoPartsFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: CAIRO_TIME_ZONE,
   year: "numeric",
@@ -170,7 +175,7 @@ export function tryIsoToCairoLocal(value: string): string | undefined {
 
 /** Formats an ISO timestamp for display in the configured Cairo time zone. */
 export function formatCairoDateTime(value: Date | string, locale = "en-EG"): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(digitLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: CAIRO_TIME_ZONE,
@@ -195,7 +200,7 @@ export function shiftCairoDayKey(dayKey: string, deltaDays: number): string {
 
 /** Formats the Cairo calendar date (without time) for day-group headers. */
 export function formatCairoDate(value: Date | string, locale = "en-EG"): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(digitLocale(locale), {
     dateStyle: "medium",
     timeZone: CAIRO_TIME_ZONE,
   }).format(value instanceof Date ? value : new Date(value));
@@ -203,7 +208,7 @@ export function formatCairoDate(value: Date | string, locale = "en-EG"): string 
 
 /** Formats the Cairo wall-clock time (hour and minute) for compact notification rows. */
 export function formatCairoTime(value: Date | string, locale = "en-EG"): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(digitLocale(locale), {
     timeStyle: "short",
     timeZone: CAIRO_TIME_ZONE,
   }).format(value instanceof Date ? value : new Date(value));

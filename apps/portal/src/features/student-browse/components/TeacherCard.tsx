@@ -26,17 +26,17 @@ export function TeacherCard({ teacher, returnSearch }: TeacherCardProps) {
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <Link
-            className="font-display text-lg font-bold text-foreground no-underline hover:text-link"
+            className="font-display text-base font-bold sm:text-lg text-foreground no-underline hover:text-link"
             to={getStudentTeacherPath(teacher.id, returnSearch)}
           >
             {name}
           </Link>
           {teacher.ratingAverage === null ? (
-            <Badge size="sm" tone="neutral">
+            <Badge className="hidden sm:inline-flex" size="sm" tone="neutral">
               {t("newTeacher")}
             </Badge>
           ) : (
-            <div className="flex items-center gap-1.5">
+            <div className="hidden items-center gap-1.5 sm:flex">
               <Stars
                 label={t("ratingLabel", { value: teacher.ratingAverage })}
                 value={teacher.ratingAverage}

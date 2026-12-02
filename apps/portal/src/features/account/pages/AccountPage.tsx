@@ -1,8 +1,11 @@
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Avatar, Container, Heading, Icon, Link, Stack, Tabs, Text, type TabItem } from "@noldg/ui";
+import { Avatar, Button, Container, Heading, Icon, Link, Stack, Tabs, Text, type TabItem } from "@noldg/ui";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { useLogout } from "../../auth";
+import { LanguageSwitcher } from "../../../shared/navigation/LanguageSwitcher";
+import { ThemeSwitcher } from "../../../shared/navigation/ThemeSwitcher";
 import { DevicesTab } from "../components/DevicesTab";
 import { ProfileTab } from "../components/ProfileTab";
 import { SecurityTab } from "../components/SecurityTab";
@@ -29,6 +32,29 @@ function StudentAccountShortcuts() {
         <Icon color="muted" name="chevronEnd" size="sm" />
       </Link>
     </nav>
+  );
+}
+
+function AccountPreferences() {
+  const { t } = useTranslation("common");
+  const { t: tAuth } = useTranslation("auth");
+  const { signOut, loggingOut } = useLogout();
+  return (
+    <div className="flex flex-col gap-4 md:hidden">
+      <div className="divide-y divide-border border-y border-border-strong">
+        <div className="flex items-center justify-between gap-3 py-3">
+          <span className="font-medium text-foreground">{t("preferences.appearance")}</span>
+          <ThemeSwitcher />
+        </div>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <span className="font-medium text-foreground">{t("preferences.language")}</span>
+          <LanguageSwitcher />
+        </div>
+      </div>
+      <Button fullWidth loading={loggingOut} onClick={() => void signOut()} variant="secondary">
+        {tAuth("logout")}
+      </Button>
+    </div>
   );
 }
 
@@ -80,6 +106,7 @@ export function AccountPage() {
           </div>
         </header>
         {isStudent ? <StudentAccountShortcuts /> : null}
+        <AccountPreferences />
         <Tabs
           items={tabItems}
           label={t("tabsLabel")}

@@ -38,8 +38,8 @@ export function StudentAssessmentsFilters({
   onCourseChange,
 }: StudentAssessmentsFiltersProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-      <div className="flex flex-col justify-end">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="col-span-2 flex flex-col justify-end md:col-span-1">
         <SearchField
           defaultValue={search}
           key={search}

@@ -51,7 +51,7 @@ export function DashboardHeader({
         </Text>
       </div>
       {showRefresh ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="hidden flex-wrap items-center gap-3 sm:flex">
           {generatedAt ? (
             <Text size="sm" tone="muted">
               {t("common.lastUpdated", { time: formatCairoDateTime(generatedAt, locale) })}

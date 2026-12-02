@@ -15,6 +15,8 @@ export interface TopbarProps {
   mobileNavigationSlot?: ReactNode;
   onLogout?: () => void;
   loggingOut?: boolean;
+  /** Keeps theme and language switches visible on mobile (used by signed-out screens). */
+  switchesOnMobile?: boolean;
 }
 
 /** Renders the shared editorial portal header with horizontal nav, theme/language switches, and user controls. */
@@ -31,6 +33,7 @@ export function Topbar({
   mobileNavigationSlot,
   onLogout,
   loggingOut = false,
+  switchesOnMobile = false,
 }: TopbarProps) {
   return (
     <header className="sticky top-0 z-sticky border-b border-border-strong bg-background/95 backdrop-blur-xs">
@@ -39,7 +42,7 @@ export function Topbar({
         <Logo alt={logoAlt} className="h-6 sm:h-7" />
         {desktopNavigationSlot}
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
-          {themeSwitchSlot}
+          {themeSwitchSlot ? <span className={switchesOnMobile ? "inline-flex" : "hidden md:inline-flex"}>{themeSwitchSlot}</span> : null}
           {notificationSlot}
           {userName ? (
             <span className="hidden text-sm font-medium text-foreground lg:inline">{userName}</span>
@@ -47,7 +50,6 @@ export function Topbar({
           {roleLabel ? (
             <span className="hidden text-xs text-foreground-muted xl:inline">{roleLabel}</span>
           ) : null}
-          {userMenuSlot ? <div className="md:hidden">{userMenuSlot}</div> : null}
           {onLogout && logoutLabel ? (
             <span className="hidden md:inline-flex">
               <Button loading={loggingOut} onClick={onLogout} size="sm" variant="ghost">
@@ -55,7 +57,7 @@ export function Topbar({
               </Button>
             </span>
           ) : null}
-          <span className="hidden md:inline-flex">{languageSwitchSlot}</span>
+          <span className={switchesOnMobile ? "inline-flex" : "hidden md:inline-flex"}>{languageSwitchSlot}</span>
         </div>
       </div>
     </header>

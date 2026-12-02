@@ -67,5 +67,9 @@
   "playerSpeed": "سرعة التشغيل",
   "playerUnsupported": "تنسيق الفيديو غير مدعوم",
   "playerRate": "{{rate}}×",
-  "playerTime": "{{current}} / {{duration}}"
+  "playerTime": "{{current}} / {{duration}}",
+  "preferences": {
+    "appearance": "المظهر",
+    "language": "اللغة"
+  }
 }

@@ -52,6 +52,7 @@ export function TeacherDashboardPage() {
       <Stack spacing="lg">
         <DashboardHeader
           generatedAt={query.data?.generatedAt}
+          highlight={t("teacher.heroHighlight")}
           onRefresh={() => void query.refetch()}
           refreshing={query.isFetching && !query.isLoading}
           showRefresh={enabled}

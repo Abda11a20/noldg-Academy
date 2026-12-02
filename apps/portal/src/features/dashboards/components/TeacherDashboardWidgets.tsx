@@ -2,13 +2,11 @@ import { useTranslation } from "react-i18next";
 import {
   AlertList,
   Badge,
-  Card,
-  CardBody,
   DataTable,
   EmptyState,
-  Heading,
   Link,
   ProgressList,
+  SectionHeader,
   Stack,
   Text,
   type DataColumn,
@@ -38,7 +36,7 @@ function alertToneForType(type: TeacherDashboardAlertItem["type"]): "danger" | "
   return type === "video_failed" ? "danger" : type === "orders_pending" ? "info" : "warning";
 }
 
-function TeacherAlertsCard({ alerts }: { alerts: TeacherDashboard["alerts"] }) {
+function TeacherAlertsSection({ alerts }: { alerts: TeacherDashboard["alerts"] }) {
   const { t } = useTranslation("dashboards");
   const alertItems = alerts.map((alert) => {
     const route = resolveTeacherAlertRoute(alert);
@@ -50,28 +48,22 @@ function TeacherAlertsCard({ alerts }: { alerts: TeacherDashboard["alerts"] }) {
     };
   });
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("teacher.alerts.title")}
-          </Heading>
-          {alerts.length === 0 ? (
-            <EmptyState
-              description={t("teacher.alerts.emptyBody")}
-              icon="info"
-              title={t("teacher.alerts.emptyTitle")}
-            />
-          ) : (
-            <AlertList items={alertItems} label={t("teacher.alerts.listLabel")} />
-          )}
-        </Stack>
-      </CardBody>
-    </Card>
+    <section className="space-y-3">
+      <SectionHeader title={t("teacher.alerts.title")} />
+      {alerts.length === 0 ? (
+        <EmptyState
+          description={t("teacher.alerts.emptyBody")}
+          icon="info"
+          title={t("teacher.alerts.emptyTitle")}
+        />
+      ) : (
+        <AlertList items={alertItems} label={t("teacher.alerts.listLabel")} />
+      )}
+    </section>
   );
 }
 
-function TeacherCurrentLessonsCard({
+function TeacherCurrentLessonsSection({
   lessons,
   locale,
 }: {
@@ -80,96 +72,97 @@ function TeacherCurrentLessonsCard({
 }) {
   const { t } = useTranslation("dashboards");
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <div className="flex items-center justify-between gap-2">
-            <Heading level={2} size="md">
-              {t("teacher.currentLessons.title")}
-            </Heading>
-            <Link to={ROUTE_PATHS.teacherCourses}>{t("teacher.openCoursesAction")}</Link>
-          </div>
-          {lessons.length === 0 ? (
-            <EmptyState
-              description={t("teacher.currentLessons.emptyBody")}
-              icon="video"
-              title={t("teacher.currentLessons.emptyTitle")}
-            />
-          ) : (
-            <Stack spacing="sm">
-              {lessons.map((lesson) => (
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
-                  key={lesson.lessonId}
+    <section className="space-y-2">
+      <SectionHeader
+        action={
+          <Link
+            className="border-b border-border-strong pb-0.5 text-sm no-underline hover:text-link"
+            to={ROUTE_PATHS.teacherCourses}
+            tone="inherit"
+          >
+            {t("teacher.openCoursesAction")}
+          </Link>
+        }
+        title={t("teacher.currentLessons.title")}
+      />
+      {lessons.length === 0 ? (
+        <EmptyState
+          description={t("teacher.currentLessons.emptyBody")}
+          icon="video"
+          title={t("teacher.currentLessons.emptyTitle")}
+        />
+      ) : (
+        <div className="divide-y divide-border">
+          {lessons.map((lesson) => (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 py-3.5"
+              key={lesson.lessonId}
+            >
+              <div className="min-w-0 flex-1">
+                <Link
+                  className="font-display text-base font-bold no-underline hover:text-link"
+                  to={getTeacherLessonPath(lesson.courseId, lesson.lessonId)}
+                  tone="inherit"
                 >
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      className="font-medium"
-                      to={getTeacherLessonPath(lesson.courseId, lesson.lessonId)}
-                    >
-                      {lesson.title}
-                    </Link>
-                    <Text size="sm" tone="muted">
-                      {t("teacher.currentLessons.windowEnds", {
-                        time: formatCairoDateTime(lesson.windowEnd, locale),
-                      })}
-                    </Text>
-                  </div>
-                  <Badge size="sm" tone="info">
-                    {t("teacher.currentLessons.viewers", { count: lesson.viewersCount })}
-                  </Badge>
-                </div>
-              ))}
-            </Stack>
-          )}
-        </Stack>
-      </CardBody>
-    </Card>
+                  {lesson.title}
+                </Link>
+                <Text size="sm" tone="muted">
+                  {t("teacher.currentLessons.windowEnds", {
+                    time: formatCairoDateTime(lesson.windowEnd, locale),
+                  })}
+                </Text>
+              </div>
+              <Badge size="sm" tone="info">
+                {t("teacher.currentLessons.viewers", { count: lesson.viewersCount })}
+              </Badge>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
-function TeacherLessonPerformanceCard({ items }: { items: TeacherDashboard["lessonPerformance"] }) {
+function TeacherLessonPerformanceSection({
+  items,
+}: {
+  items: TeacherDashboard["lessonPerformance"];
+}) {
   const { t } = useTranslation("dashboards");
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("teacher.lessonPerformance.title")}
-          </Heading>
-          {items.length === 0 ? (
-            <EmptyState
-              description={t("teacher.lessonPerformance.emptyBody")}
-              icon="video"
-              title={t("teacher.lessonPerformance.emptyTitle")}
-            />
-          ) : (
-            <ProgressList
-              items={items.map((perf) => ({
-                id: perf.lessonId,
-                label: perf.title,
-                value: `${perf.reachedThresholdPercent}%`,
-                progress: perf.reachedThresholdPercent,
-                secondary:
-                  perf.quizAverage !== null
-                    ? t("teacher.lessonPerformance.quizAvg", { percent: perf.quizAverage })
-                    : t("teacher.lessonPerformance.noQuiz"),
-                action: (
-                  <Link to={getTeacherLessonPath(perf.courseId, perf.lessonId)}>
-                    {t("common.open")}
-                  </Link>
-                ),
-              }))}
-              label={t("teacher.lessonPerformance.listLabel")}
-            />
-          )}
-        </Stack>
-      </CardBody>
-    </Card>
+    <section className="space-y-3">
+      <SectionHeader title={t("teacher.lessonPerformance.title")} />
+      {items.length === 0 ? (
+        <EmptyState
+          description={t("teacher.lessonPerformance.emptyBody")}
+          icon="video"
+          title={t("teacher.lessonPerformance.emptyTitle")}
+        />
+      ) : (
+        <ProgressList
+          items={items.map((perf) => ({
+            id: perf.lessonId,
+            label: perf.title,
+            value: `${perf.reachedThresholdPercent}%`,
+            progress: perf.reachedThresholdPercent,
+            secondary:
+              perf.quizAverage !== null
+                ? t("teacher.lessonPerformance.quizAvg", { percent: perf.quizAverage })
+                : t("teacher.lessonPerformance.noQuiz"),
+            action: (
+              <Link to={getTeacherLessonPath(perf.courseId, perf.lessonId)}>
+                {t("common.open")}
+              </Link>
+            ),
+          }))}
+          label={t("teacher.lessonPerformance.listLabel")}
+        />
+      )}
+    </section>
   );
 }
 
-function TeacherSalesTableCard({
+function TeacherSalesTableSection({
   rows,
   locale,
 }: {
@@ -211,98 +204,87 @@ function TeacherSalesTableCard({
   ];
 
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("teacher.latestSales.title")}
-          </Heading>
-          <DataTable
-            columns={salesColumns}
-            emptyContent={
-              <EmptyState
-                description={t("teacher.latestSales.emptyBody")}
-                icon="wallet"
-                title={t("teacher.latestSales.emptyTitle")}
-              />
-            }
-            getRowKey={(row) => row.orderId}
-            label={t("teacher.latestSales.tableLabel")}
-            loadingContent={null}
-            rows={rows}
+    <section className="space-y-3">
+      <SectionHeader title={t("teacher.latestSales.title")} />
+      <DataTable
+        columns={salesColumns}
+        emptyContent={
+          <EmptyState
+            description={t("teacher.latestSales.emptyBody")}
+            icon="wallet"
+            title={t("teacher.latestSales.emptyTitle")}
           />
-        </Stack>
-      </CardBody>
-    </Card>
+        }
+        getRowKey={(row) => row.orderId}
+        label={t("teacher.latestSales.tableLabel")}
+        loadingContent={null}
+        rows={rows}
+      />
+    </section>
   );
 }
 
-function TeacherAssessmentsCard({
+function TeacherAssessmentsSection({
   results,
 }: {
   results: TeacherDashboard["recentAssessmentResults"];
 }) {
   const { t } = useTranslation("dashboards");
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("teacher.recentAssessments.title")}
-          </Heading>
-          {results.length === 0 ? (
-            <EmptyState
-              description={t("teacher.recentAssessments.emptyBody")}
-              icon="file"
-              title={t("teacher.recentAssessments.emptyTitle")}
-            />
-          ) : (
-            <Stack spacing="sm">
-              {results.map((item) => (
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
-                  key={item.assessmentId}
-                >
-                  <Link
-                    className="font-medium"
-                    to={getTeacherAssessmentResultsPath(item.courseId, item.assessmentId)}
-                  >
-                    {item.title}
-                  </Link>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge size="sm" tone="neutral">
-                      {t("teacher.recentAssessments.submitted", { count: item.submittedCount })}
-                    </Badge>
-                    {item.averagePercent !== null ? (
-                      <Badge size="sm" tone="primary">
-                        {t("teacher.recentAssessments.average", { percent: item.averagePercent })}
-                      </Badge>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-            </Stack>
-          )}
-        </Stack>
-      </CardBody>
-    </Card>
+    <section className="space-y-2">
+      <SectionHeader title={t("teacher.recentAssessments.title")} />
+      {results.length === 0 ? (
+        <EmptyState
+          description={t("teacher.recentAssessments.emptyBody")}
+          icon="file"
+          title={t("teacher.recentAssessments.emptyTitle")}
+        />
+      ) : (
+        <div className="divide-y divide-border">
+          {results.map((item) => (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 py-3.5"
+              key={item.assessmentId}
+            >
+              <Link
+                className="font-display text-base font-bold no-underline hover:text-link"
+                to={getTeacherAssessmentResultsPath(item.courseId, item.assessmentId)}
+                tone="inherit"
+              >
+                {item.title}
+              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Badge size="sm" tone="neutral">
+                  {t("teacher.recentAssessments.submitted", { count: item.submittedCount })}
+                </Badge>
+                {item.averagePercent !== null ? (
+                  <Badge size="sm" tone="primary">
+                    {t("teacher.recentAssessments.average", { percent: item.averagePercent })}
+                  </Badge>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
-/** Renders alerts, current lessons, latest sales, lesson performance, and assessment results. */
+/** Renders editorial alerts, current lessons, latest sales, lesson performance, and assessment results. */
 export function TeacherDashboardWidgets({ data }: { data: TeacherDashboard }) {
   const { i18n } = useTranslation("dashboards");
   const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
 
   return (
     <Stack spacing="lg">
-      <TeacherAlertsCard alerts={data.alerts} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <TeacherCurrentLessonsCard lessons={data.currentLessons} locale={locale} />
-        <TeacherLessonPerformanceCard items={data.lessonPerformance} />
+      <TeacherAlertsSection alerts={data.alerts} />
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <TeacherCurrentLessonsSection lessons={data.currentLessons} locale={locale} />
+        <TeacherLessonPerformanceSection items={data.lessonPerformance} />
       </div>
-      <TeacherSalesTableCard locale={locale} rows={data.latestSales} />
-      <TeacherAssessmentsCard results={data.recentAssessmentResults} />
+      <TeacherSalesTableSection locale={locale} rows={data.latestSales} />
+      <TeacherAssessmentsSection results={data.recentAssessmentResults} />
     </Stack>
   );
 }

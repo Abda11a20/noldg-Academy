@@ -1,14 +1,11 @@
 import { useTranslation } from "react-i18next";
 import {
   BarChart,
-  Card,
-  CardBody,
   EmptyState,
   Grid,
-  Heading,
   LineChart,
   Link,
-  Stack,
+  SectionHeader,
   StatCard,
   StatGrid,
 } from "@noldg/ui";
@@ -24,16 +21,18 @@ import { buildStatementLink, type FinanceFilterState } from "../period-utils";
 function LinkedStat({ label, value, to }: { label: string; value: string; to: string }) {
   const { t } = useTranslation("finance");
   return (
-    <Stack spacing="sm">
+    <div className="flex flex-col justify-between bg-background">
       <StatCard label={label} value={value} />
-      <Link className="text-xs font-medium" to={to}>
-        {t("dashboard.viewDetails")}
-      </Link>
-    </Stack>
+      <div className="px-4 pb-4 sm:px-5">
+        <Link className="border-b border-link pb-0.5 text-xs font-medium no-underline" to={to}>
+          {t("dashboard.viewDetails")}
+        </Link>
+      </div>
+    </div>
   );
 }
 
-/** Renders the server-computed finance KPI summary cards with statement deep links. */
+/** Renders editorial hairline finance KPI summary cells with statement deep links. */
 export function FinanceSummarySection({
   summary,
   filters,
@@ -83,7 +82,7 @@ export function FinanceSummarySection({
   );
 }
 
-/** Renders the four accessible SVG charts (sales, registrations, top teachers, systems). */
+/** Renders the four accessible SVG charts framed with editorial hairline section headers. */
 export function FinanceChartsSection({
   salesSeries,
   registrationsSeries,
@@ -130,94 +129,70 @@ export function FinanceChartsSection({
 
   return (
     <Grid columns={2}>
-      <Card>
-        <CardBody>
-          <Stack spacing="md">
-            <Heading level={2} size="md">
-              {t("charts.dailySalesTitle")}
-            </Heading>
-            <LineChart
-              emptyContent={emptyChart}
-              labelColumnHeader={t("charts.dateColumn")}
-              legendLabel={t("charts.dailySalesLegend")}
-              loading={loadingSeries}
-              loadingLabel={t("charts.loading")}
-              points={salesPoints}
-              summaryLabel={t("charts.dailySalesSummary")}
-              tone="primary"
-              valueColumnHeader={t("charts.amountColumn")}
-              viewAsChartLabel={t("charts.viewAsChart")}
-              viewAsTableLabel={t("charts.viewAsTable")}
-            />
-          </Stack>
-        </CardBody>
-      </Card>
-      <Card>
-        <CardBody>
-          <Stack spacing="md">
-            <Heading level={2} size="md">
-              {t("charts.registrationsTitle")}
-            </Heading>
-            <LineChart
-              emptyContent={emptyChart}
-              labelColumnHeader={t("charts.dateColumn")}
-              legendLabel={t("charts.registrationsLegend")}
-              loading={loadingSeries}
-              loadingLabel={t("charts.loading")}
-              points={regPoints}
-              summaryLabel={t("charts.registrationsSummary")}
-              tone="accent"
-              valueColumnHeader={t("charts.countColumn")}
-              viewAsChartLabel={t("charts.viewAsChart")}
-              viewAsTableLabel={t("charts.viewAsTable")}
-            />
-          </Stack>
-        </CardBody>
-      </Card>
-      <Card>
-        <CardBody>
-          <Stack spacing="md">
-            <Heading level={2} size="md">
-              {t("charts.topTeachersTitle")}
-            </Heading>
-            <BarChart
-              emptyContent={emptyChart}
-              items={teacherBars}
-              labelColumnHeader={t("charts.teacherColumn")}
-              legendLabel={t("charts.topTeachersLegend")}
-              loading={loadingBreakdowns}
-              loadingLabel={t("charts.loading")}
-              summaryLabel={t("charts.topTeachersSummary")}
-              tone="primary"
-              valueColumnHeader={t("charts.amountColumn")}
-              viewAsChartLabel={t("charts.viewAsChart")}
-              viewAsTableLabel={t("charts.viewAsTable")}
-            />
-          </Stack>
-        </CardBody>
-      </Card>
-      <Card>
-        <CardBody>
-          <Stack spacing="md">
-            <Heading level={2} size="md">
-              {t("charts.salesBySystemTitle")}
-            </Heading>
-            <BarChart
-              emptyContent={emptyChart}
-              items={systemBars}
-              labelColumnHeader={t("charts.systemColumn")}
-              legendLabel={t("charts.salesBySystemLegend")}
-              loading={loadingBreakdowns}
-              loadingLabel={t("charts.loading")}
-              summaryLabel={t("charts.salesBySystemSummary")}
-              tone="accent"
-              valueColumnHeader={t("charts.amountColumn")}
-              viewAsChartLabel={t("charts.viewAsChart")}
-              viewAsTableLabel={t("charts.viewAsTable")}
-            />
-          </Stack>
-        </CardBody>
-      </Card>
+      <section className="space-y-4">
+        <SectionHeader title={t("charts.dailySalesTitle")} />
+        <LineChart
+          emptyContent={emptyChart}
+          labelColumnHeader={t("charts.dateColumn")}
+          legendLabel={t("charts.dailySalesLegend")}
+          loading={loadingSeries}
+          loadingLabel={t("charts.loading")}
+          points={salesPoints}
+          summaryLabel={t("charts.dailySalesSummary")}
+          tone="primary"
+          valueColumnHeader={t("charts.amountColumn")}
+          viewAsChartLabel={t("charts.viewAsChart")}
+          viewAsTableLabel={t("charts.viewAsTable")}
+        />
+      </section>
+      <section className="space-y-4">
+        <SectionHeader title={t("charts.registrationsTitle")} />
+        <LineChart
+          emptyContent={emptyChart}
+          labelColumnHeader={t("charts.dateColumn")}
+          legendLabel={t("charts.registrationsLegend")}
+          loading={loadingSeries}
+          loadingLabel={t("charts.loading")}
+          points={regPoints}
+          summaryLabel={t("charts.registrationsSummary")}
+          tone="accent"
+          valueColumnHeader={t("charts.countColumn")}
+          viewAsChartLabel={t("charts.viewAsChart")}
+          viewAsTableLabel={t("charts.viewAsTable")}
+        />
+      </section>
+      <section className="space-y-4">
+        <SectionHeader title={t("charts.topTeachersTitle")} />
+        <BarChart
+          emptyContent={emptyChart}
+          items={teacherBars}
+          labelColumnHeader={t("charts.teacherColumn")}
+          legendLabel={t("charts.topTeachersLegend")}
+          loading={loadingBreakdowns}
+          loadingLabel={t("charts.loading")}
+          summaryLabel={t("charts.topTeachersSummary")}
+          tone="primary"
+          valueColumnHeader={t("charts.amountColumn")}
+          viewAsChartLabel={t("charts.viewAsChart")}
+          viewAsTableLabel={t("charts.viewAsTable")}
+        />
+      </section>
+      <section className="space-y-4">
+        <SectionHeader title={t("charts.salesBySystemTitle")} />
+        <BarChart
+          emptyContent={emptyChart}
+          items={systemBars}
+          labelColumnHeader={t("charts.systemColumn")}
+          legendLabel={t("charts.salesBySystemLegend")}
+          loading={loadingBreakdowns}
+          loadingLabel={t("charts.loading")}
+          summaryLabel={t("charts.salesBySystemSummary")}
+          tone="accent"
+          valueColumnHeader={t("charts.amountColumn")}
+          viewAsChartLabel={t("charts.viewAsChart")}
+          viewAsTableLabel={t("charts.viewAsTable")}
+        />
+      </section>
     </Grid>
   );
 }

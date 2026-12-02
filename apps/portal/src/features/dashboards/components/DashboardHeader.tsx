@@ -1,11 +1,21 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Button, ErrorState, Heading, Skeleton, Stack, Text } from "@noldg/ui";
+import {
+  Alert,
+  Button,
+  EditorialHighlight,
+  ErrorState,
+  Heading,
+  Skeleton,
+  Stack,
+  Text,
+} from "@noldg/ui";
 import { AppError } from "@noldg/api/errors";
 import { formatCairoDateTime } from "../../../shared/time/time";
 
 export interface DashboardHeaderProps {
   title: string;
+  highlight?: string;
   subtitle: string;
   generatedAt?: string | undefined;
   refreshing: boolean;
@@ -13,9 +23,10 @@ export interface DashboardHeaderProps {
   showRefresh?: boolean;
 }
 
-/** Renders the shared dashboard header with Cairo last-updated timestamp and manual refresh. */
+/** Renders the shared editorial dashboard hero header with optional highlight sweep and Cairo refresh timestamp. */
 export function DashboardHeader({
   title,
+  highlight,
   subtitle,
   generatedAt,
   refreshing,
@@ -25,11 +36,20 @@ export function DashboardHeader({
   const { t, i18n } = useTranslation("dashboards");
   const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <Stack spacing="sm">
-        <Heading level={1}>{title}</Heading>
-        <Text tone="muted">{subtitle}</Text>
-      </Stack>
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border-strong pb-5">
+      <div className="space-y-1.5">
+        <Heading className="text-3xl leading-tight sm:text-4xl lg:text-5xl" level={1} size="xl">
+          {title}
+        </Heading>
+        {highlight ? (
+          <p className="font-display text-2xl font-bold leading-tight text-foreground sm:text-3xl">
+            <EditorialHighlight>{highlight}</EditorialHighlight>
+          </p>
+        ) : null}
+        <Text className="pt-1" size="sm" tone="muted">
+          {subtitle}
+        </Text>
+      </div>
       {showRefresh ? (
         <div className="flex flex-wrap items-center gap-3">
           {generatedAt ? (
@@ -42,7 +62,7 @@ export function DashboardHeader({
           </Button>
         </div>
       ) : null}
-    </div>
+    </header>
   );
 }
 

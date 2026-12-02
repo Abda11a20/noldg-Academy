@@ -91,6 +91,7 @@
   },
   "teacher": {
     "title": "Teacher dashboard",
+    "heroHighlight": "Today at a glance",
     "subtitle": "Track students, sales, active lessons, assessments, and operational alerts.",
     "unavailable": "The teacher dashboard is currently unavailable on the connected server.",
     "openCoursesAction": "Open my courses",
@@ -167,6 +168,7 @@
   },
   "admin": {
     "title": "Admin dashboard",
+    "heroHighlight": "Needs your review today",
     "subtitle": "Operational queue counters, today's activity, and review turnaround.",
     "unavailable": "The admin dashboard is currently unavailable on the connected server.",
     "counters": {

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Badge, Button, Link, Stack, Text } from "@noldg/ui";
+import { Badge, Button, Link, Text } from "@noldg/ui";
 import type { NotificationItem } from "@noldg/api/contracts/notifications";
 import type { PortalRole } from "../../../shared/auth/auth-store";
 import { formatCairoTime } from "../../../shared/time/time";
@@ -29,22 +29,23 @@ function NotificationRowTitle({
   if (targetRoute) {
     return (
       <Link
-        className="font-semibold text-foreground hover:text-primary"
+        className="font-display text-base font-bold no-underline hover:text-link"
         onClick={onOpen}
         to={targetRoute}
+        tone="inherit"
       >
         {title}
       </Link>
     );
   }
   return (
-    <Text className="font-semibold text-foreground" size={compact ? "sm" : "md"}>
+    <Text className="font-display font-bold text-foreground" size={compact ? "sm" : "md"}>
       {title}
     </Text>
   );
 }
 
-/** Renders a single notification as plain text with an internal-only link when mapped. */
+/** Renders a single editorial hairline notification row with accent unread rule. */
 export function NotificationItemRow({
   item,
   userRole,
@@ -67,10 +68,10 @@ export function NotificationItemRow({
 
   return (
     <div
-      className={`rounded-md border border-border p-3 ${isUnread ? "bg-surface-muted/60" : "bg-surface"}`}
+      className={`border-b border-border py-4 transition-colors ${isUnread ? "border-s-[3px] border-s-accent bg-surface-muted/45 ps-4" : ""}`.trim()}
     >
-      <Stack spacing="sm">
-        <div className="flex items-start justify-between gap-2">
+      <div className="space-y-1.5">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <NotificationRowTitle
               compact={compact}
@@ -80,7 +81,7 @@ export function NotificationItemRow({
             />
           </div>
           {isUnread ? (
-            <Badge size="sm" tone="primary">
+            <Badge size="sm" tone="warning">
               {t("unreadBadge")}
             </Badge>
           ) : null}
@@ -103,7 +104,7 @@ export function NotificationItemRow({
             </Button>
           ) : null}
         </div>
-      </Stack>
+      </div>
     </div>
   );
 }

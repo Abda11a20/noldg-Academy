@@ -10,11 +10,11 @@ const columnClasses = {
   4: "grid-cols-2 lg:grid-cols-4",
 } as const;
 
-/** Editorial hairline-divided metric strip: responsive columns separated by crisp 1px rules. */
+/** Editorial hairline-divided metric strip: crisp 1px cell rules on warm paper with clean trailing space. */
 export function StatGrid({ columns = 4, className = "", children, ...props }: StatGridProps) {
   return (
     <div
-      className={`grid gap-px border-y border-border-strong bg-border ${columnClasses[columns]} ${className}`.trim()}
+      className={`grid overflow-hidden border-y border-border-strong bg-background [&>*]:-mb-px [&>*]:border-b [&>*]:border-e [&>*]:border-border ${columnClasses[columns]} ${className}`.trim()}
       {...props}
     >
       {children}

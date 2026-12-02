@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Card, CardBody, Container, Heading, Link, Stack, StatCard, StatGrid } from "@noldg/ui";
+import { Container, Icon, Link, SectionHeader, Stack, StatCard, StatGrid } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { AdminDashboard } from "@noldg/api/contracts/dashboards";
 import { getAdminDashboard } from "@noldg/api/endpoints/dashboards";
+import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { DASHBOARD_QUERY_KEYS } from "../../../shared/dashboards/dashboard-query-keys";
 import { formatNumber } from "../../../shared/i18n/formatting";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
@@ -12,7 +13,7 @@ import { DashboardHeader, DashboardStateGuard } from "../components/DashboardHea
 
 const DASHBOARD_STALE_MS = 30_000;
 
-function CounterCardLink({
+function CounterCellLink({
   label,
   value,
   trend,
@@ -26,34 +27,55 @@ function CounterCardLink({
   actionLabel: string;
 }) {
   return (
-    <Stack spacing="sm">
+    <div className="flex flex-col justify-between bg-background">
       <StatCard label={label} {...(trend ? { trend } : {})} value={value} />
-      <Link className="text-sm font-medium" to={to}>
-        {actionLabel}
-      </Link>
-    </Stack>
+      <div className="px-4 pb-4 sm:px-5">
+        <Link className="border-b border-link pb-0.5 text-sm font-medium no-underline" to={to}>
+          {actionLabel}
+        </Link>
+      </div>
+    </div>
   );
 }
 
-function AdminShortcutsCard() {
-  const { t } = useTranslation("dashboards");
+function AdminShortcutsSection() {
+  const { t } = useTranslation(["dashboards", "common"]);
+  const { user } = useAuthSnapshot();
+  const isSuperAdmin = user?.role === "super_admin";
+
+  const links = [
+    { to: ROUTE_PATHS.adminOrders, label: t("dashboards:admin.shortcuts.orders") },
+    { to: ROUTE_PATHS.adminTeachers, label: t("dashboards:admin.shortcuts.teachers") },
+    { to: ROUTE_PATHS.adminStudents, label: t("dashboards:admin.shortcuts.students") },
+    { to: ROUTE_PATHS.adminDeviceRequests, label: t("dashboards:admin.shortcuts.deviceRequests") },
+    { to: ROUTE_PATHS.adminAcademic, label: t("dashboards:admin.shortcuts.academic") },
+    ...(isSuperAdmin
+      ? [
+          { to: ROUTE_PATHS.adminFinance, label: t("common:navigation.adminFinance") },
+          { to: ROUTE_PATHS.adminSettings, label: t("common:navigation.adminSettings") },
+          { to: ROUTE_PATHS.adminAdmins, label: t("common:navigation.adminAdmins") },
+          { to: ROUTE_PATHS.adminAudit, label: t("common:navigation.adminAudit") },
+        ]
+      : []),
+  ];
+
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("admin.shortcuts.title")}
-          </Heading>
-          <div className="flex flex-wrap gap-4">
-            <Link to={ROUTE_PATHS.adminOrders}>{t("admin.shortcuts.orders")}</Link>
-            <Link to={ROUTE_PATHS.adminTeachers}>{t("admin.shortcuts.teachers")}</Link>
-            <Link to={ROUTE_PATHS.adminStudents}>{t("admin.shortcuts.students")}</Link>
-            <Link to={ROUTE_PATHS.adminDeviceRequests}>{t("admin.shortcuts.deviceRequests")}</Link>
-            <Link to={ROUTE_PATHS.adminAcademic}>{t("admin.shortcuts.academic")}</Link>
-          </div>
-        </Stack>
-      </CardBody>
-    </Card>
+    <section className="space-y-1">
+      <SectionHeader title={t("dashboards:admin.shortcuts.title")} />
+      <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+        {links.map((item) => (
+          <Link
+            className="flex items-center justify-between gap-3 border-b border-border py-3.5 font-display text-base font-bold no-underline hover:text-link"
+            key={item.to}
+            to={item.to}
+            tone="inherit"
+          >
+            <span>{item.label}</span>
+            <Icon color="muted" name="chevronEnd" size="sm" />
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -71,26 +93,26 @@ function AdminDashboardBody({ data, locale }: { data: AdminDashboard; locale: "a
     <Stack spacing="lg">
       {counters ? (
         <StatGrid columns={4}>
-          <CounterCardLink
+          <CounterCellLink
             actionLabel={t("admin.counters.openQueue")}
             label={t("admin.counters.ordersAwaiting")}
             to={`${ROUTE_PATHS.adminOrders}?status=awaiting_payment`}
             {...(oldestAgeTrend ? { trend: oldestAgeTrend } : {})}
             value={formatNumber(counters.ordersAwaiting)}
           />
-          <CounterCardLink
+          <CounterCellLink
             actionLabel={t("admin.counters.openQueue")}
             label={t("admin.counters.ordersExpiringSoon")}
             to={`${ROUTE_PATHS.adminOrders}?status=awaiting_payment&expiringSoon=true`}
             value={formatNumber(counters.ordersExpiringSoon)}
           />
-          <CounterCardLink
+          <CounterCellLink
             actionLabel={t("admin.counters.openQueue")}
             label={t("admin.counters.teacherApplicationsPending")}
             to={`${ROUTE_PATHS.adminTeachers}?tab=applications`}
             value={formatNumber(counters.teacherApplicationsPending)}
           />
-          <CounterCardLink
+          <CounterCellLink
             actionLabel={t("admin.counters.openQueue")}
             label={t("admin.counters.deviceRequestsPending")}
             to={`${ROUTE_PATHS.adminDeviceRequests}?status=pending`}
@@ -100,10 +122,8 @@ function AdminDashboardBody({ data, locale }: { data: AdminDashboard; locale: "a
       ) : null}
 
       {today ? (
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("admin.today.title")}
-          </Heading>
+        <section className="space-y-4">
+          <SectionHeader title={t("admin.today.title")} />
           <StatGrid columns={4}>
             <StatCard
               label={t("admin.today.registrations")}
@@ -122,7 +142,7 @@ function AdminDashboardBody({ data, locale }: { data: AdminDashboard; locale: "a
               value={formatNumber(today.ordersRejected)}
             />
           </StatGrid>
-        </Stack>
+        </section>
       ) : null}
 
       {averageReviewSeconds !== undefined ? (
@@ -138,12 +158,12 @@ function AdminDashboardBody({ data, locale }: { data: AdminDashboard; locale: "a
         </StatGrid>
       ) : null}
 
-      <AdminShortcutsCard />
+      <AdminShortcutsSection />
     </Stack>
   );
 }
 
-/** Admin operational dashboard: queue counters, today's activity, review time, and shortcuts only. */
+/** Editorial admin & super-admin operational dashboard with hairline counters, today strip, and quick ledger. */
 export function AdminDashboardPage() {
   const { t, i18n } = useTranslation("dashboards");
   const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
@@ -162,6 +182,7 @@ export function AdminDashboardPage() {
       <Stack spacing="lg">
         <DashboardHeader
           generatedAt={query.data?.generatedAt}
+          highlight={t("admin.heroHighlight")}
           onRefresh={() => void query.refetch()}
           refreshing={query.isFetching && !query.isLoading}
           showRefresh={enabled}
@@ -175,7 +196,7 @@ export function AdminDashboardPage() {
           isError={query.isError}
           isLoading={query.isLoading}
           onRetry={() => void query.refetch()}
-          unavailableActions={<AdminShortcutsCard />}
+          unavailableActions={<AdminShortcutsSection />}
           unavailableMessage={t("admin.unavailable")}
         >
           {query.data ? <AdminDashboardBody data={query.data} locale={locale} /> : null}

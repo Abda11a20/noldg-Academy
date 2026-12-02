@@ -1,12 +1,10 @@
 import { useTranslation } from "react-i18next";
 import {
   Button,
-  Card,
-  CardBody,
   EmptyState,
   ErrorState,
-  Heading,
   Pagination,
+  SectionHeader,
   Select,
   Skeleton,
   Stack,
@@ -51,42 +49,36 @@ export function NotificationsFiltersCard({
   ];
 
   return (
-    <Card>
-      <CardBody>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Select
-            id="notifications-status-filter"
-            label={t("filters.statusLabel")}
-            onValueChange={(value) =>
-              onUpdate({ unread: value === "unread" ? "true" : null, page: null })
-            }
-            options={statusOptions}
-            placeholder={t("filters.all")}
-            value={unreadOnly ? "unread" : "all"}
-          />
-          <Select
-            id="notifications-type-filter"
-            label={t("filters.typeLabel")}
-            onValueChange={(value) =>
-              onUpdate({ type: value === "all" ? null : value, page: null })
-            }
-            options={typeOptions}
-            placeholder={t("filters.allTypes")}
-            value={typeParam || "all"}
-          />
-          {hasFilters ? (
-            <div className="flex items-end">
-              <Button
-                onClick={() => onUpdate({ unread: null, type: null, page: null })}
-                variant="ghost"
-              >
-                {t("filters.reset")}
-              </Button>
-            </div>
-          ) : null}
+    <div className="grid grid-cols-1 gap-4 border-y border-border-strong py-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Select
+        id="notifications-status-filter"
+        label={t("filters.statusLabel")}
+        onValueChange={(value) =>
+          onUpdate({ unread: value === "unread" ? "true" : null, page: null })
+        }
+        options={statusOptions}
+        placeholder={t("filters.all")}
+        value={unreadOnly ? "unread" : "all"}
+      />
+      <Select
+        id="notifications-type-filter"
+        label={t("filters.typeLabel")}
+        onValueChange={(value) => onUpdate({ type: value === "all" ? null : value, page: null })}
+        options={typeOptions}
+        placeholder={t("filters.allTypes")}
+        value={typeParam || "all"}
+      />
+      {hasFilters ? (
+        <div className="flex items-end">
+          <Button
+            onClick={() => onUpdate({ unread: null, type: null, page: null })}
+            variant="ghost"
+          >
+            {t("filters.reset")}
+          </Button>
         </div>
-      </CardBody>
-    </Card>
+      ) : null}
+    </div>
   );
 }
 
@@ -179,11 +171,9 @@ export function NotificationsBody({
   return (
     <Stack spacing="lg">
       {groups.map((group) => (
-        <Stack key={group.dayKey} spacing="sm">
-          <Heading level={2} size="sm">
-            {group.label}
-          </Heading>
-          <Stack spacing="sm">
+        <section className="space-y-1" key={group.dayKey}>
+          <SectionHeader title={group.label} />
+          <div>
             {group.items.map((item) => (
               <NotificationItemRow
                 item={item}
@@ -193,8 +183,8 @@ export function NotificationsBody({
                 userRole={userRole}
               />
             ))}
-          </Stack>
-        </Stack>
+          </div>
+        </section>
       ))}
       {total > NOTIFICATIONS_PAGE_SIZE ? (
         <Pagination

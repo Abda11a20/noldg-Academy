@@ -67,5 +67,9 @@
   "playerSpeed": "Playback speed",
   "playerUnsupported": "Unsupported video format",
   "playerRate": "{{rate}}x",
-  "playerTime": "{{current}} / {{duration}}"
+  "playerTime": "{{current}} / {{duration}}",
+  "preferences": {
+    "appearance": "Appearance",
+    "language": "Language"
+  }
 }

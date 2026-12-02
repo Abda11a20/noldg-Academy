@@ -95,18 +95,31 @@ export function DataTable<Row>({
       </div>
       <div className="divide-y divide-border border-t border-border-strong lg:hidden">
         {rows.map((row) => (
-          <article aria-label={label} className="py-4" key={getRowKey(row)}>
-            <dl className="flex flex-col gap-2">
-              {columns.map((column) => (
-                <div className="flex items-baseline justify-between gap-3" key={column.id}>
-                  <dt className="text-xs text-foreground-muted">{column.header}</dt>
-                  <dd className="text-end text-sm font-medium text-foreground">
+          <article aria-label={label} className="py-3.5" key={getRowKey(row)}>
+            <dl className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              {columns.map((column, index) => (
+                <div
+                  className={
+                    index === 0
+                      ? "basis-full"
+                      : "text-xs text-foreground-muted"
+                  }
+                  key={column.id}
+                >
+                  <dt className="sr-only">{column.header}</dt>
+                  <dd
+                    className={
+                      index === 0
+                        ? "text-base font-bold leading-snug text-foreground"
+                        : "text-xs text-foreground-muted"
+                    }
+                  >
                     {column.render(row)}
                   </dd>
                 </div>
               ))}
             </dl>
-            {rowActions ? <div className="mt-3 flex flex-wrap gap-2">{rowActions(row)}</div> : null}
+            {rowActions ? <div className="mt-2.5 flex flex-wrap gap-2">{rowActions(row)}</div> : null}
           </article>
         ))}
       </div>

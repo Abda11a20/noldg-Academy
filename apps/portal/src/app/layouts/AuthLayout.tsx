@@ -1,7 +1,6 @@
 import { Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AppShell, Topbar } from "@noldg/ui/shell";
-import { DeferredMobileAccountMenu } from "../../shared/navigation/DeferredMobileAccountMenu";
 import { LanguageSwitcher } from "../../shared/navigation/LanguageSwitcher";
 import { ThemeSwitcher } from "../../shared/navigation/ThemeSwitcher";
 
@@ -18,7 +17,7 @@ export function AuthLayout() {
           logoAlt={t("logoAlt")}
           mobileNavigationSlot={null}
           themeSwitchSlot={<ThemeSwitcher />}
-          userMenuSlot={<DeferredMobileAccountMenu />}
+          switchesOnMobile
         />
       }
     >

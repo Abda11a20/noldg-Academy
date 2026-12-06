@@ -242,6 +242,41 @@
       "students": "إدارة الطلاب",
       "deviceRequests": "طلبات الأجهزة",
       "academic": "الهيكل الدراسي"
+    },
+    "desktop": {
+      "applicationsTitle": "طلبات اعتماد المعلمين",
+      "applicationsEmpty": "لا توجد طلبات اعتماد معلقة حاليًا.",
+      "ordersTitle": "أحدث الطلبات بانتظار المراجعة",
+      "ordersEmpty": "لا توجد طلبات بانتظار المراجعة حاليًا.",
+      "salesByTeacherTitle": "المبيعات حسب المعلم",
+      "salesByTeacherEmpty": "لا توجد بيانات مبيعات متاحة بعد.",
+      "financeAction": "التقرير المالي",
+      "ordersAction": "طابور الطلبات",
+      "reviewAction": "مراجعة",
+      "orderCol": "الطلب",
+      "studentCol": "الطالب",
+      "productCol": "المنتج",
+      "amountCol": "المبلغ",
+      "statusCol": "الحالة",
+      "statusAwaiting": "بانتظار الدفع",
+      "statusPending": "قيد المراجعة",
+      "studentsCount": "{{count}} طالب",
+      "offeringsFallback": "طلب انضمام معلم"
+    },
+    "mobile": {
+      "superAdminHero": "نظرة عامة على المنصة",
+      "ordersShort": "طلبات مستنية",
+      "teachersShort": "طلبات مدرسين",
+      "devicesShort": "طلبات أجهزة",
+      "oldestOrdersTitle": "أقدم الطلبات",
+      "teacherRequestsTitle": "طلبات المدرسين",
+      "newBadge": "جديد",
+      "awaitingBadge": "مستني",
+      "grossSalesLabel": "إجمالي المبيعات",
+      "platformFeeLabel": "عمولة المنصة",
+      "teachersShareLabel": "صافي المدرسين",
+      "financeNoteTitle": "التقارير المالية والسجل",
+      "financeNoteBody": "افتح لوحة المالية لعرض كشوف المدرسين وتفاصيل المبيعات."
     }
   }
 }

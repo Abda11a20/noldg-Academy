@@ -1,48 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Container, Icon, Link, SectionHeader, Stack, StatCard, StatGrid } from "@noldg/ui";
+import { Container, Icon, Link, SectionHeader, Stack } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
-import type { AdminDashboard } from "@noldg/api/contracts/dashboards";
+import { listTeacherApplications } from "@noldg/api/endpoints/admin";
 import { getAdminDashboard } from "@noldg/api/endpoints/dashboards";
+import { getFinanceBreakdown, getFinanceSummary } from "@noldg/api/endpoints/finance";
+import { getAdminOrders } from "@noldg/api/endpoints/orders";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { DASHBOARD_QUERY_KEYS } from "../../../shared/dashboards/dashboard-query-keys";
-import { formatNumber } from "../../../shared/i18n/formatting";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { formatDurationFromSeconds } from "../../../shared/time/time";
-import { DashboardHeader, DashboardStateGuard } from "../components/DashboardHeader";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
+import { formatCairoDate } from "../../../shared/time/time";
+import { AdminHomeDesktopView } from "../components/AdminHomeDesktopView";
+import { AdminHomeMobileView } from "../components/AdminHomeMobileView";
+import { DashboardStateGuard } from "../components/DashboardHeader";
 
 const DASHBOARD_STALE_MS = 30_000;
+const PREVIEW_PAGE_SIZE = 5;
 
-function CounterCellLink({
-  label,
-  value,
-  trend,
-  to,
-  actionLabel,
-}: {
-  label: string;
-  value: string;
-  trend?: string;
-  to: string;
-  actionLabel: string;
-}) {
-  return (
-    <div className="flex flex-col justify-between bg-background">
-      <StatCard label={label} {...(trend ? { trend } : {})} value={value} />
-      <div className="px-4 pb-4 sm:px-5">
-        <Link className="border-b border-link pb-0.5 text-sm font-medium no-underline" to={to}>
-          {actionLabel}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function AdminShortcutsSection() {
+function AdminFallbackShortcuts({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const { t } = useTranslation(["dashboards", "common"]);
-  const { user } = useAuthSnapshot();
-  const isSuperAdmin = user?.role === "super_admin";
-
   const links = [
     { to: ROUTE_PATHS.adminOrders, label: t("dashboards:admin.shortcuts.orders") },
     { to: ROUTE_PATHS.adminTeachers, label: t("dashboards:admin.shortcuts.teachers") },
@@ -71,7 +48,7 @@ function AdminShortcutsSection() {
             tone="inherit"
           >
             <span>{item.label}</span>
-            <Icon color="muted" name="chevronEnd" size="sm" />
+            <Icon color="muted" direction="auto" name="chevronEnd" size="sm" />
           </Link>
         ))}
       </div>
@@ -79,94 +56,77 @@ function AdminShortcutsSection() {
   );
 }
 
-function AdminDashboardBody({ data, locale }: { data: AdminDashboard; locale: "ar-EG" | "en-EG" }) {
-  const { t } = useTranslation("dashboards");
-  const { counters, today, averageReviewSeconds } = data;
-  const oldestAgeTrend =
-    counters && counters.oldestAwaitingAgeSeconds !== null
-      ? t("admin.counters.oldestAge", {
-          duration: formatDurationFromSeconds(counters.oldestAwaitingAgeSeconds, locale),
-        })
-      : undefined;
+function useSuperAdminFinancePreviews(enabled: boolean) {
+  const financeSummaryQuery = useQuery({
+    queryKey: ["admin-dashboard-preview", "finance-summary"],
+    queryFn: ({ signal }) => getFinanceSummary(undefined, signal),
+    enabled: enabled && capabilities.financeSummary,
+    staleTime: DASHBOARD_STALE_MS,
+    retry: false,
+  });
 
-  return (
-    <Stack spacing="lg">
-      {counters ? (
-        <StatGrid columns={4}>
-          <CounterCellLink
-            actionLabel={t("admin.counters.openQueue")}
-            label={t("admin.counters.ordersAwaiting")}
-            to={`${ROUTE_PATHS.adminOrders}?status=awaiting_payment`}
-            {...(oldestAgeTrend ? { trend: oldestAgeTrend } : {})}
-            value={formatNumber(counters.ordersAwaiting)}
-          />
-          <CounterCellLink
-            actionLabel={t("admin.counters.openQueue")}
-            label={t("admin.counters.ordersExpiringSoon")}
-            to={`${ROUTE_PATHS.adminOrders}?status=awaiting_payment&expiringSoon=true`}
-            value={formatNumber(counters.ordersExpiringSoon)}
-          />
-          <CounterCellLink
-            actionLabel={t("admin.counters.openQueue")}
-            label={t("admin.counters.teacherApplicationsPending")}
-            to={`${ROUTE_PATHS.adminTeachers}?tab=applications`}
-            value={formatNumber(counters.teacherApplicationsPending)}
-          />
-          <CounterCellLink
-            actionLabel={t("admin.counters.openQueue")}
-            label={t("admin.counters.deviceRequestsPending")}
-            to={`${ROUTE_PATHS.adminDeviceRequests}?status=pending`}
-            value={formatNumber(counters.deviceRequestsPending)}
-          />
-        </StatGrid>
-      ) : null}
+  const teacherSalesQuery = useQuery({
+    queryKey: ["admin-dashboard-preview", "finance-breakdown-teacher"],
+    queryFn: ({ signal }) => getFinanceBreakdown("teacher", undefined, signal),
+    enabled: enabled && capabilities.financeBreakdown,
+    staleTime: DASHBOARD_STALE_MS,
+    retry: false,
+  });
 
-      {today ? (
-        <section className="space-y-4">
-          <SectionHeader title={t("admin.today.title")} />
-          <StatGrid columns={4}>
-            <StatCard
-              label={t("admin.today.registrations")}
-              value={formatNumber(today.registrations)}
-            />
-            <StatCard
-              label={t("admin.today.ordersCreated")}
-              value={formatNumber(today.ordersCreated)}
-            />
-            <StatCard
-              label={t("admin.today.ordersApproved")}
-              value={formatNumber(today.ordersApproved)}
-            />
-            <StatCard
-              label={t("admin.today.ordersRejected")}
-              value={formatNumber(today.ordersRejected)}
-            />
-          </StatGrid>
-        </section>
-      ) : null}
-
-      {averageReviewSeconds !== undefined ? (
-        <StatGrid columns={3}>
-          <StatCard
-            label={t("admin.today.averageReview")}
-            value={
-              averageReviewSeconds !== null
-                ? formatDurationFromSeconds(averageReviewSeconds, locale)
-                : t("common.notAvailableShort")
-            }
-          />
-        </StatGrid>
-      ) : null}
-
-      <AdminShortcutsSection />
-    </Stack>
-  );
+  return {
+    financeSummary: financeSummaryQuery.data,
+    salesByTeacher: teacherSalesQuery.data?.by === "teacher" ? teacherSalesQuery.data.rows : [],
+    refetch: () => {
+      void financeSummaryQuery.refetch();
+      void teacherSalesQuery.refetch();
+    },
+  };
 }
 
-/** Editorial admin & super-admin operational dashboard with hairline counters, today strip, and quick ledger. */
+function useAdminDashboardPreviews(previewsEnabled: boolean, isSuperAdmin: boolean) {
+  const pendingAppsQuery = useQuery({
+    queryKey: ["admin-dashboard-preview", "teacher-applications"],
+    queryFn: () =>
+      listTeacherApplications(
+        { page: 1, pageSize: PREVIEW_PAGE_SIZE, search: "", filters: {} },
+        "pending",
+      ),
+    enabled: previewsEnabled,
+    staleTime: DASHBOARD_STALE_MS,
+    retry: false,
+  });
+
+  const awaitingOrdersQuery = useQuery({
+    queryKey: ["admin-dashboard-preview", "awaiting-orders"],
+    queryFn: ({ signal }) =>
+      getAdminOrders({ page: 1, pageSize: PREVIEW_PAGE_SIZE, status: "awaiting_payment" }, signal),
+    enabled: previewsEnabled,
+    staleTime: DASHBOARD_STALE_MS,
+    retry: false,
+  });
+
+  const finance = useSuperAdminFinancePreviews(previewsEnabled && isSuperAdmin);
+
+  return {
+    pendingApplications: pendingAppsQuery.data?.items ?? [],
+    awaitingOrders: awaitingOrdersQuery.data?.items ?? [],
+    financeSummary: finance.financeSummary,
+    salesByTeacher: finance.salesByTeacher,
+    refetchAll: () => {
+      void pendingAppsQuery.refetch();
+      void awaitingOrdersQuery.refetch();
+      if (isSuperAdmin) finance.refetch();
+    },
+  };
+}
+
+/** Separated Desktop and Mobile Admin & Super Admin operational dashboard. */
 export function AdminDashboardPage() {
   const { t, i18n } = useTranslation("dashboards");
+  const { user } = useAuthSnapshot();
+  const layoutMode = useLayoutMode();
   const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
+  const isSuperAdmin = user?.role === "super_admin";
   const enabled = capabilities.dashboardAdmin;
 
   const query = useQuery({
@@ -177,29 +137,51 @@ export function AdminDashboardPage() {
     refetchOnWindowFocus: true,
   });
 
+  const previews = useAdminDashboardPreviews(enabled && Boolean(query.data), isSuperAdmin);
+  const dateLabel = formatCairoDate(query.data?.serverNow ?? new Date().toISOString(), locale);
+  const handleRefresh = () => {
+    void query.refetch();
+    previews.refetchAll();
+  };
+
   return (
     <Container size="lg">
       <Stack spacing="lg">
-        <DashboardHeader
-          generatedAt={query.data?.generatedAt}
-          highlight={t("admin.heroHighlight")}
-          onRefresh={() => void query.refetch()}
-          refreshing={query.isFetching && !query.isLoading}
-          showRefresh={enabled}
-          subtitle={t("admin.subtitle")}
-          title={t("admin.title")}
-        />
-
         <DashboardStateGuard
           enabled={enabled}
           error={query.error}
           isError={query.isError}
           isLoading={query.isLoading}
-          onRetry={() => void query.refetch()}
-          unavailableActions={<AdminShortcutsSection />}
+          onRetry={handleRefresh}
+          unavailableActions={<AdminFallbackShortcuts isSuperAdmin={isSuperAdmin} />}
           unavailableMessage={t("admin.unavailable")}
         >
-          {query.data ? <AdminDashboardBody data={query.data} locale={locale} /> : null}
+          {query.data ? (
+            layoutMode === "mobile" ? (
+              <AdminHomeMobileView
+                awaitingOrders={previews.awaitingOrders}
+                data={query.data}
+                dateLabel={dateLabel}
+                financeSummary={previews.financeSummary}
+                isSuperAdmin={isSuperAdmin}
+                locale={locale}
+                pendingApplications={previews.pendingApplications}
+                salesByTeacher={previews.salesByTeacher}
+              />
+            ) : (
+              <AdminHomeDesktopView
+                awaitingOrders={previews.awaitingOrders}
+                data={query.data}
+                dateLabel={dateLabel}
+                isSuperAdmin={isSuperAdmin}
+                locale={locale}
+                onRefresh={handleRefresh}
+                pendingApplications={previews.pendingApplications}
+                refreshing={query.isFetching && !query.isLoading}
+                salesByTeacher={previews.salesByTeacher}
+              />
+            )
+          ) : null}
         </DashboardStateGuard>
       </Stack>
     </Container>

@@ -242,6 +242,41 @@
       "students": "Students",
       "deviceRequests": "Device requests",
       "academic": "Academic structure"
+    },
+    "desktop": {
+      "applicationsTitle": "Teacher approval requests",
+      "applicationsEmpty": "No pending teacher applications.",
+      "ordersTitle": "Latest orders awaiting review",
+      "ordersEmpty": "No orders awaiting review.",
+      "salesByTeacherTitle": "Sales by teacher",
+      "salesByTeacherEmpty": "No sales data available yet.",
+      "financeAction": "Finance report",
+      "ordersAction": "Orders queue",
+      "reviewAction": "Review",
+      "orderCol": "Order",
+      "studentCol": "Student",
+      "productCol": "Product",
+      "amountCol": "Amount",
+      "statusCol": "Status",
+      "statusAwaiting": "Awaiting payment",
+      "statusPending": "Pending review",
+      "studentsCount": "{{count}} students",
+      "offeringsFallback": "Teacher application"
+    },
+    "mobile": {
+      "superAdminHero": "Platform at a glance",
+      "ordersShort": "Awaiting orders",
+      "teachersShort": "Applications",
+      "devicesShort": "Device requests",
+      "oldestOrdersTitle": "Oldest orders",
+      "teacherRequestsTitle": "Teacher requests",
+      "newBadge": "New",
+      "awaitingBadge": "Pending",
+      "grossSalesLabel": "Gross sales",
+      "platformFeeLabel": "Platform fee",
+      "teachersShareLabel": "Teachers' share",
+      "financeNoteTitle": "Finance & ledger",
+      "financeNoteBody": "Open Finance to view teacher statements and ledger details."
     }
   }
 }

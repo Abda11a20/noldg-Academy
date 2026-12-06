@@ -34,5 +34,4 @@ This foundation is the frontend only for an Arabic-first tutoring platform for E
 - Verify package versions and APIs against current official documentation. Every new dependency needs a report entry: purpose, why it cannot be avoided, and maintenance status.
 - Work on a branch created from `main`; never commit to `main`, force-push, or merge. Use granular Conventional Commits and commit logical changes only when lint, type checks, and tests pass.
 - Before each commit, inspect `git status` and run a secret scan. Never commit secrets, `.env` files, build output, `node_modules`, or `referencebackend/`.
-- Run lint, lint-rule proof, type checking, unit/component tests, build, and end-to-end smoke. If a browser is available, exercise the screens and include screenshots when possible. Report only checks that actually ran, and state what could not be checked and why.
-- Keep root `CONTEXT.md` current. After writing `docs/reports/<step>-report.md`, print the same report in chat and stop.
+- Run lint, lint-rule proof, type checking, unit/component tests, build, and end-to-end smoke. Report only checks that actually ran, and state what could not be checked and why.

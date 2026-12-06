@@ -4,17 +4,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
+  Avatar,
   Badge,
   Breadcrumbs,
   Button,
-  Card,
-  CardBody,
   ConfirmDialog,
   Container,
-  DescriptionList,
+  EditorialHighlight,
   ErrorState,
   Heading,
-  Link,
+  MetricStrip,
   Skeleton,
   Stack,
   Text,
@@ -23,85 +22,64 @@ import { capabilities } from "@noldg/api/config/capabilities";
 import type { AdminStudentDetail } from "@noldg/api/contracts/account";
 import { getAdminStudent, updateAdminStudentStatus } from "@noldg/api/endpoints/admin-students";
 import { AppError } from "@noldg/api/errors";
+import { formatNumber } from "../../../shared/i18n/formatting";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { formatCairoDateTime } from "../../../shared/time/time";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
+import {
+  StudentOrdersSummaryCard,
+  StudentProfileSummaryCard,
+} from "../components/AdminStudentMobileViews";
 import { StudentDevicesCard } from "../components/StudentDevicesCard";
 
-function StudentProfileSummaryCard({
+function StudentDetailHeader({
   student,
-  locale,
+  isMobile,
+  isSuspending,
+  actionLabel,
+  pending,
+  onActionClick,
 }: {
   student: AdminStudentDetail;
-  locale: string;
+  isMobile: boolean;
+  isSuspending: boolean;
+  actionLabel: string;
+  pending: boolean;
+  onActionClick: () => void;
 }) {
   const { t } = useTranslation("adminStudents");
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("studentDetail.profileTitle")}
-          </Heading>
-          <DescriptionList
-            columns={2}
-            items={[
-              { term: t("studentDetail.phone"), description: student.phone ?? "—" },
-              { term: t("studentDetail.parentPhone"), description: student.parentPhone ?? "—" },
-              {
-                term: t("studentDetail.track"),
-                description: student.track?.name ?? t("students.noTrack"),
-              },
-              {
-                term: t("studentDetail.createdAt"),
-                description: formatCairoDateTime(student.createdAt, locale),
-              },
-              {
-                term: t("studentDetail.status"),
-                description: t(`students.statuses.${student.status}`),
-              },
-            ]}
-          />
-        </Stack>
-      </CardBody>
-    </Card>
-  );
-}
-
-function StudentOrdersSummaryCard({ student }: { student: AdminStudentDetail }) {
-  const { t } = useTranslation("adminStudents");
-  const ordersLink = `${ROUTE_PATHS.adminOrders}?q=${encodeURIComponent(student.name)}`;
-  return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Heading level={2} size="md">
-              {t("studentDetail.ordersTitle")}
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex items-center gap-3.5">
+        <Avatar initials={student.name.slice(0, 1)} label={student.name} size="lg" />
+        <Stack spacing="sm">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+              {isMobile ? student.name : <EditorialHighlight>{student.name}</EditorialHighlight>}
             </Heading>
-            <Link to={ordersLink}>{t("studentDetail.viewStudentOrders")}</Link>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge tone="neutral">
-              {t("studentDetail.ordersTotal", { count: student.orderCounts.total })}
-            </Badge>
-            <Badge tone="success">
-              {t("studentDetail.ordersCompleted", { count: student.orderCounts.completed })}
-            </Badge>
-            <Badge tone="warning">
-              {t("studentDetail.ordersPending", { count: student.orderCounts.pending })}
-            </Badge>
-            <Badge tone="danger">
-              {t("studentDetail.ordersRejected", { count: student.orderCounts.rejected })}
+            <Badge tone={isSuspending ? "success" : "danger"}>
+              {t(`students.statuses.${student.status}`)}
             </Badge>
           </div>
+          <Text className="font-latin" size="sm" tone="muted">
+            {student.phone}
+          </Text>
         </Stack>
-      </CardBody>
-    </Card>
+      </div>
+      <Button
+        loading={pending}
+        onClick={onActionClick}
+        size={isMobile ? "sm" : "md"}
+        variant={isSuspending ? "danger" : "primary"}
+      >
+        {actionLabel}
+      </Button>
+    </div>
   );
 }
 
 function StudentDetailContent({ student }: { student: AdminStudentDetail }) {
   const { t, i18n } = useTranslation("adminStudents");
+  const isMobile = useLayoutMode() === "mobile";
   const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
   const queryClient = useQueryClient();
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
@@ -126,35 +104,47 @@ function StudentDetailContent({ student }: { student: AdminStudentDetail }) {
 
   return (
     <Stack spacing="lg">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <Stack spacing="sm">
-          <div className="flex items-center gap-3">
-            <Heading level={1}>{student.name}</Heading>
-            <Badge tone={isSuspending ? "success" : "danger"}>
-              {t(`students.statuses.${student.status}`)}
-            </Badge>
-          </div>
-          <Text tone="muted">{student.phone}</Text>
-        </Stack>
-        <Button
-          loading={statusMutation.isPending}
-          onClick={() => {
-            setStatusNotice(false);
-            setStatusDialogOpen(true);
-          }}
-          variant={isSuspending ? "danger" : "primary"}
-        >
-          {actionLabel}
-        </Button>
-      </div>
+      <StudentDetailHeader
+        actionLabel={actionLabel}
+        isMobile={isMobile}
+        isSuspending={isSuspending}
+        onActionClick={() => {
+          setStatusNotice(false);
+          setStatusDialogOpen(true);
+        }}
+        pending={statusMutation.isPending}
+        student={student}
+      />
+
+      {isMobile ? (
+        <MetricStrip
+          items={[
+            {
+              id: "total",
+              value: formatNumber(student.orderCounts.total),
+              label: t("studentDetail.ordersTitle"),
+            },
+            {
+              id: "completed",
+              value: formatNumber(student.orderCounts.completed),
+              label: t("students.statuses.active"),
+            },
+            {
+              id: "devices",
+              value: formatNumber(student.devices.length),
+              label: t("students.columns.devices"),
+            },
+          ]}
+        />
+      ) : null}
 
       {statusNotice ? <Alert tone="success">{t("studentDetail.statusUpdated")}</Alert> : null}
       {statusMutation.isError ? (
         <Alert tone="danger">{t("studentDetail.statusFailed")}</Alert>
       ) : null}
 
-      <StudentProfileSummaryCard locale={locale} student={student} />
-      <StudentOrdersSummaryCard student={student} />
+      <StudentProfileSummaryCard isMobile={isMobile} locale={locale} student={student} />
+      <StudentOrdersSummaryCard isMobile={isMobile} student={student} />
       <StudentDevicesCard devices={student.devices} studentId={student.id} />
 
       <ConfirmDialog
@@ -238,10 +228,11 @@ function StudentDetailStateView({
   return <StudentDetailContent student={data} />;
 }
 
-/** Admin student detail page showing profile, status controls, orders summary, and devices. */
+/** Separated Desktop SurfacePanel and Mobile (`admin_3.html`) student detail page. */
 export function AdminStudentDetailPage() {
   const { studentId = "" } = useParams();
   const { t } = useTranslation("adminStudents");
+  const isMobile = useLayoutMode() === "mobile";
   const query = useQuery({
     queryKey: ["admin-students", "detail", studentId],
     queryFn: () => getAdminStudent(studentId),
@@ -251,13 +242,15 @@ export function AdminStudentDetailPage() {
   return (
     <Container size="lg">
       <Stack spacing="lg">
-        <Breadcrumbs
-          items={[
-            { label: t("studentDetail.breadcrumbList"), to: ROUTE_PATHS.adminStudents },
-            { label: query.data?.name ?? studentId },
-          ]}
-          label={t("studentDetail.breadcrumbList")}
-        />
+        {!isMobile ? (
+          <Breadcrumbs
+            items={[
+              { label: t("studentDetail.breadcrumbList"), to: ROUTE_PATHS.adminStudents },
+              { label: query.data?.name ?? studentId },
+            ]}
+            label={t("studentDetail.breadcrumbList")}
+          />
+        ) : null}
         <StudentDetailStateView
           data={query.data}
           error={query.error}

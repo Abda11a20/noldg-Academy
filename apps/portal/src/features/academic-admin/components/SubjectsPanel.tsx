@@ -1,6 +1,17 @@
-import { Button, DataTable, ErrorState, SearchField, Skeleton } from "@noldg/ui";
+import {
+  Badge,
+  Button,
+  DataTable,
+  EditorialRow,
+  ErrorState,
+  SearchField,
+  Skeleton,
+  SurfacePanel,
+  Text,
+} from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { SubjectFormDialog } from "./SubjectFormDialog";
 import { SubjectRowActions } from "./SubjectRowActions";
 import { SubjectConfirmationDialog } from "./SubjectConfirmationDialog";
@@ -25,12 +36,12 @@ function buildSubjectRowActions(canMutate: boolean, state: ReturnType<typeof use
   return {
     rowActions: (row: AcademicSubject) => (
       <SubjectRowActions
-        subject={row}
-        editLabel={state.t("academic.actions.edit")}
         disableLabel={state.t("academic.actions.disable")}
+        editLabel={state.t("academic.actions.edit")}
         enableLabel={state.t("academic.actions.enable")}
         onEdit={() => openSubjectDialog(state.setEditing, state.setDialogOpen, row)}
         onToggle={() => state.setConfirming(row)}
+        subject={row}
       />
     ),
   };
@@ -49,61 +60,153 @@ function SubjectDialogs({ state }: { state: ReturnType<typeof useSubjectsPanel> 
     <>
       <SubjectFormDialog
         key={state.editing?.id ?? "new-subject"}
-        open={state.dialogOpen}
-        {...(state.editing ? { subject: state.editing } : {})}
-        pending={pending}
         onOpenChange={state.setDialogOpen}
         onSave={state.save}
+        open={state.dialogOpen}
+        pending={pending}
+        {...(state.editing ? { subject: state.editing } : {})}
       />
       <SubjectConfirmationDialog
-        subject={state.confirming}
+        cancelLabel={t("academic.actions.cancel")}
         closeLabel={t("common.close")}
         confirmLabel={t("academic.actions.save")}
-        cancelLabel={t("academic.actions.cancel")}
         disableLabel={t("academic.actions.disable")}
         enableLabel={t("academic.actions.enable")}
-        onOpenChange={(open) => closeSubjectDialog(open, () => state.setConfirming(undefined))}
         onConfirm={state.confirmChange}
+        onOpenChange={(open) => closeSubjectDialog(open, () => state.setConfirming(undefined))}
+        subject={state.confirming}
       />
     </>
   );
 }
 
-/** Renders a searchable list of subjects with create, edit, and disable actions.
- * @returns Subjects list panel.
- */
+function MobileSubjectsList({
+  rows,
+  canMutate,
+  loading,
+  error,
+  state,
+}: {
+  rows: readonly AcademicSubject[];
+  canMutate: boolean;
+  loading: boolean;
+  error: React.ReactNode;
+  state: ReturnType<typeof useSubjectsPanel>;
+}) {
+  const { t } = state;
+  if (loading) return <Skeleton className="h-32" />;
+  if (error) return <>{error}</>;
+  if (rows.length === 0) {
+    return (
+      <div className="py-6">
+        <Text size="sm" tone="muted">
+          {t("academic.states.empty")}
+        </Text>
+      </div>
+    );
+  }
+  return (
+    <div>
+      {rows.map((subject) => (
+        <EditorialRow
+          key={subject.id}
+          title={subject.name}
+          trailing={
+            <div className="flex items-center gap-2">
+              <Badge size="sm" tone={subject.active ? "success" : "neutral"}>
+                {subject.active ? t("common.enabled") : t("common.disabled")}
+              </Badge>
+              {canMutate ? (
+                <Button
+                  onClick={() => openSubjectDialog(state.setEditing, state.setDialogOpen, subject)}
+                  size="sm"
+                  variant="secondary"
+                >
+                  {t("academic.actions.edit")}
+                </Button>
+              ) : null}
+            </div>
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Renders separated Desktop SurfacePanel and Mobile hairline subjects list with dialogs. */
 export function SubjectsPanel() {
   const { user } = useAuthSnapshot();
+  const isMobile = useLayoutMode() === "mobile";
   const canMutate = canMutateAcademic(user?.role);
   const state = useSubjectsPanel();
   const { t, list, subjects } = state;
   const error = state.error ? <ErrorState {...state.error} /> : undefined;
   const openCreate = () => openSubjectDialog(state.setEditing, state.setDialogOpen);
+  const rows = subjects.data?.items ?? [];
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <SearchField
-          key={list.searchKey}
-          defaultValue={list.state.search}
-          label={t("academic.filters.search")}
-          onChange={(event) => list.setSearch(event.currentTarget.value)}
-        />
-        {canMutate ? (
-          <Button onClick={openCreate}>{t("academic.actions.createSubject")}</Button>
-        ) : null}
-      </div>
-      <DataTable
-        label={t("academic.tabs.subjects")}
-        actionColumnLabel={t("academic.actions.edit")}
-        columns={state.columns}
-        rows={subjects.data?.items ?? []}
-        getRowKey={(row) => row.id}
-        loading={subjects.isLoading}
-        loadingContent={<Skeleton className="h-32" />}
-        emptyContent={<p>{t("academic.states.empty")}</p>}
-        {...(error ? { errorContent: error } : {})}
-        {...buildSubjectRowActions(canMutate, state)}
-      />
+      {isMobile ? (
+        <>
+          <div className="flex items-end gap-2.5">
+            <div className="flex-1">
+              <SearchField
+                defaultValue={list.state.search}
+                key={list.searchKey}
+                label={t("academic.filters.search")}
+                onChange={(event) => list.setSearch(event.currentTarget.value)}
+                variant="underline"
+              />
+            </div>
+            {canMutate ? (
+              <Button onClick={openCreate} size="sm">
+                {t("academic.actions.createSubject")}
+              </Button>
+            ) : null}
+          </div>
+          <MobileSubjectsList
+            canMutate={canMutate}
+            error={error}
+            loading={subjects.isLoading}
+            rows={rows}
+            state={state}
+          />
+        </>
+      ) : (
+        <>
+          <SurfacePanel>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-64 flex-1">
+                <SearchField
+                  defaultValue={list.state.search}
+                  key={list.searchKey}
+                  label={t("academic.filters.search")}
+                  onChange={(event) => list.setSearch(event.currentTarget.value)}
+                />
+              </div>
+              {canMutate ? (
+                <Button onClick={openCreate}>{t("academic.actions.createSubject")}</Button>
+              ) : null}
+            </div>
+          </SurfacePanel>
+          <SurfacePanel className="overflow-hidden" padded={false}>
+            <DataTable
+              actionColumnLabel={t("academic.actions.edit")}
+              columns={state.columns}
+              emptyContent={
+                <p className="p-6 text-foreground-muted">{t("academic.states.empty")}</p>
+              }
+              {...(error ? { errorContent: error } : {})}
+              getRowKey={(row) => row.id}
+              label={t("academic.tabs.subjects")}
+              loading={subjects.isLoading}
+              loadingContent={<Skeleton className="h-32" />}
+              rows={rows}
+              {...buildSubjectRowActions(canMutate, state)}
+            />
+          </SurfacePanel>
+        </>
+      )}
       <SubjectDialogs state={state} />
     </div>
   );

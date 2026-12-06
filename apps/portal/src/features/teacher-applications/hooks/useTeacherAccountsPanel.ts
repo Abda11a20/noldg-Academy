@@ -1,10 +1,28 @@
-import { useMemo, useState } from "react";
+import { createElement, useMemo, useState } from "react";
 import type { UserSummary } from "@noldg/api/contracts/admin";
-import type { DataColumn, ErrorStateProps } from "@noldg/ui";
+import { Badge, type DataColumn, type ErrorStateProps } from "@noldg/ui";
 import { AppError } from "@noldg/api/errors";
 import { useTranslation } from "react-i18next";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
 import { useTeacherAccountList, useUpdateTeacherStatus } from "./useTeacherAdministration";
+
+function renderTeacherNameCell(name: string) {
+  const cleaned = name.replace(/^(?:أ|د|م)\.\s*/u, "").trim() || name;
+  return createElement(
+    "div",
+    { className: "flex items-center gap-3" },
+    createElement(
+      "span",
+      {
+        "aria-hidden": "true",
+        className:
+          "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground",
+      },
+      cleaned.slice(0, 1),
+    ),
+    createElement("span", { className: "font-semibold text-foreground" }, name),
+  );
+}
 
 function accountListError(
   error: unknown,
@@ -37,13 +55,27 @@ export function useTeacherAccountsPanel(status: "active" | "suspended") {
   const [selected, setSelected] = useState<UserSummary>();
   const columns = useMemo<readonly DataColumn<UserSummary>[]>(
     () => [
-      { id: "name", header: t("teachers.fields.name"), render: (row) => row.name },
-      { id: "phone", header: t("teachers.fields.phone"), render: (row) => row.phone },
+      {
+        id: "name",
+        header: t("teachers.fields.name"),
+        render: (row) => renderTeacherNameCell(row.name),
+      },
+      {
+        id: "phone",
+        header: t("teachers.fields.phone"),
+        render: (row) => createElement("span", { className: "font-latin" }, row.phone),
+      },
       {
         id: "status",
         header: t("teachers.fields.status"),
         render: (row) =>
-          t(row.status === "active" ? "teachers.statuses.active" : "teachers.statuses.suspended"),
+          createElement(Badge, {
+            size: "sm",
+            tone: row.status === "active" ? "success" : "danger",
+            children: t(
+              row.status === "active" ? "teachers.statuses.active" : "teachers.statuses.suspended",
+            ),
+          }),
       },
     ],
     [t],

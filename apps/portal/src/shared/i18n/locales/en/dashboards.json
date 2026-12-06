@@ -113,10 +113,36 @@
   },
   "teacher": {
     "title": "Teacher dashboard",
+    "titleFallback": "Teacher dashboard",
     "heroHighlight": "Today at a glance",
     "subtitle": "Track students, sales, active lessons, assessments, and operational alerts.",
     "unavailable": "The teacher dashboard is currently unavailable on the connected server.",
     "openCoursesAction": "Open my courses",
+    "openEarningsAction": "View earnings",
+    "openQuestionsAction": "Question bank",
+    "mobile": {
+      "needsAttention": "Needs attention",
+      "yourCourses": "Your courses",
+      "allCourses": "All",
+      "studentsShort": "Enrolled students",
+      "newStudentsShort": "New students",
+      "lessonsShort": "Published lessons",
+      "alertUrgent": "Urgent",
+      "alertSoon": "Soon",
+      "alertReview": "Pending",
+      "assessmentNew": "New",
+      "lessonActive": "Active",
+      "emptyCourses": "No courses assigned yet."
+    },
+    "desktop": {
+      "earningsTitle": "Earnings summary",
+      "grossLabel": "Gross sales",
+      "coursesTitle": "Your courses",
+      "statusAvailable": "Available",
+      "statusEnding": "Ending soon",
+      "statusUpcoming": "Upcoming",
+      "statusEnded": "Ended"
+    },
     "filters": {
       "courseLabel": "Course",
       "allCourses": "All courses",

@@ -1,18 +1,17 @@
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Container, Link, Stack } from "@noldg/ui";
+import { Heading, Link } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
-import type { TeacherDashboardPeriod } from "@noldg/api/contracts/dashboards";
+import type { TeacherDashboard, TeacherDashboardPeriod } from "@noldg/api/contracts/dashboards";
 import { getTeacherDashboard } from "@noldg/api/endpoints/dashboards";
+import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { DASHBOARD_QUERY_KEYS } from "../../../shared/dashboards/dashboard-query-keys";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { DashboardHeader, DashboardStateGuard } from "../components/DashboardHeader";
-import {
-  TeacherDashboardFilters,
-  TeacherStatsSection,
-} from "../components/TeacherDashboardHeaderControls";
-import { TeacherDashboardWidgets } from "../components/TeacherDashboardWidgets";
+import { useLayoutMode, type LayoutMode } from "../../../shared/platform/useLayoutMode";
+import { DashboardStateGuard } from "../components/DashboardHeader";
+import { TeacherHomeDesktopView } from "../components/TeacherHomeDesktopView";
+import { TeacherHomeMobileView } from "../components/TeacherHomeMobileView";
 
 const DASHBOARD_STALE_MS = 30_000;
 
@@ -21,13 +20,80 @@ function readPeriod(raw: string | null): TeacherDashboardPeriod {
   return "7d";
 }
 
-/** Teacher landing dashboard with URL-synced course/period filters and server metrics only. */
+function formatTodayCairo(iso: string | undefined, locale: "ar-EG" | "en-EG"): string {
+  const date = iso ? new Date(iso) : new Date();
+  const safe = Number.isNaN(date.getTime()) ? new Date() : date;
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Africa/Cairo",
+  }).format(safe);
+}
+
+function TeacherHomeContent({
+  data,
+  layoutMode,
+  headingText,
+  courseId,
+  period,
+  locale,
+  refreshing,
+  onCourseChange,
+  onPeriodChange,
+  onRefresh,
+}: {
+  data: TeacherDashboard | undefined;
+  layoutMode: LayoutMode;
+  headingText: string;
+  courseId: string;
+  period: TeacherDashboardPeriod;
+  locale: "ar-EG" | "en-EG";
+  refreshing: boolean;
+  onCourseChange: (next: string | null) => void;
+  onPeriodChange: (next: TeacherDashboardPeriod) => void;
+  onRefresh: () => void;
+}) {
+  if (!data) return <Heading level={1}>{headingText}</Heading>;
+  const dateLabel = formatTodayCairo(data.serverNow, locale);
+  if (layoutMode === "mobile") {
+    return (
+      <TeacherHomeMobileView
+        data={data}
+        dateLabel={dateLabel}
+        headingText={headingText}
+        locale={locale}
+        onPeriodChange={onPeriodChange}
+        period={period}
+      />
+    );
+  }
+  return (
+    <TeacherHomeDesktopView
+      courseId={courseId}
+      data={data}
+      dateLabel={dateLabel}
+      headingText={headingText}
+      locale={locale}
+      onCourseChange={onCourseChange}
+      onPeriodChange={onPeriodChange}
+      onRefresh={onRefresh}
+      period={period}
+      refreshing={refreshing}
+    />
+  );
+}
+
+/** Dispatches cleanly between the separated Desktop and Mobile/APK teacher dashboards with URL-synced filters. */
 export function TeacherDashboardPage() {
-  const { t } = useTranslation("dashboards");
+  const { t, i18n } = useTranslation("dashboards");
+  const { user } = useAuthSnapshot();
+  const layoutMode = useLayoutMode();
   const [searchParams, setSearchParams] = useSearchParams();
   const courseId = searchParams.get("courseId") ?? "";
   const period = readPeriod(searchParams.get("period"));
   const enabled = capabilities.dashboardTeacher;
+  const locale: "ar-EG" | "en-EG" = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
 
   const query = useQuery({
     queryKey: DASHBOARD_QUERY_KEYS.teacher(courseId || undefined, period),
@@ -47,48 +113,40 @@ export function TeacherDashboardPage() {
     setSearchParams(next, { replace: true });
   };
 
-  return (
-    <Container size="lg">
-      <Stack spacing="lg">
-        <DashboardHeader
-          generatedAt={query.data?.generatedAt}
-          highlight={t("teacher.heroHighlight")}
-          onRefresh={() => void query.refetch()}
-          refreshing={query.isFetching && !query.isLoading}
-          showRefresh={enabled}
-          subtitle={t("teacher.subtitle")}
-          title={t("teacher.title")}
-        />
+  const displayName = user?.name?.trim() ?? "";
+  const headingText = displayName
+    ? t("teacher.title", { name: displayName })
+    : t("teacher.titleFallback");
 
-        <DashboardStateGuard
-          enabled={enabled}
-          error={query.error}
-          isError={query.isError}
-          isLoading={query.isLoading}
-          onRetry={() => void query.refetch()}
-          unavailableActions={
-            <div className="flex flex-wrap gap-4">
-              <Link to={ROUTE_PATHS.teacherCourses}>{t("teacher.openCoursesAction")}</Link>
-              <Link to={ROUTE_PATHS.teacherQuestions}>{t("common.viewAll")}</Link>
-            </div>
-          }
-          unavailableMessage={t("teacher.unavailable")}
-        >
-          {query.data ? (
-            <Stack spacing="lg">
-              <TeacherDashboardFilters
-                courseId={courseId}
-                courses={query.data.courses}
-                onCourseChange={(next) => updateParams({ courseId: next })}
-                onPeriodChange={(next) => updateParams({ period: next === "7d" ? null : next })}
-                period={period}
-              />
-              {query.data.stats ? <TeacherStatsSection stats={query.data.stats} /> : null}
-              <TeacherDashboardWidgets data={query.data} />
-            </Stack>
-          ) : null}
-        </DashboardStateGuard>
-      </Stack>
-    </Container>
+  return (
+    <div className="mx-auto w-full max-w-6xl">
+      <DashboardStateGuard
+        enabled={enabled}
+        error={query.error}
+        isError={query.isError}
+        isLoading={query.isLoading}
+        onRetry={() => void query.refetch()}
+        unavailableActions={
+          <div className="flex flex-wrap gap-4">
+            <Link to={ROUTE_PATHS.teacherCourses}>{t("teacher.openCoursesAction")}</Link>
+            <Link to={ROUTE_PATHS.teacherQuestions}>{t("common.viewAll")}</Link>
+          </div>
+        }
+        unavailableMessage={t("teacher.unavailable")}
+      >
+        <TeacherHomeContent
+          courseId={courseId}
+          data={query.data}
+          headingText={headingText}
+          layoutMode={layoutMode}
+          locale={locale}
+          onCourseChange={(next) => updateParams({ courseId: next })}
+          onPeriodChange={(next) => updateParams({ period: next === "7d" ? null : next })}
+          onRefresh={() => void query.refetch()}
+          period={period}
+          refreshing={query.isFetching && !query.isLoading}
+        />
+      </DashboardStateGuard>
+    </div>
   );
 }

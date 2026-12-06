@@ -112,11 +112,37 @@
     }
   },
   "teacher": {
-    "title": "لوحة المعلم",
+    "title": "أهلاً، أ. {{name}}",
+    "titleFallback": "لوحة المعلم",
     "heroHighlight": "ده اللي حصل النهارده",
     "subtitle": "متابعة الطلاب والمبيعات والحصص والتقييمات والتنبيهات.",
     "unavailable": "لوحة تحكم المعلم غير متاحة حاليًا على الخادم المتصل.",
     "openCoursesAction": "فتح كورساتي",
+    "openEarningsAction": "عرض الأرباح",
+    "openQuestionsAction": "بنك الأسئلة",
+    "mobile": {
+      "needsAttention": "محتاج تعمله",
+      "yourCourses": "كورساتك",
+      "allCourses": "الكل",
+      "studentsShort": "طالب مشترك",
+      "newStudentsShort": "طالب جديد",
+      "lessonsShort": "درس منشور",
+      "alertUrgent": "عاجل",
+      "alertSoon": "قريبًا",
+      "alertReview": "مراجعة",
+      "assessmentNew": "جديد",
+      "lessonActive": "متاح",
+      "emptyCourses": "لسه مفيش كورسات مسجلة ليك."
+    },
+    "desktop": {
+      "earningsTitle": "ملخص الأرباح",
+      "grossLabel": "إجمالي المبيعات",
+      "coursesTitle": "كورساتك",
+      "statusAvailable": "متاح الآن",
+      "statusEnding": "ينتهي قريبًا",
+      "statusUpcoming": "قريبًا",
+      "statusEnded": "منتهي"
+    },
     "filters": {
       "courseLabel": "الكورس",
       "allCourses": "كل الكورسات",

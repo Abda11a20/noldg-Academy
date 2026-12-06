@@ -12,6 +12,9 @@
   },
   "list": {
     "title": "تقييماتي",
+    "mobileTitle": "الاختبارات",
+    "cairoNoteTitle": "الأوقات بتوقيت القاهرة",
+    "cairoNoteBody": "الساعة اللي بتشوفها هنا من ساعة السيرفر، مش من موبايلك.",
     "tabsLabel": "حالة التقييم",
     "tableLabel": "قائمة التقييمات",
     "searchLabel": "ابحث في التقييمات",
@@ -212,6 +215,11 @@
   },
   "resultsList": {
     "title": "نتائجي",
+    "recentHeading": "آخر النتائج",
+    "summaryExams": "تقييم",
+    "summaryAverage": "المتوسط",
+    "summaryBest": "أحسن نتيجة",
+    "notAvailableShort": "—",
     "tableLabel": "المحاولات المسلمة والدرجات",
     "searchLabel": "ابحث في النتائج",
     "searchPlaceholder": "ابحث باسم التقييم أو الكورس",

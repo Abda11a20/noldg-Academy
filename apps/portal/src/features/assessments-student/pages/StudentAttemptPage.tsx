@@ -3,12 +3,11 @@ import { useBlocker, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
   Button,
-  Card,
-  CardBody,
   ErrorState,
   Heading,
   QuestionPalette,
   Skeleton,
+  SurfacePanel,
   type QuestionPaletteItem,
 } from "@noldg/ui";
 import { AppError } from "@noldg/api/errors";
@@ -160,25 +159,25 @@ export function StudentAttemptPage() {
         />
 
         <aside className="hidden md:block">
-          <Card>
-            <CardBody className="flex flex-col gap-4">
-              <Heading level={2}>{t("attempt.paletteLabel")}</Heading>
-              <QuestionPalette
-                itemLabel={paletteItemLabel}
-                items={paletteItems}
-                label={t("attempt.paletteLabel")}
-                onSelect={session.setCurrentIndex}
-              />
-              <Button
-                disabled={session.phase === "submitting"}
-                loading={session.phase === "submitting"}
-                onClick={() => setSubmitOpen(true)}
-                variant="primary"
-              >
-                {session.phase === "submitting" ? t("attempt.submitting") : t("attempt.submit")}
-              </Button>
-            </CardBody>
-          </Card>
+          <SurfacePanel className="flex flex-col gap-4">
+            <Heading level={2} size="md">
+              {t("attempt.paletteLabel")}
+            </Heading>
+            <QuestionPalette
+              itemLabel={paletteItemLabel}
+              items={paletteItems}
+              label={t("attempt.paletteLabel")}
+              onSelect={session.setCurrentIndex}
+            />
+            <Button
+              disabled={session.phase === "submitting"}
+              loading={session.phase === "submitting"}
+              onClick={() => setSubmitOpen(true)}
+              variant="primary"
+            >
+              {session.phase === "submitting" ? t("attempt.submitting") : t("attempt.submit")}
+            </Button>
+          </SurfacePanel>
         </aside>
       </div>
 

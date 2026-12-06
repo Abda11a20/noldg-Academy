@@ -1,6 +1,21 @@
 {
   "title": "Account settings",
   "subtitle": "Manage your profile information, password security, and registered devices.",
+  "hub": {
+    "sectionTitle": "Account",
+    "backToHub": "Account",
+    "profileTitle": "Profile & study track",
+    "profileSubtitle": "Update your name, phone, or school track",
+    "securityTitle": "Security & password",
+    "securitySubtitle": "Change your account password",
+    "devicesTitle": "Registered device",
+    "devicesSubtitle": "Review your device or request a change",
+    "themeTitle": "Appearance",
+    "themeSubtitle": "Green / Sky · tap to switch",
+    "languageTitle": "Language",
+    "languageSubtitle": "العربية · Switch between English and Arabic",
+    "logout": "Sign out"
+  },
   "tabsLabel": "Account sections",
   "tabs": {
     "profile": "Profile",

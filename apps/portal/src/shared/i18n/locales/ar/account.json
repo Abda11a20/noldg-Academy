@@ -1,6 +1,21 @@
 {
   "title": "إعدادات الحساب",
   "subtitle": "إدارة بيانات ملفك الشخصي وكلمة المرور والأجهزة المسجلة.",
+  "hub": {
+    "sectionTitle": "الحساب",
+    "backToHub": "الحساب",
+    "profileTitle": "تعديل البيانات والمرحلة",
+    "profileSubtitle": "الاسم، الهاتف، أو تغيير الصف الدراسي",
+    "securityTitle": "الأمان وكلمة المرور",
+    "securitySubtitle": "تحديث كلمة المرور الخاصة بك",
+    "devicesTitle": "الجهاز المسجّل",
+    "devicesSubtitle": "مراجعة الجهاز أو طلب تغيير الجهاز",
+    "themeTitle": "المظهر",
+    "themeSubtitle": "أخضر / سماوي · اضغط للتبديل",
+    "languageTitle": "اللغة",
+    "languageSubtitle": "English · تبديل بين العربية والإنجليزية",
+    "logout": "تسجيل الخروج"
+  },
   "tabsLabel": "أقسام الحساب",
   "tabs": {
     "profile": "الملف الشخصي",

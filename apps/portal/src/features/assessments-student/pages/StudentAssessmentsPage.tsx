@@ -1,15 +1,17 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Heading, Tabs, type TabItem } from "@noldg/ui";
+import { Alert, EditorialHighlight, Heading, SurfacePanel, Tabs, type TabItem } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type {
   StudentAssessmentAvailability,
   StudentAssessmentListQuery,
 } from "@noldg/api/contracts/attempts";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { STUDENT_ASSESSMENT_FILTER_TYPES, STUDENT_ASSESSMENT_TABS } from "../constants";
 import { useStudentAssessments } from "../hooks/useStudentAssessmentQueries";
 import { StudentAssessmentsFilters } from "../components/StudentAssessmentsFilters";
+import { StudentAssessmentsMobileView } from "../components/StudentAssessmentsMobileView";
 import { StudentAssessmentsTable } from "../components/StudentAssessmentsTable";
 import {
   buildCourseFilterOptions,
@@ -24,9 +26,10 @@ function resolveType(value: string | undefined): "exam" | "homework" | undefined
   return STUDENT_ASSESSMENT_FILTER_TYPES.find((item) => item === value);
 }
 
-/** Displays the student's URL-driven assessments list across server availability tabs. */
+/** Displays the student's URL-driven assessments list across separated Mobile and Desktop views. */
 export function StudentAssessmentsPage() {
   const { t } = useTranslation("studentAssessments");
+  const layoutMode = useLayoutMode();
   const list = useListUrlState();
   const status = resolveStatus(list.state.filters.status);
   const type = resolveType(list.state.filters.type);
@@ -85,8 +88,22 @@ export function StudentAssessmentsPage() {
     );
   }
 
+  if (layoutMode === "mobile") {
+    return (
+      <StudentAssessmentsMobileView
+        data={result.data}
+        error={result.error}
+        isError={result.isError}
+        isPending={result.isPending}
+        onRetry={() => void result.refetch()}
+        onStatusChange={(nextTab) => updateFilter("status", nextTab)}
+        status={status}
+      />
+    );
+  }
+
   const content = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <StudentAssessmentsFilters
         courseLabel={t("list.courseFilterLabel")}
         courseOptions={courseOptions}
@@ -124,14 +141,18 @@ export function StudentAssessmentsPage() {
   }));
 
   return (
-    <section className="flex flex-col gap-5">
-      <Heading level={1}>{t("list.title")}</Heading>
-      <Tabs
-        items={tabs}
-        label={t("list.tabsLabel")}
-        onValueChange={(nextTab) => updateFilter("status", nextTab)}
-        value={status}
-      />
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <Heading className="text-3xl" level={1} size="xl">
+        <EditorialHighlight>{t("list.title")}</EditorialHighlight>
+      </Heading>
+      <SurfacePanel>
+        <Tabs
+          items={tabs}
+          label={t("list.tabsLabel")}
+          onValueChange={(nextTab) => updateFilter("status", nextTab)}
+          value={status}
+        />
+      </SurfacePanel>
     </section>
   );
 }

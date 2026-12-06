@@ -1,8 +1,22 @@
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Avatar, Container, Heading, Icon, Link, Stack, Tabs, Text, type TabItem } from "@noldg/ui";
+import {
+  Avatar,
+  Container,
+  EditorialHighlight,
+  Heading,
+  Icon,
+  Link,
+  Stack,
+  SurfacePanel,
+  Tabs,
+  Text,
+  type TabItem,
+} from "@noldg/ui";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
+import { AccountMobileHub } from "../components/AccountMobileHub";
 import { DevicesTab } from "../components/DevicesTab";
 import { ProfileTab } from "../components/ProfileTab";
 import { SecurityTab } from "../components/SecurityTab";
@@ -10,36 +24,53 @@ import { SecurityTab } from "../components/SecurityTab";
 function StudentAccountShortcuts() {
   const { t } = useTranslation("common");
   return (
-    <nav
-      aria-label={t("navigation.account")}
-      className="divide-y divide-border border-y border-border-strong"
-    >
-      <Link
-        className="flex items-center justify-between gap-3 py-3.5 font-medium text-foreground no-underline hover:text-link"
-        to={ROUTE_PATHS.studentResults}
-      >
-        <span>{t("navigation.studentResults")}</span>
-        <Icon color="muted" name="chevronEnd" size="sm" />
-      </Link>
-      <Link
-        className="flex items-center justify-between gap-3 py-3.5 font-medium text-foreground no-underline hover:text-link"
-        to={ROUTE_PATHS.studentPurchases}
-      >
-        <span>{t("navigation.studentPurchases")}</span>
-        <Icon color="muted" name="chevronEnd" size="sm" />
-      </Link>
-    </nav>
+    <SurfacePanel className="overflow-hidden" padded={false}>
+      <nav aria-label={t("navigation.account")} className="divide-y divide-border">
+        <Link
+          className="flex items-center justify-between gap-3 px-5 py-3.5 font-medium text-foreground no-underline hover:bg-surface-muted/60"
+          to={ROUTE_PATHS.studentResults}
+        >
+          <span>{t("navigation.studentResults")}</span>
+          <Icon color="muted" direction="auto" name="chevronEnd" size="sm" />
+        </Link>
+        <Link
+          className="flex items-center justify-between gap-3 px-5 py-3.5 font-medium text-foreground no-underline hover:bg-surface-muted/60"
+          to={ROUTE_PATHS.studentPurchases}
+        >
+          <span>{t("navigation.studentPurchases")}</span>
+          <Icon color="muted" direction="auto" name="chevronEnd" size="sm" />
+        </Link>
+      </nav>
+    </SurfacePanel>
   );
 }
 
-/** Editorial cross-role account hub with identity header, student quick links, and Profile/Security/Devices tabs. */
+/** Cross-role account hub with dedicated Mobile Student Hub and elevated Desktop SurfacePanel tabs. */
 export function AccountPage() {
   const { t } = useTranslation("account");
   const { user } = useAuthSnapshot();
+  const layoutMode = useLayoutMode();
   const [searchParams, setSearchParams] = useSearchParams();
   if (!user) return null;
 
   const isStudent = user.role === "student";
+  const rawTab = searchParams.get("tab");
+
+  if (layoutMode === "mobile" && isStudent) {
+    return (
+      <AccountMobileHub
+        onOpenSection={(nextSection) => {
+          const next = new URLSearchParams(searchParams);
+          if (nextSection) next.set("tab", nextSection);
+          else next.delete("tab");
+          setSearchParams(next, { replace: true });
+        }}
+        requestedTab={rawTab}
+        user={user}
+      />
+    );
+  }
+
   const tabItems: TabItem[] = [
     {
       value: "profile",
@@ -50,7 +81,7 @@ export function AccountPage() {
     ...(isStudent ? [{ value: "devices", label: t("tabs.devices"), content: <DevicesTab /> }] : []),
   ];
 
-  const requestedTab = searchParams.get("tab") ?? "profile";
+  const requestedTab = rawTab ?? "profile";
   const activeTab = tabItems.some((item) => item.value === requestedTab) ? requestedTab : "profile";
 
   const handleTabChange = (nextTab: string) => {
@@ -63,29 +94,33 @@ export function AccountPage() {
   return (
     <Container size="md">
       <Stack spacing="lg">
-        <header className="flex flex-wrap items-center gap-4 border-b border-border-strong pb-5">
-          <Avatar
-            initials={user.name.slice(0, 1)}
-            label={user.name}
-            size="lg"
-            {...(user.avatarUrl ? { remoteSrc: user.avatarUrl } : {})}
-          />
-          <div className="min-w-0 flex-1 space-y-1">
-            <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
-              {t("title")}
-            </Heading>
-            <Text size="sm" tone="muted">
-              {t("subtitle")}
-            </Text>
-          </div>
-        </header>
+        <SurfacePanel>
+          <header className="flex flex-wrap items-center gap-4">
+            <Avatar
+              initials={user.name.slice(0, 1)}
+              label={user.name}
+              size="lg"
+              {...(user.avatarUrl ? { remoteSrc: user.avatarUrl } : {})}
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <Heading className="text-3xl" level={1} size="xl">
+                <EditorialHighlight>{t("title")}</EditorialHighlight>
+              </Heading>
+              <Text size="sm" tone="muted">
+                {t("subtitle")}
+              </Text>
+            </div>
+          </header>
+        </SurfacePanel>
         {isStudent ? <StudentAccountShortcuts /> : null}
-        <Tabs
-          items={tabItems}
-          label={t("tabsLabel")}
-          onValueChange={handleTabChange}
-          value={activeTab}
-        />
+        <SurfacePanel>
+          <Tabs
+            items={tabItems}
+            label={t("tabsLabel")}
+            onValueChange={handleTabChange}
+            value={activeTab}
+          />
+        </SurfacePanel>
       </Stack>
     </Container>
   );

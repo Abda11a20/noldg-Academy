@@ -1,12 +1,14 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Heading } from "@noldg/ui";
+import { Alert, EditorialHighlight, Heading, SurfacePanel } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { MyAttemptListQuery, StudentAssessmentType } from "@noldg/api/contracts/attempts";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { STUDENT_RESULT_FILTER_TYPES } from "../constants";
 import { useMyAttempts } from "../hooks/useStudentAssessmentQueries";
 import { StudentAssessmentsFilters } from "../components/StudentAssessmentsFilters";
+import { StudentResultsMobileView } from "../components/StudentResultsMobileView";
 import { StudentResultsTable } from "../components/StudentResultsTable";
 import {
   buildCourseFilterOptions,
@@ -17,9 +19,10 @@ function resolveType(value: string | undefined): StudentAssessmentType | undefin
   return STUDENT_RESULT_FILTER_TYPES.find((item) => item === value);
 }
 
-/** Renders the student's URL-filtered history of submitted attempts and visible server scores. */
+/** Renders the student's URL-filtered history of submitted attempts across Mobile and Desktop views. */
 export function StudentResultsPage() {
   const { t } = useTranslation("studentAssessments");
+  const layoutMode = useLayoutMode();
   const list = useListUrlState();
   const type = resolveType(list.state.filters.type);
   const courseId = list.state.filters.courseId || undefined;
@@ -73,36 +76,52 @@ export function StudentResultsPage() {
     );
   }
 
-  return (
-    <section className="flex flex-col gap-5">
-      <Heading level={1}>{t("resultsList.title")}</Heading>
-      <StudentAssessmentsFilters
-        courseLabel={t("resultsList.courseFilterLabel")}
-        courseOptions={courseOptions}
-        coursePlaceholder={t("resultsList.allCourses")}
-        {...(courseId ? { courseValue: courseId } : {})}
-        onCourseChange={(value) => updateFilter("courseId", value)}
-        onSearchChange={list.setSearch}
-        onTypeChange={(value) => updateFilter("type", value)}
-        search={list.state.search}
-        searchLabel={t("resultsList.searchLabel")}
-        searchPlaceholder={t("resultsList.searchPlaceholder")}
-        typeLabel={t("resultsList.typeFilterLabel")}
-        typeOptions={typeOptions}
-        typePlaceholder={t("resultsList.allTypes")}
-        {...(type ? { typeValue: type } : {})}
-      />
-      <StudentResultsTable
+  if (layoutMode === "mobile") {
+    return (
+      <StudentResultsMobileView
         data={result.data}
         error={result.error}
         isError={result.isError}
         isPending={result.isPending}
-        onPageChange={list.setPage}
-        onPageSizeChange={list.setPageSize}
         onRetry={() => void result.refetch()}
-        page={query.page}
-        pageSize={query.pageSize}
       />
+    );
+  }
+
+  return (
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <Heading className="text-3xl" level={1} size="xl">
+        <EditorialHighlight>{t("resultsList.title")}</EditorialHighlight>
+      </Heading>
+      <SurfacePanel className="space-y-5">
+        <StudentAssessmentsFilters
+          courseLabel={t("resultsList.courseFilterLabel")}
+          courseOptions={courseOptions}
+          coursePlaceholder={t("resultsList.allCourses")}
+          {...(courseId ? { courseValue: courseId } : {})}
+          onCourseChange={(value) => updateFilter("courseId", value)}
+          onSearchChange={list.setSearch}
+          onTypeChange={(value) => updateFilter("type", value)}
+          search={list.state.search}
+          searchLabel={t("resultsList.searchLabel")}
+          searchPlaceholder={t("resultsList.searchPlaceholder")}
+          typeLabel={t("resultsList.typeFilterLabel")}
+          typeOptions={typeOptions}
+          typePlaceholder={t("resultsList.allTypes")}
+          {...(type ? { typeValue: type } : {})}
+        />
+        <StudentResultsTable
+          data={result.data}
+          error={result.error}
+          isError={result.isError}
+          isPending={result.isPending}
+          onPageChange={list.setPage}
+          onPageSizeChange={list.setPageSize}
+          onRetry={() => void result.refetch()}
+          page={query.page}
+          pageSize={query.pageSize}
+        />
+      </SurfacePanel>
     </section>
   );
 }

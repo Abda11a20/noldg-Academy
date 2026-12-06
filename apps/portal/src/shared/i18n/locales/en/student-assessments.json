@@ -12,6 +12,9 @@
   },
   "list": {
     "title": "My assessments",
+    "mobileTitle": "Assessments",
+    "cairoNoteTitle": "Cairo server time",
+    "cairoNoteBody": "All schedules and countdowns follow Cairo server time rather than your device clock.",
     "tabsLabel": "Assessment status",
     "tableLabel": "Assessments list",
     "searchLabel": "Search assessments",
@@ -212,6 +215,11 @@
   },
   "resultsList": {
     "title": "My results",
+    "recentHeading": "Recent results",
+    "summaryExams": "Attempts",
+    "summaryAverage": "Average",
+    "summaryBest": "Best score",
+    "notAvailableShort": "—",
     "tableLabel": "Submitted attempts and scores",
     "searchLabel": "Search results",
     "searchPlaceholder": "Search by assessment or course",

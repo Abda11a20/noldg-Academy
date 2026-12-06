@@ -1,14 +1,26 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Alert, Button, ErrorState, Heading, Skeleton, StatCard, StatGrid } from "@noldg/ui";
+import {
+  Alert,
+  Button,
+  EditorialHighlight,
+  ErrorState,
+  Heading,
+  Skeleton,
+  StatCard,
+  StatGrid,
+  SurfacePanel,
+} from "@noldg/ui";
 import type { StudentAttemptDetail } from "@noldg/api/contracts/attempts";
 import { AppError } from "@noldg/api/errors";
 import { isForbiddenError } from "../../../shared/errors/isForbiddenError";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import { useStudentAttemptResult } from "../hooks/useStudentAssessmentQueries";
 import { getStudentAttemptPath } from "../routes";
+import { AttemptResultMobileView } from "../components/AttemptResultMobileView";
 import { AttemptReviewList } from "../components/AttemptReviewList";
 import { getCairoLocale } from "../components/assessment-display-helpers";
 
@@ -108,16 +120,19 @@ function ResultVisibilityPanel({
     );
   }
   return detail.review && detail.review.length > 0 ? (
-    <AttemptReviewList review={detail.review} />
+    <SurfacePanel>
+      <AttemptReviewList review={detail.review} />
+    </SurfacePanel>
   ) : null;
 }
 
-/** Displays server-released attempt score and review, or a Cairo-time availability message when hidden. */
+/** Displays separated Mobile and Desktop attempt score and review pages. */
 export function StudentAttemptResultPage() {
   const { attemptId = "" } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation("studentAssessments");
+  const layoutMode = useLayoutMode();
   const query = useStudentAttemptResult(attemptId);
   const finalizeNotice = extractFinalizeNotice(location.state);
   const locale = getCairoLocale(i18n.language);
@@ -133,23 +148,37 @@ export function StudentAttemptResultPage() {
     return <ResultErrorState error={query.error} onRetry={() => void query.refetch()} />;
   }
 
+  if (layoutMode === "mobile") {
+    return (
+      <AttemptResultMobileView
+        detail={query.data}
+        finalizeNotice={finalizeNotice ? t(`result.notices.${finalizeNotice}`) : null}
+        locale={locale}
+      />
+    );
+  }
+
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level={1}>{query.data.assessmentTitle}</Heading>
+    <section className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <Heading className="text-3xl" level={1} size="xl">
+          <EditorialHighlight>{query.data.assessmentTitle}</EditorialHighlight>
+        </Heading>
         <div className="flex flex-wrap gap-2">
-          <Button to={ROUTE_PATHS.studentAssessments} variant="secondary">
+          <Button size="sm" to={ROUTE_PATHS.studentAssessments} variant="secondary">
             {t("result.backToAssessments")}
           </Button>
-          <Button to={ROUTE_PATHS.studentResults} variant="ghost">
+          <Button size="sm" to={ROUTE_PATHS.studentResults} variant="ghost">
             {t("result.viewAllResults")}
           </Button>
         </div>
-      </div>
+      </header>
 
       {finalizeNotice ? <Alert tone="info">{t(`result.notices.${finalizeNotice}`)}</Alert> : null}
 
-      <ResultSummaryCards detail={query.data} locale={locale} />
+      <SurfacePanel>
+        <ResultSummaryCards detail={query.data} locale={locale} />
+      </SurfacePanel>
       <ResultVisibilityPanel detail={query.data} locale={locale} />
     </section>
   );

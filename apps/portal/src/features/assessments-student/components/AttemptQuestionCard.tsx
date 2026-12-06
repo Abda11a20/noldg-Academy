@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Button, Heading, Image, RadioGroup, Text } from "@noldg/ui";
+import { Button, Heading, Image, RadioGroup, StickyBottomBar, SurfacePanel, Text } from "@noldg/ui";
 import type { AttemptQuestion } from "@noldg/api/contracts/attempts";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 
 export interface AttemptQuestionCardProps {
   question: AttemptQuestion;
@@ -16,7 +17,62 @@ export interface AttemptQuestionCardProps {
   onOpenSubmit: () => void;
 }
 
-/** Renders one editorial attempt question on warm paper with bordered option rows and deterrents. */
+function AttemptNavControls({
+  isFirst,
+  isLast,
+  disabled,
+  mobile,
+  onPrevious,
+  onNext,
+  onOpenSubmit,
+}: {
+  isFirst: boolean;
+  isLast: boolean;
+  disabled: boolean;
+  mobile: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+  onOpenSubmit: () => void;
+}) {
+  const { t } = useTranslation("studentAssessments");
+  const buttons = (
+    <div
+      className={
+        mobile
+          ? "flex gap-2.5"
+          : "flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
+      }
+    >
+      <Button
+        className={mobile ? "flex-1" : ""}
+        disabled={isFirst}
+        onClick={onPrevious}
+        size="lg"
+        variant="secondary"
+      >
+        {t("attempt.previous")}
+      </Button>
+      {isLast ? (
+        <Button
+          className={mobile ? "flex-[2]" : ""}
+          disabled={disabled}
+          onClick={onOpenSubmit}
+          size="lg"
+          variant="primary"
+        >
+          {t("attempt.submit")}
+        </Button>
+      ) : (
+        <Button className={mobile ? "flex-[2]" : ""} onClick={onNext} size="lg" variant="primary">
+          {t("attempt.next")}
+        </Button>
+      )}
+    </div>
+  );
+  return mobile ? <StickyBottomBar>{buttons}</StickyBottomBar> : buttons;
+}
+
+/** Renders separated Mobile (editorial + sticky bottom bar) and Desktop (`SurfacePanel`) attempt question cards. */
 export function AttemptQuestionCard({
   question,
   questionIndex,
@@ -31,6 +87,7 @@ export function AttemptQuestionCard({
   onOpenSubmit,
 }: AttemptQuestionCardProps) {
   const { t } = useTranslation("studentAssessments");
+  const isMobile = useLayoutMode() === "mobile";
   const isFirst = questionIndex <= 0;
   const isLast = questionIndex >= totalQuestions - 1;
   const options = question.options.map((option, index) => ({
@@ -41,8 +98,8 @@ export function AttemptQuestionCard({
     option.imageUrl ? [{ index, imageUrl: option.imageUrl }] : [],
   );
 
-  return (
-    <section className="flex flex-col gap-6 pt-2">
+  const inner = (
+    <section className={`flex flex-col gap-6 ${isMobile ? "pb-24 pt-1" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading className="text-base font-medium text-foreground-muted" level={2} size="sm">
           {t("attempt.questionProgress", { current: questionIndex + 1, total: totalQuestions })}
@@ -90,20 +147,17 @@ export function AttemptQuestionCard({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-strong pt-5">
-        <Button disabled={isFirst} onClick={onPrevious} size="lg" variant="secondary">
-          {t("attempt.previous")}
-        </Button>
-        {isLast ? (
-          <Button disabled={disabled} onClick={onOpenSubmit} size="lg" variant="primary">
-            {t("attempt.submit")}
-          </Button>
-        ) : (
-          <Button onClick={onNext} size="lg" variant="primary">
-            {t("attempt.next")}
-          </Button>
-        )}
-      </div>
+      <AttemptNavControls
+        disabled={disabled}
+        isFirst={isFirst}
+        isLast={isLast}
+        mobile={isMobile}
+        onNext={onNext}
+        onOpenSubmit={onOpenSubmit}
+        onPrevious={onPrevious}
+      />
     </section>
   );
+
+  return isMobile ? inner : <SurfacePanel>{inner}</SurfacePanel>;
 }

@@ -1,9 +1,18 @@
 import { useTranslation } from "react-i18next";
 import type { UseFormReturn } from "react-hook-form";
-import { Alert, Breadcrumbs, Heading } from "@noldg/ui";
+import {
+  Alert,
+  Breadcrumbs,
+  Container,
+  EditorialHighlight,
+  Heading,
+  SectionHeader,
+  SurfacePanel,
+} from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { CatalogLesson } from "@noldg/api/contracts/catalog";
 import { ROUTE_PATHS, getTeacherCoursePath } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { DEFAULT_UPLOAD_LIMITS } from "../constants";
 import type { AttachmentUpload } from "../hooks/useAttachmentUploads";
 import type { VideoUploadState } from "../hooks/useVideoUpload";
@@ -64,74 +73,116 @@ export interface LessonEditorContentProps {
   onPublish: () => void;
 }
 
-/** Renders the composed lesson editor sections from state and callbacks. @param props Editor state and user events. */
+function EditorSectionFrame({
+  isMobile,
+  title,
+  children,
+}: {
+  isMobile: boolean;
+  title?: string;
+  children: React.ReactNode;
+}) {
+  if (isMobile) {
+    return (
+      <div className="space-y-4">
+        {title ? <SectionHeader level={3} title={title} /> : null}
+        {children}
+      </div>
+    );
+  }
+  return (
+    <SurfacePanel className="space-y-5">
+      {title ? <SectionHeader level={2} title={title} /> : null}
+      {children}
+    </SurfacePanel>
+  );
+}
+
+/** Renders the composed lesson editor sections with separated Mobile editorial form and Desktop SurfacePanel cards. */
 export function LessonEditorContent(props: LessonEditorContentProps) {
   const { t } = useTranslation(["catalog"]);
+  const layoutMode = useLayoutMode();
+  const isMobile = layoutMode === "mobile";
   const { form, video, attachments, dialogs } = props;
   const largeFileWarning = Boolean(
     video.file && video.file.size >= DEFAULT_UPLOAD_LIMITS.largeVideoWarningBytes,
   );
-  return (
-    <section className="space-y-6">
-      <Breadcrumbs
-        items={[
-          { label: t("catalog:coursesTitle"), to: ROUTE_PATHS.teacherCourses },
-          { label: t("catalog:lessonsTitle"), to: getTeacherCoursePath(props.courseId) },
-          { label: props.lesson ? props.lesson.title : t("catalog:createLesson") },
-        ]}
-        label={t("catalog:courseBreadcrumb")}
-      />
-      <Heading level={1}>
-        {props.lesson ? t("catalog:editLesson") : t("catalog:createLesson")}
-      </Heading>
+  const pageTitle = props.lesson ? t("catalog:editLesson") : t("catalog:createLesson");
+
+  const body = (
+    <section className={isMobile ? "space-y-5 pb-28" : "space-y-6"}>
+      {!isMobile ? (
+        <>
+          <Breadcrumbs
+            items={[
+              { label: t("catalog:coursesTitle"), to: ROUTE_PATHS.teacherCourses },
+              { label: t("catalog:lessonsTitle"), to: getTeacherCoursePath(props.courseId) },
+              { label: props.lesson ? props.lesson.title : t("catalog:createLesson") },
+            ]}
+            label={t("catalog:courseBreadcrumb")}
+          />
+          <Heading className="text-3xl" level={1} size="xl">
+            <EditorialHighlight>{pageTitle}</EditorialHighlight>
+          </Heading>
+        </>
+      ) : null}
       {!capabilities.lessonWindowRules ? (
         <Alert tone="info">{t("catalog:windowRulesUnavailable")}</Alert>
       ) : null}
       <form className="space-y-5" onSubmit={(event) => event.preventDefault()}>
-        <LessonBasicsSection
-          descriptionError={props.validationMessage(form.formState.errors.description)}
-          descriptionField={form.register("description")}
-          titleError={props.validationMessage(form.formState.errors.title)}
-          titleField={form.register("title")}
-        />
-        <LessonScheduleSection
-          control={form.control}
-          disabled={props.scheduleLocked}
-          endError={form.formState.errors.availableUntilLocal}
-          lesson={props.lesson}
-          startError={form.formState.errors.availableFromLocal}
-          validationMessage={props.validationMessage}
-        />
-        <LessonAccessSection
-          access={props.access}
-          control={form.control}
-          lesson={props.lesson}
-          priceError={props.validationMessage(form.formState.errors.price)}
-        />
-        <LessonVideoSection
-          acceptedTypes={VIDEO_ACCEPTED_TYPES.join(",")}
-          largeFileWarning={largeFileWarning}
-          lesson={props.lesson}
-          maximumSize={video.maximumSize}
-          onCancel={video.onCancel}
-          onRemove={video.onRemove}
-          onRetry={video.onRetry}
-          onSelect={video.onPick}
-          onStart={video.onStart}
-          replacementPending={video.replacementPending}
-          uploadState={video.uploadState}
-          videoFile={video.file}
-        />
-        <LessonAttachmentsSection
-          acceptedTypes={ATTACHMENT_ACCEPT}
-          files={attachments.files}
-          lesson={props.lesson}
-          maximumSize={attachments.maximumSize}
-          onRemove={attachments.onRemove}
-          onRetry={attachments.onRetry}
-          onSelect={attachments.onAdd}
-          rejectedCount={attachments.rejectedCount}
-        />
+        <EditorSectionFrame isMobile={isMobile}>
+          <LessonBasicsSection
+            descriptionError={props.validationMessage(form.formState.errors.description)}
+            descriptionField={form.register("description")}
+            titleError={props.validationMessage(form.formState.errors.title)}
+            titleField={form.register("title")}
+          />
+          <LessonScheduleSection
+            control={form.control}
+            disabled={props.scheduleLocked}
+            endError={form.formState.errors.availableUntilLocal}
+            lesson={props.lesson}
+            startError={form.formState.errors.availableFromLocal}
+            validationMessage={props.validationMessage}
+          />
+          <LessonAccessSection
+            access={props.access}
+            control={form.control}
+            lesson={props.lesson}
+            priceError={props.validationMessage(form.formState.errors.price)}
+          />
+        </EditorSectionFrame>
+
+        <EditorSectionFrame isMobile={isMobile} title={t("catalog:lessonVideo")}>
+          <LessonVideoSection
+            acceptedTypes={VIDEO_ACCEPTED_TYPES.join(",")}
+            largeFileWarning={largeFileWarning}
+            lesson={props.lesson}
+            maximumSize={video.maximumSize}
+            onCancel={video.onCancel}
+            onRemove={video.onRemove}
+            onRetry={video.onRetry}
+            onSelect={video.onPick}
+            onStart={video.onStart}
+            replacementPending={video.replacementPending}
+            uploadState={video.uploadState}
+            videoFile={video.file}
+          />
+        </EditorSectionFrame>
+
+        <EditorSectionFrame isMobile={isMobile} title={t("catalog:lessonAttachments")}>
+          <LessonAttachmentsSection
+            acceptedTypes={ATTACHMENT_ACCEPT}
+            files={attachments.files}
+            lesson={props.lesson}
+            maximumSize={attachments.maximumSize}
+            onRemove={attachments.onRemove}
+            onRetry={attachments.onRetry}
+            onSelect={attachments.onAdd}
+            rejectedCount={attachments.rejectedCount}
+          />
+        </EditorSectionFrame>
+
         <LessonStatusSection
           busy={props.busy}
           canSaveDraft={Boolean(capabilities.lessonDrafts || props.lesson)}
@@ -139,8 +190,11 @@ export function LessonEditorContent(props: LessonEditorContentProps) {
           onPublish={props.onPublish}
           onSaveDraft={props.onSaveDraft}
         />
+
         {props.lesson ? (
-          <LessonQuizSection courseId={props.courseId} lessonId={props.lesson.id} />
+          <EditorSectionFrame isMobile={isMobile}>
+            <LessonQuizSection courseId={props.courseId} lessonId={props.lesson.id} />
+          </EditorSectionFrame>
         ) : (
           <Alert tone="info">{t("catalog:lessonQuizAfterSaveHint")}</Alert>
         )}
@@ -155,4 +209,6 @@ export function LessonEditorContent(props: LessonEditorContentProps) {
       />
     </section>
   );
+
+  return isMobile ? body : <Container size="md">{body}</Container>;
 }

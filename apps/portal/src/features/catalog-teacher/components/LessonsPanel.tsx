@@ -7,7 +7,6 @@ import {
   ConfirmDialog,
   DataTable,
   EmptyState,
-  ErrorState,
   Pagination,
   SearchField,
   Select,
@@ -16,14 +15,21 @@ import {
 import type { DataColumn } from "@noldg/ui";
 import type { CatalogLesson } from "@noldg/api/contracts/catalog";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { formatCairoDateTime } from "../../../shared/time/time";
-import { formatMoney, getFormattingLocale } from "../../../shared/i18n/formatting";
+import { getFormattingLocale } from "../../../shared/i18n/formatting";
 import { CATALOG_PAGE_SIZE_OPTIONS } from "../constants";
 import { useCatalogQueries } from "../hooks/useCatalogQueries";
 import { getNewTeacherLessonPath, getTeacherLessonPath } from "../../../shared/navigation/routes";
 import { useCatalogMutations } from "../hooks/useCatalogMutations";
-import { isForbiddenError } from "../../../shared/errors/isForbiddenError";
 import { LessonRowActions } from "./LessonRowActions";
+import {
+  getLessonBadgeTone,
+  getLessonErrorContent,
+  getLessonPriceLabel,
+  LessonsMobileList,
+  VIDEO_STATE_LABELS,
+} from "./LessonsMobileList";
 import type { TFunction } from "i18next";
 
 type CatalogTranslate = TFunction<["catalog", "common", "errors"]>;
@@ -31,13 +37,6 @@ const LESSON_STATUS_LABELS = {
   draft: "catalog:draft",
   published: "catalog:published",
   archived: "catalog:archived",
-} as const;
-const VIDEO_STATE_LABELS = {
-  none: "catalog:videoNone",
-  uploading: "catalog:videoUploading",
-  processing: "catalog:videoProcessing",
-  ready: "catalog:videoReady",
-  failed: "catalog:videoFailed",
 } as const;
 
 function makeLessonColumns(
@@ -51,7 +50,7 @@ function makeLessonColumns(
       id: "status",
       header: t("catalog:lessonStatus"),
       render: (lesson) => (
-        <Badge tone={lesson.status === "published" ? "success" : "neutral"}>
+        <Badge size="sm" tone={getLessonBadgeTone(lesson)}>
           {t(`catalog:${lesson.status}`)}
         </Badge>
       ),
@@ -75,55 +74,20 @@ function makeLessonColumns(
   ];
 }
 
-function getLessonPriceLabel(lesson: CatalogLesson, t: CatalogTranslate): string {
-  if (lesson.access === "free") return t("catalog:freeAccess");
-  if (lesson.price === undefined) return t("catalog:paidAccess");
-  return formatMoney(lesson.price);
-}
-
-function getLessonErrorContent(
-  isError: boolean,
-  error: unknown,
-  retry: () => void,
-  t: CatalogTranslate,
-) {
-  if (!isError) return undefined;
-  const title = isForbiddenError(error) ? t("errors:forbidden") : t("catalog:coursesLoadError");
-  return (
-    <ErrorState description={title} onRetry={retry} retryLabel={t("catalog:retry")} title={title} />
-  );
-}
-
-function getNextStatus(status: CatalogLesson["status"]): "draft" | "published" {
-  return status === "published" ? "draft" : "published";
-}
-
-function confirmArchive(
-  lesson: CatalogLesson | undefined,
-  mutate: (variables: { lessonId: string; status: "archived" }) => void,
-  clear: () => void,
-): void {
-  if (lesson) mutate({ lessonId: lesson.id, status: "archived" });
-  clear();
-}
-
-function clearArchiveOnClose(open: boolean, clear: () => void): void {
-  if (!open) clear();
-}
-
-interface LessonsPanelProps {
-  courseId: string;
-}
-
-/** Renders a URL-backed, filterable course lesson list with responsive data states. @param props Course identifier. */
-export function LessonsPanel({ courseId }: LessonsPanelProps) {
-  const { t, i18n } = useTranslation(["catalog", "common"]);
-  const navigate = useNavigate();
-  const [archiveTarget, setArchiveTarget] = useState<CatalogLesson | undefined>();
-  const mutations = useCatalogMutations(courseId);
-  const { state, setSearch, setFilters, setPage, setPageSize } = useListUrlState();
-  const { lessons } = useCatalogQueries(courseId, state, false);
-  const columns = makeLessonColumns(t, i18n.resolvedLanguage);
+function LessonsDesktopFilters({
+  search,
+  filters,
+  onSearch,
+  onFilter,
+  onCreate,
+}: {
+  search: string;
+  filters: Record<string, string>;
+  onSearch: (value: string) => void;
+  onFilter: (key: string, value: string) => void;
+  onCreate: () => void;
+}) {
+  const { t } = useTranslation(["catalog", "common", "errors"]);
   const statusOptions = [
     { value: "all", label: t("catalog:allStatuses") },
     ...Object.entries(LESSON_STATUS_LABELS).map(([value, key]) => ({ value, label: t(key) })),
@@ -138,50 +102,90 @@ export function LessonsPanel({ courseId }: LessonsPanelProps) {
     { value: "available", label: t("catalog:availableNow") },
     { value: "unavailable", label: t("catalog:notAvailableNow") },
   ];
+
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <SearchField
+        label={t("catalog:searchLessons")}
+        onChange={(event) => onSearch(event.currentTarget.value)}
+        value={search}
+      />
+      <Select
+        id="lesson-status-filter"
+        label={t("catalog:statusFilter")}
+        onValueChange={(value) => onFilter("status", value)}
+        options={statusOptions}
+        placeholder={t("catalog:allStatuses")}
+        value={filters.status ?? "all"}
+      />
+      <Select
+        id="lesson-access-filter"
+        label={t("catalog:accessFilter")}
+        onValueChange={(value) => onFilter("access", value)}
+        options={accessOptions}
+        placeholder={t("catalog:allAccessTypes")}
+        value={filters.access ?? "all"}
+      />
+      <Select
+        id="lesson-availability-filter"
+        label={t("catalog:availabilityFilter")}
+        onValueChange={(value) => onFilter("availability", value)}
+        options={availabilityOptions}
+        placeholder={t("catalog:allAvailability")}
+        value={filters.availability ?? "all"}
+      />
+      <Button iconStart="plus" onClick={onCreate}>
+        {t("catalog:createLesson")}
+      </Button>
+    </div>
+  );
+}
+
+/** Renders a URL-backed, filterable course lesson list across Mobile and Desktop. */
+export function LessonsPanel({ courseId }: { courseId: string }) {
+  const { t, i18n } = useTranslation(["catalog", "common", "errors"]);
+  const layoutMode = useLayoutMode();
+  const navigate = useNavigate();
+  const [archiveTarget, setArchiveTarget] = useState<CatalogLesson | undefined>();
+  const mutations = useCatalogMutations(courseId);
+  const { state, setSearch, setFilters, setPage, setPageSize } = useListUrlState();
+  const { lessons } = useCatalogQueries(courseId, state, false);
+
   const setFilter = (key: string, value: string) => {
     const filters = { ...state.filters };
     if (value === "all") delete filters[key];
     else filters[key] = value;
     setFilters(filters);
   };
+
+  const openCreate = () => void navigate(getNewTeacherLessonPath(courseId));
+
+  if (layoutMode === "mobile") {
+    return (
+      <LessonsMobileList
+        courseId={courseId}
+        lessons={lessons}
+        onCreate={openCreate}
+        onRetry={() => void lessons.refetch()}
+        onSearch={setSearch}
+        onStatusChange={(value) => setFilter("status", value)}
+        search={state.search}
+        statusFilter={state.filters.status ?? "all"}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <SearchField
-          label={t("catalog:searchLessons")}
-          value={state.search}
-          onChange={(event) => setSearch(event.currentTarget.value)}
-        />
-        <Select
-          id="lesson-status-filter"
-          label={t("catalog:statusFilter")}
-          options={statusOptions}
-          placeholder={t("catalog:allStatuses")}
-          value={state.filters.status ?? "all"}
-          onValueChange={(value) => setFilter("status", value)}
-        />
-        <Select
-          id="lesson-access-filter"
-          label={t("catalog:accessFilter")}
-          options={accessOptions}
-          placeholder={t("catalog:allAccessTypes")}
-          value={state.filters.access ?? "all"}
-          onValueChange={(value) => setFilter("access", value)}
-        />
-        <Select
-          id="lesson-availability-filter"
-          label={t("catalog:availabilityFilter")}
-          options={availabilityOptions}
-          placeholder={t("catalog:allAvailability")}
-          value={state.filters.availability ?? "all"}
-          onValueChange={(value) => setFilter("availability", value)}
-        />
-        <Button onClick={() => void navigate(getNewTeacherLessonPath(courseId))}>
-          {t("catalog:createLesson")}
-        </Button>
-      </div>
+      <LessonsDesktopFilters
+        filters={state.filters}
+        onCreate={openCreate}
+        onFilter={setFilter}
+        onSearch={setSearch}
+        search={state.search}
+      />
       <DataTable
-        columns={columns}
+        columns={makeLessonColumns(t, i18n.resolvedLanguage)}
         emptyContent={
           <EmptyState
             description={t("catalog:lessonsEmptyDescription")}
@@ -207,7 +211,7 @@ export function LessonsPanel({ courseId }: LessonsPanelProps) {
             onToggleStatus={() =>
               mutations.changeLessonStatusMutation.mutate({
                 lessonId: lesson.id,
-                status: getNextStatus(lesson.status),
+                status: lesson.status === "published" ? "draft" : "published",
               })
             }
             statusPending={mutations.changeLessonStatusMutation.isPending}
@@ -221,11 +225,17 @@ export function LessonsPanel({ courseId }: LessonsPanelProps) {
         confirmLabel={t("catalog:archiveLesson")}
         description={t("catalog:archiveLessonDescription")}
         onConfirm={() => {
-          confirmArchive(archiveTarget, mutations.changeLessonStatusMutation.mutate, () =>
-            setArchiveTarget(undefined),
-          );
+          if (archiveTarget) {
+            mutations.changeLessonStatusMutation.mutate({
+              lessonId: archiveTarget.id,
+              status: "archived",
+            });
+          }
+          setArchiveTarget(undefined);
         }}
-        onOpenChange={(open) => clearArchiveOnClose(open, () => setArchiveTarget(undefined))}
+        onOpenChange={(open) => {
+          if (!open) setArchiveTarget(undefined);
+        }}
         open={Boolean(archiveTarget)}
         title={t("catalog:archiveLesson")}
       />

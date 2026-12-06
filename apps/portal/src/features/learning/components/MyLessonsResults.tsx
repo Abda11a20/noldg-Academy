@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { EmptyState, Button, Text } from "@noldg/ui";
 import { useTranslation } from "react-i18next";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import type { useMyLessons } from "../hooks/useLearningQueries";
 import { LEARNING_SKELETON_COUNT } from "../constants";
-import { MyLessonList } from "./MyLessonList";
+import { MyLessonsDesktopView } from "./MyLessonsDesktopView";
+import { MyLessonsMobileView } from "./MyLessonsMobileView";
 
 type LessonListResult = ReturnType<typeof useMyLessons>;
 
@@ -19,18 +22,25 @@ export interface MyLessonsResultsProps {
   pageSize: number;
   result: LessonListResult;
   setPage: (page: number) => void;
+  desktopFilterBar?: ReactNode;
 }
 
-/** Renders list loading, error, empty, and paginated result states.
- * @param props Query result and URL-backed pagination controls.
- */
-export function MyLessonsResults({ page, pageSize, result, setPage }: MyLessonsResultsProps) {
+/** Renders list loading, error, empty, and separated Desktop/Mobile lesson views. */
+export function MyLessonsResults({
+  page,
+  pageSize,
+  result,
+  setPage,
+  desktopFilterBar,
+}: MyLessonsResultsProps) {
   const { t } = useTranslation(["learning", "common"]);
+  const layoutMode = useLayoutMode();
+
   if (result.isPending) {
     return (
       <div aria-label={t("myLessons.loading")} className="grid gap-3" role="status">
         {Array.from({ length: LEARNING_SKELETON_COUNT }, (_, index) => (
-          <div className="h-24 animate-pulse rounded-lg bg-surface-muted" key={index} />
+          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" key={index} />
         ))}
       </div>
     );
@@ -67,9 +77,13 @@ export function MyLessonsResults({ page, pageSize, result, setPage }: MyLessonsR
   }
   return (
     <>
-      <MyLessonList items={result.data.items} />
+      {layoutMode === "mobile" ? (
+        <MyLessonsMobileView items={result.data.items} />
+      ) : (
+        <MyLessonsDesktopView filterBar={desktopFilterBar} items={result.data.items} />
+      )}
       {result.data.total > pageSize ? (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 pt-2">
           <Button disabled={page <= 1} onClick={() => setPage(page - 1)} variant="secondary">
             {t("common:pagination.previous")}
           </Button>

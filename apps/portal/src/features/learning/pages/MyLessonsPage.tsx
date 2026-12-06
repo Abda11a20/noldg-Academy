@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Heading } from "@noldg/ui";
 import type { LessonAvailability, MyLessonsQuery } from "@noldg/api/contracts/learning";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { LEARNING_DEFAULT_PAGE_SIZE } from "../constants";
 import { useMyLessons } from "../hooks/useLearningQueries";
 import { MyLessonsFilterBar } from "../components/MyLessonsFilterBar";
@@ -28,15 +29,18 @@ function getQuery(
   };
 }
 
-/** Renders the student's URL-filtered lesson list using server availability and progress. */
+/** Renders the student's URL-filtered lesson list with separated Desktop and Mobile layouts. */
 export function MyLessonsPage() {
   const { t } = useTranslation("learning");
+  const layoutMode = useLayoutMode();
   const list = useListUrlState();
   const query = useMemo(
     () => getQuery(list.state.page, list.state.pageSize, list.state.filters, list.state.search),
     [list.state],
   );
   const result = useMyLessons(query);
+  const hasItems = Boolean(result.data?.items.length);
+
   const setAvailability = (availability?: LessonAvailability) => {
     const filters = { ...list.state.filters };
     if (availability) filters.availability = availability;
@@ -44,15 +48,25 @@ export function MyLessonsPage() {
     list.setFilters(filters);
   };
 
-  return (
-    <section className="flex flex-col gap-5">
-      <Heading level={1}>{t("myLessons.title")}</Heading>
+  const desktopFilterBar =
+    layoutMode === "desktop" ? (
       <MyLessonsFilterBar
         {...(query.availability ? { availability: query.availability } : {})}
         onChange={setAvailability}
         values={availabilityValues}
       />
+    ) : null;
+
+  return (
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+      {!hasItems ? (
+        <>
+          <Heading level={1}>{t("myLessons.title")}</Heading>
+          {desktopFilterBar}
+        </>
+      ) : null}
       <MyLessonsResults
+        desktopFilterBar={desktopFilterBar}
         page={query.page}
         pageSize={query.pageSize}
         result={result}

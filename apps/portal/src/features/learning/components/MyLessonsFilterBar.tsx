@@ -17,20 +17,25 @@ export interface MyLessonsFilterBarProps {
   onChange: (availability?: LessonAvailability) => void;
 }
 
-/** Renders the accessible availability filter controls for the lesson list.
- * @param props Selected server availability and the URL-state change callback.
- */
+/** Renders compact pill availability filters for Desktop My Lessons. */
 export function MyLessonsFilterBar({ availability, values, onChange }: MyLessonsFilterBarProps) {
   const { t } = useTranslation("learning");
   return (
     <div aria-label={t("myLessons.filters")} className="flex flex-wrap gap-2" role="group">
-      <Button onClick={() => onChange(undefined)} variant={!availability ? "primary" : "secondary"}>
+      <Button
+        className="rounded-full shadow-none"
+        onClick={() => onChange(undefined)}
+        size="sm"
+        variant={!availability ? "primary" : "secondary"}
+      >
         {t("myLessons.all")}
       </Button>
       {values.map((value) => (
         <Button
+          className="rounded-full shadow-none"
           key={value}
           onClick={() => onChange(value)}
+          size="sm"
           variant={availability === value ? "primary" : "secondary"}
         >
           {t(availabilityLabelKeys[value])}

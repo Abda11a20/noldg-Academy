@@ -3,15 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import {
-  Badge,
-  Button,
   Container,
-  DataTable,
+  EditorialHighlight,
   EmptyState,
   ErrorState,
   Heading,
   Pagination,
-  Skeleton,
   Stack,
   Text,
 } from "@noldg/ui";
@@ -21,10 +18,10 @@ import { listAuditLogs } from "@noldg/api/endpoints/settings-audit";
 import { AppError } from "@noldg/api/errors";
 import { SuperAdminGuard } from "../../../shared/auth/SuperAdminGuard";
 import { getFormattingLocale } from "../../../shared/i18n/formatting";
-import { formatCairoDateTime } from "../../../shared/time/time";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { AuditDetailDialog } from "../components/AuditDetailDialog";
 import { AuditFiltersBar, type AuditFiltersState } from "../components/AuditFiltersBar";
-import { formatAuditAction, formatAuditEntityType } from "../audit-labels";
+import { AuditDesktopTable, AuditMobileTimeline } from "../components/AuditMobileTimeline";
 
 function parseAuditFilters(searchParams: URLSearchParams) {
   const filters: AuditFiltersState = {
@@ -78,6 +75,7 @@ function isForbidden(error: unknown): boolean {
 
 function AuditLogContent() {
   const { t, i18n } = useTranslation(["auditLog", "common", "errors"]);
+  const isMobile = useLayoutMode() === "mobile";
   const locale = getFormattingLocale(i18n.language);
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -122,86 +120,53 @@ function AuditLogContent() {
   return (
     <Container size="lg">
       <Stack spacing="lg">
-        <Stack spacing="sm">
-          <Heading level={1} size="lg">
-            {t("auditLog:title")}
+        <header className="space-y-1.5">
+          <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+            {isMobile ? (
+              t("auditLog:title")
+            ) : (
+              <EditorialHighlight>{t("auditLog:title")}</EditorialHighlight>
+            )}
           </Heading>
-          <Text tone="muted">{t("auditLog:subtitle")}</Text>
-          <Text tone="muted">{t("auditLog:readOnlyNote")}</Text>
-        </Stack>
+          <Text size="sm" tone="muted">
+            {t("auditLog:subtitle")}
+          </Text>
+          <Text size="sm" tone="muted">
+            {t("auditLog:readOnlyNote")}
+          </Text>
+        </header>
 
-        <AuditFiltersBar
-          filters={filters}
-          invalidRange={invalidRange}
-          onPatch={(updates) => setSearchParams(applySearchUpdates(searchParams, updates))}
-          onReset={() => setSearchParams(new URLSearchParams())}
-        />
-
-        <DataTable
-          actionColumnLabel={t("auditLog:table.actions")}
-          columns={[
-            {
-              id: "actor",
-              header: t("auditLog:table.actor"),
-              render: (row) => <span className="whitespace-nowrap">{row.actor.name}</span>,
-            },
-            {
-              id: "action",
-              header: t("auditLog:table.action"),
-              render: (row) => <Badge tone="info">{formatAuditAction(i18n, row.action)}</Badge>,
-            },
-            {
-              id: "entity",
-              header: t("auditLog:table.entity"),
-              render: (row) => (
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-medium">{formatAuditEntityType(i18n, row.entityType)}</span>
-                  {row.entityLabel ? (
-                    <span className="text-sm text-foreground">{row.entityLabel}</span>
-                  ) : null}
-                  <span className="font-latin text-xs text-foreground-muted">{row.entityId}</span>
-                </div>
-              ),
-            },
-            {
-              id: "date",
-              header: t("auditLog:table.date"),
-              render: (row) => (
-                <span className="font-latin whitespace-nowrap">
-                  {formatCairoDateTime(row.createdAt, locale)}
-                </span>
-              ),
-            },
-          ]}
-          emptyContent={
-            <EmptyState description={t("auditLog:empty")} icon="file" title={t("auditLog:empty")} />
-          }
-          errorContent={
-            query.isError ? (
-              <ErrorState
-                action={
-                  <Button onClick={() => void query.refetch()} variant="secondary">
-                    {t("common:retry")}
-                  </Button>
-                }
-                description={t("auditLog:errorBody")}
-                title={t("auditLog:errorTitle")}
-              />
-            ) : undefined
-          }
-          getRowKey={(row) => row.id}
-          label={t("auditLog:table.label")}
-          loading={query.isLoading}
-          loadingContent={<Skeleton className="h-48 w-full" />}
-          rowActions={(row) => (
-            <div className="whitespace-nowrap">
-              <Button onClick={() => setSelectedId(row.id)} size="sm" variant="secondary">
-                {t("auditLog:table.viewDetails")}
-              </Button>
-            </div>
-          )}
-          rows={items}
-        />
+        {isMobile ? (
+          <AuditMobileTimeline
+            entityType={filters.entityType}
+            isError={query.isError}
+            isLoading={query.isLoading}
+            items={items}
+            locale={locale}
+            onFilterEntity={(entityType) =>
+              setSearchParams(applySearchUpdates(searchParams, { entityType, page: "1" }))
+            }
+            onRetry={() => void query.refetch()}
+            onSelect={setSelectedId}
+          />
+        ) : (
+          <>
+            <AuditFiltersBar
+              filters={filters}
+              invalidRange={invalidRange}
+              onPatch={(updates) => setSearchParams(applySearchUpdates(searchParams, updates))}
+              onReset={() => setSearchParams(new URLSearchParams())}
+            />
+            <AuditDesktopTable
+              isError={query.isError}
+              isLoading={query.isLoading}
+              items={items}
+              locale={locale}
+              onRetry={() => void query.refetch()}
+              onSelect={setSelectedId}
+            />
+          </>
+        )}
 
         {total > pageSize ? (
           <Pagination
@@ -230,7 +195,7 @@ function AuditLogContent() {
   );
 }
 
-/** Super-admin append-only audit log page with URL-synced filters and JSON detail dialog. */
+/** Super-admin append-only audit log page with separated Desktop SurfacePanel table and Mobile timeline. */
 export function AuditLogPage() {
   return (
     <SuperAdminGuard>

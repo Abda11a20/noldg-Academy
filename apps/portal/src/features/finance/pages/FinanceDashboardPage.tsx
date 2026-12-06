@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import {
   Button,
   Container,
+  EditorialHighlight,
   EmptyState,
   ErrorState,
   Heading,
@@ -22,6 +23,7 @@ import {
 import type { FinanceDateFilterQuery } from "@noldg/api/contracts/finance";
 import { AppError } from "@noldg/api/errors";
 import { SuperAdminGuard } from "../../../shared/auth/SuperAdminGuard";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { FinancePeriodBar } from "../components/FinancePeriodBar";
 import {
   FinanceChartsSection,
@@ -141,6 +143,7 @@ function extractDashboardBreakdowns(queries: ReturnType<typeof useFinanceDashboa
 
 function FinanceDashboardContent() {
   const { t } = useTranslation(["finance", "common", "errors"]);
+  const isMobile = useLayoutMode() === "mobile";
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = parseFinanceFilters(searchParams);
   const queries = useFinanceDashboardQueries(filters);
@@ -184,10 +187,16 @@ function FinanceDashboardContent() {
       <Stack spacing="lg">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Stack spacing="sm">
-            <Heading level={1} size="lg">
-              {t("finance:dashboard.title")}
+            <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+              {isMobile ? (
+                t("finance:dashboard.title")
+              ) : (
+                <EditorialHighlight>{t("finance:dashboard.title")}</EditorialHighlight>
+              )}
             </Heading>
-            <Text tone="muted">{t("finance:dashboard.subtitle")}</Text>
+            <Text size="sm" tone="muted">
+              {t("finance:dashboard.subtitle")}
+            </Text>
           </Stack>
           <Link to={buildStatementLink(filters, { tab: "ledger" })}>
             {t("finance:dashboard.openStatement")}

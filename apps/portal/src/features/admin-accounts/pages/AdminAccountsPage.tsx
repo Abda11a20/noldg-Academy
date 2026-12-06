@@ -2,43 +2,40 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  Badge,
   Button,
   ConfirmDialog,
   Container,
-  DataTable,
+  EditorialHighlight,
   EmptyState,
   ErrorState,
   Heading,
-  Skeleton,
   Stack,
   Text,
   useToast,
 } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
-import type { AdminAccount } from "@noldg/api/contracts/settings-audit";
 import { listAdminAccounts, updateAdminAccountStatus } from "@noldg/api/endpoints/settings-audit";
 import { AppError } from "@noldg/api/errors";
 import { SuperAdminGuard } from "../../../shared/auth/SuperAdminGuard";
 import { getFormattingLocale } from "../../../shared/i18n/formatting";
-import { formatCairoDateTime } from "../../../shared/time/time";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
+import {
+  AdminAccountsTable,
+  MobileAdminAccountsList,
+  type AdminStatusTarget,
+} from "../components/AdminAccountsViews";
 import { CreateAdminDialog } from "../components/CreateAdminDialog";
 
 const ADMINS_QUERY_KEY = ["admin", "accounts"] as const;
-
-interface StatusTarget {
-  account: AdminAccount;
-  nextStatus: "active" | "suspended";
-}
 
 function AdminStatusConfirmDialog({
   target,
   onClose,
   onConfirm,
 }: {
-  target: StatusTarget | null;
+  target: AdminStatusTarget | null;
   onClose: () => void;
-  onConfirm: (payload: StatusTarget & { reason: string }) => void;
+  onConfirm: (payload: AdminStatusTarget & { reason: string }) => void;
 }) {
   const { t } = useTranslation("adminAccounts");
   const isSuspending = target?.nextStatus === "suspended";
@@ -77,109 +74,14 @@ function AdminStatusConfirmDialog({
   );
 }
 
-function AdminAccountsTable({
-  rows,
-  isLoading,
-  isError,
-  locale,
-  onRetry,
-  onSelectStatus,
-}: {
-  rows: readonly AdminAccount[];
-  isLoading: boolean;
-  isError: boolean;
-  locale: string;
-  onRetry: () => void;
-  onSelectStatus: (target: StatusTarget) => void;
-}) {
-  const { t } = useTranslation(["adminAccounts", "common"]);
-  return (
-    <DataTable
-      actionColumnLabel={t("adminAccounts:table.actions")}
-      columns={[
-        { id: "name", header: t("adminAccounts:table.name"), render: (row) => row.name },
-        {
-          id: "phone",
-          header: t("adminAccounts:table.phone"),
-          render: (row) => <span className="font-latin">{row.phone}</span>,
-        },
-        {
-          id: "role",
-          header: t("adminAccounts:table.role"),
-          render: (row) => t(`adminAccounts:roles.${row.role}`),
-        },
-        {
-          id: "status",
-          header: t("adminAccounts:table.status"),
-          render: (row) => (
-            <Badge tone={row.status === "active" ? "success" : "danger"}>
-              {t(`adminAccounts:status.${row.status}`)}
-            </Badge>
-          ),
-        },
-        {
-          id: "created",
-          header: t("adminAccounts:table.createdAt"),
-          render: (row) => (
-            <span className="font-latin">{formatCairoDateTime(row.createdAt, locale)}</span>
-          ),
-        },
-      ]}
-      emptyContent={
-        <EmptyState
-          description={t("adminAccounts:empty")}
-          icon="users"
-          title={t("adminAccounts:empty")}
-        />
-      }
-      errorContent={
-        isError ? (
-          <ErrorState
-            action={
-              <Button onClick={onRetry} variant="secondary">
-                {t("common:retry")}
-              </Button>
-            }
-            description={t("adminAccounts:errorBody")}
-            title={t("adminAccounts:errorTitle")}
-          />
-        ) : undefined
-      }
-      getRowKey={(row) => row.id}
-      label={t("adminAccounts:table.label")}
-      loading={isLoading}
-      loadingContent={<Skeleton className="h-48 w-full" />}
-      rowActions={(row) =>
-        row.role === "super_admin" ? null : row.status === "active" ? (
-          <Button
-            onClick={() => onSelectStatus({ account: row, nextStatus: "suspended" })}
-            size="sm"
-            variant="secondary"
-          >
-            {t("adminAccounts:table.suspend")}
-          </Button>
-        ) : (
-          <Button
-            onClick={() => onSelectStatus({ account: row, nextStatus: "active" })}
-            size="sm"
-            variant="secondary"
-          >
-            {t("adminAccounts:table.reactivate")}
-          </Button>
-        )
-      }
-      rows={rows}
-    />
-  );
-}
-
 function AdminAccountsContent() {
   const { t, i18n } = useTranslation(["adminAccounts", "common", "errors"]);
+  const isMobile = useLayoutMode() === "mobile";
   const { notify } = useToast();
   const queryClient = useQueryClient();
   const locale = getFormattingLocale(i18n.language);
   const [createOpen, setCreateOpen] = useState(false);
-  const [statusTarget, setStatusTarget] = useState<StatusTarget | null>(null);
+  const [statusTarget, setStatusTarget] = useState<AdminStatusTarget | null>(null);
 
   const query = useQuery({
     queryKey: ADMINS_QUERY_KEY,
@@ -188,7 +90,7 @@ function AdminAccountsContent() {
   });
 
   const statusMutation = useMutation({
-    mutationFn: ({ account, nextStatus, reason }: StatusTarget & { reason: string }) =>
+    mutationFn: ({ account, nextStatus, reason }: AdminStatusTarget & { reason: string }) =>
       updateAdminAccountStatus(account.id, { status: nextStatus, reason }),
     onSuccess: () => {
       setStatusTarget(null);
@@ -232,24 +134,44 @@ function AdminAccountsContent() {
       <Stack spacing="lg">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Stack spacing="sm">
-            <Heading level={1} size="lg">
-              {t("adminAccounts:title")}
+            <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+              {isMobile ? (
+                t("adminAccounts:title")
+              ) : (
+                <EditorialHighlight>{t("adminAccounts:title")}</EditorialHighlight>
+              )}
             </Heading>
-            <Text tone="muted">{t("adminAccounts:subtitle")}</Text>
+            <Text size="sm" tone="muted">
+              {t("adminAccounts:subtitle")}
+            </Text>
           </Stack>
-          <Button onClick={() => setCreateOpen(true)} variant="primary">
+          <Button
+            onClick={() => setCreateOpen(true)}
+            size={isMobile ? "sm" : "md"}
+            variant="primary"
+          >
             {t("adminAccounts:createButton")}
           </Button>
         </div>
 
-        <AdminAccountsTable
-          isError={query.isError}
-          isLoading={query.isLoading}
-          locale={locale}
-          onRetry={() => void query.refetch()}
-          onSelectStatus={setStatusTarget}
-          rows={rows}
-        />
+        {isMobile ? (
+          <MobileAdminAccountsList
+            isError={query.isError}
+            isLoading={query.isLoading}
+            onRetry={() => void query.refetch()}
+            onSelectStatus={setStatusTarget}
+            rows={rows}
+          />
+        ) : (
+          <AdminAccountsTable
+            isError={query.isError}
+            isLoading={query.isLoading}
+            locale={locale}
+            onRetry={() => void query.refetch()}
+            onSelectStatus={setStatusTarget}
+            rows={rows}
+          />
+        )}
 
         <CreateAdminDialog
           onCreated={() => void queryClient.invalidateQueries({ queryKey: ADMINS_QUERY_KEY })}
@@ -267,7 +189,7 @@ function AdminAccountsContent() {
   );
 }
 
-/** Super-admin accounts management page: list, create with one-time password, and suspend/reactivate (no delete). */
+/** Super-admin accounts management page: Desktop SurfacePanel table & Mobile (`superadmin_1.html`) list. */
 export function AdminAccountsPage() {
   return (
     <SuperAdminGuard>

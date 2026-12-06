@@ -1,16 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { Container, EmptyState, ErrorState, Heading, Link, Stack, Text } from "@noldg/ui";
+import {
+  Container,
+  EditorialHighlight,
+  EmptyState,
+  ErrorState,
+  Heading,
+  Link,
+  Stack,
+  Text,
+} from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { getFinanceBreakdown, listFinanceLedger } from "@noldg/api/endpoints/finance";
 import type { FinanceLedgerEntryType, FinanceLedgerQuery } from "@noldg/api/contracts/finance";
 import { AppError } from "@noldg/api/errors";
 import { SuperAdminGuard } from "../../../shared/auth/SuperAdminGuard";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { FinancePeriodBar } from "../components/FinancePeriodBar";
 import { FinanceStatementTabs, type StatementTab } from "../components/FinanceStatementTabs";
-import { FinanceLedgerPanel } from "../components/FinanceTablesSection";
+import { FinanceLedgerPanel } from "../components/FinanceLedgerPanel";
 import { FINANCE_QUERY_KEYS } from "../finance-query-keys";
 import { isInvalidDateRange, parseFinanceFilters, type FinanceFilterState } from "../period-utils";
 
@@ -110,6 +120,7 @@ function useStatementQueries(parsed: ReturnType<typeof parseStatementParams>) {
 
 function FinanceStatementContent() {
   const { t } = useTranslation(["finance", "common", "errors"]);
+  const isMobile = useLayoutMode() === "mobile";
   const [searchParams, setSearchParams] = useSearchParams();
   const parsed = parseStatementParams(searchParams);
   const { filters, tab, entryType, studentId, orderNumber, page } = parsed;
@@ -158,10 +169,16 @@ function FinanceStatementContent() {
       <Stack spacing="lg">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Stack spacing="sm">
-            <Heading level={1} size="lg">
-              {t("finance:statement.title")}
+            <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+              {isMobile ? (
+                t("finance:statement.title")
+              ) : (
+                <EditorialHighlight>{t("finance:statement.title")}</EditorialHighlight>
+              )}
             </Heading>
-            <Text tone="muted">{t("finance:statement.subtitle")}</Text>
+            <Text size="sm" tone="muted">
+              {t("finance:statement.subtitle")}
+            </Text>
           </Stack>
           <Link to={ROUTE_PATHS.adminFinance}>{t("finance:statement.backToDashboard")}</Link>
         </div>

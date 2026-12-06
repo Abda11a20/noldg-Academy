@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button, ButtonGroup, DateRangeFields, Select, Stack } from "@noldg/ui";
+import { Button, ButtonGroup, DateRangeFields, Select, Stack, SurfacePanel } from "@noldg/ui";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import {
   isInvalidDateRange,
   resolvePresetRange,
@@ -29,6 +30,7 @@ export function FinancePeriodBar({
   onChange,
 }: FinancePeriodBarProps) {
   const { t } = useTranslation("finance");
+  const isMobile = useLayoutMode() === "mobile";
   const rangeInvalid = isInvalidDateRange(filters.from, filters.to);
 
   function selectPreset(preset: Exclude<FinancePeriodPreset, "custom">) {
@@ -36,7 +38,7 @@ export function FinancePeriodBar({
     onChange({ ...filters, preset, from, to });
   }
 
-  return (
+  const content = (
     <Stack spacing="md">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <ButtonGroup>
@@ -100,4 +102,6 @@ export function FinancePeriodBar({
       ) : null}
     </Stack>
   );
+
+  return isMobile ? content : <SurfacePanel>{content}</SurfacePanel>;
 }

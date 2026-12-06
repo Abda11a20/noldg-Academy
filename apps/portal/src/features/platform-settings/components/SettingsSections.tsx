@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { NumberField, SectionHeader, Stack, Textarea, TextField } from "@noldg/ui";
+import { NumberField, SectionHeader, Stack, SurfacePanel, Textarea, TextField } from "@noldg/ui";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import type { SettingsDraft, SettingsFieldErrors, SettingsFieldKey } from "../settings-form-utils";
 
 export interface SettingsSectionsProps {
@@ -9,19 +11,47 @@ export interface SettingsSectionsProps {
   onFieldChange: (key: SettingsFieldKey, value: string) => void;
 }
 
+function SettingsGroupFrame({
+  isMobile,
+  title,
+  subtitle,
+  children,
+}: {
+  isMobile: boolean;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
+  if (isMobile) {
+    return (
+      <section className="space-y-4 border-b border-border pb-6 last:border-b-0">
+        <SectionHeader level={3} subtitle={subtitle} title={title} />
+        {children}
+      </section>
+    );
+  }
+  return (
+    <SurfacePanel className="space-y-4">
+      <SectionHeader subtitle={subtitle} title={title} />
+      {children}
+    </SurfacePanel>
+  );
+}
+
 function SupportAndPaymentsSection({
   draft,
   errors,
   disabled,
+  isMobile,
   onFieldChange,
-}: SettingsSectionsProps) {
+}: SettingsSectionsProps & { isMobile: boolean }) {
   const { t } = useTranslation("platformSettings");
   return (
-    <section className="space-y-4">
-      <SectionHeader
-        subtitle={t("sections.supportAndPayments.description")}
-        title={t("sections.supportAndPayments.title")}
-      />
+    <SettingsGroupFrame
+      isMobile={isMobile}
+      subtitle={t("sections.supportAndPayments.description")}
+      title={t("sections.supportAndPayments.title")}
+    >
       <TextField
         disabled={disabled}
         id="settings-support-whatsapp"
@@ -48,22 +78,23 @@ function SupportAndPaymentsSection({
         value={draft.transferInstructionsEn}
         {...(errors.transferInstructionsEn ? { error: errors.transferInstructionsEn } : {})}
       />
-    </section>
+    </SettingsGroupFrame>
   );
 }
 
-/** Renders the four editorial platform settings sections without boxed card chrome. */
+/** Renders the four platform settings groups (elevated SurfacePanels on Desktop, hairline editorial groups on Mobile). */
 export function SettingsSections(props: SettingsSectionsProps) {
   const { draft, errors, disabled, onFieldChange } = props;
   const { t } = useTranslation("platformSettings");
+  const isMobile = useLayoutMode() === "mobile";
 
   return (
     <Stack spacing="lg">
-      <section className="space-y-4">
-        <SectionHeader
-          subtitle={t("sections.commission.description")}
-          title={t("sections.commission.title")}
-        />
+      <SettingsGroupFrame
+        isMobile={isMobile}
+        subtitle={t("sections.commission.description")}
+        title={t("sections.commission.title")}
+      >
         <NumberField
           disabled={disabled}
           hint={t("fields.platformCommissionHint")}
@@ -75,13 +106,13 @@ export function SettingsSections(props: SettingsSectionsProps) {
           value={draft.platformCommissionPercent}
           {...(errors.platformCommissionPercent ? { error: errors.platformCommissionPercent } : {})}
         />
-      </section>
+      </SettingsGroupFrame>
 
-      <section className="space-y-4">
-        <SectionHeader
-          subtitle={t("sections.devicesAndOrders.description")}
-          title={t("sections.devicesAndOrders.title")}
-        />
+      <SettingsGroupFrame
+        isMobile={isMobile}
+        subtitle={t("sections.devicesAndOrders.description")}
+        title={t("sections.devicesAndOrders.title")}
+      >
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <NumberField
             disabled={disabled}
@@ -117,13 +148,13 @@ export function SettingsSections(props: SettingsSectionsProps) {
             {...(errors.maxOpenOrdersPerStudent ? { error: errors.maxOpenOrdersPerStudent } : {})}
           />
         </div>
-      </section>
+      </SettingsGroupFrame>
 
-      <section className="space-y-4">
-        <SectionHeader
-          subtitle={t("sections.content.description")}
-          title={t("sections.content.title")}
-        />
+      <SettingsGroupFrame
+        isMobile={isMobile}
+        subtitle={t("sections.content.description")}
+        title={t("sections.content.title")}
+      >
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <NumberField
             disabled={disabled}
@@ -148,9 +179,9 @@ export function SettingsSections(props: SettingsSectionsProps) {
             {...(errors.quizUnlockPercent ? { error: errors.quizUnlockPercent } : {})}
           />
         </div>
-      </section>
+      </SettingsGroupFrame>
 
-      <SupportAndPaymentsSection {...props} />
+      <SupportAndPaymentsSection {...props} isMobile={isMobile} />
     </Stack>
   );
 }

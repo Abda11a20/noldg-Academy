@@ -6,6 +6,7 @@ import {
   Button,
   ConfirmDialog,
   Container,
+  EditorialHighlight,
   EmptyState,
   ErrorState,
   Heading,
@@ -20,6 +21,7 @@ import { getAdminSettings, updateAdminSettings } from "@noldg/api/endpoints/sett
 import { AppError } from "@noldg/api/errors";
 import { SuperAdminGuard } from "../../../shared/auth/SuperAdminGuard";
 import { getFormattingLocale } from "../../../shared/i18n/formatting";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import { SettingsSections } from "../components/SettingsSections";
 import {
@@ -205,6 +207,7 @@ function PlatformSettingsForm({
 
 function PlatformSettingsContent() {
   const { t } = useTranslation(["platformSettings", "common", "errors"]);
+  const isMobile = useLayoutMode() === "mobile";
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: SETTINGS_QUERY_KEY,
@@ -240,12 +243,18 @@ function PlatformSettingsContent() {
   return (
     <Container size="lg">
       <Stack spacing="lg">
-        <Stack spacing="sm">
-          <Heading level={1} size="lg">
-            {t("platformSettings:title")}
+        <header className="space-y-1.5">
+          <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+            {isMobile ? (
+              t("platformSettings:title")
+            ) : (
+              <EditorialHighlight>{t("platformSettings:title")}</EditorialHighlight>
+            )}
           </Heading>
-          <Text tone="muted">{t("platformSettings:subtitle")}</Text>
-        </Stack>
+          <Text size="sm" tone="muted">
+            {t("platformSettings:subtitle")}
+          </Text>
+        </header>
 
         {query.isError ? (
           <ErrorState

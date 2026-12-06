@@ -5,7 +5,7 @@ Arabic-first (with English support) tutoring platform frontend for the Egypt mar
 ## Structure
 
 - `apps/portal` — React 19 + React Router 7 + TanStack Query portal covering public auth, **Student**, **Teacher**, **Admin**, and **Super Admin** workflows.
-- `packages/ui` — Shared accessible design system, design tokens (`tokens.css` / `editorial.css`), Radix primitives, Lucide icon registry, and responsive mobile/desktop primitives.
+- `packages/ui` — Shared accessible design system, design tokens, Radix primitives, Lucide icon registry, and separated mobile/desktop primitives.
 - `packages/api` — Strict Zod contract layer, HTTP client, auth/refresh/session handling, realtime SSE client with polling fallback, and live/mock adapters.
 - `packages/config` — Shared ESLint, TypeScript, and Vite configurations.
 - `mobile` — Capacitor 8 Android APK wrapper (`academy.noldg.app`) with native video protection (`FLAG_SECURE`), fullscreen orientation, status-bar theme sync, and FCM push registration.
@@ -15,25 +15,27 @@ Arabic-first (with English support) tutoring platform frontend for the Egypt mar
 - Node.js 24 LTS (`.nvmrc`)
 - pnpm 11.28.11 via Corepack
 
-## Install
+## Install & Run
 
 ```sh
 corepack pnpm@11.28.11 install --frozen-lockfile
-```
-
-If pnpm cannot hard-link from its global store on Windows, `.npmrc` directs it to `.pnpm-store` inside this repository so links remain on the same volume.
-
-## Run
-
-Local development defaults to mock mode (`VITE_API_MODE=mock`):
-
-```sh
 pnpm dev
 ```
 
-To run against the live backend API, set `VITE_API_MODE=live` and `VITE_API_BASE_URL` (for example `http://localhost:3000/api`). See `.env.example` and [env reference](docs/env-reference.md) for all public `VITE_*` variables; never store secrets in Vite variables.
+Local development defaults to `VITE_API_MODE=mock`. To run against the live backend API, set `VITE_API_MODE=live` and `VITE_API_BASE_URL` (for example `http://localhost:3000/api`).
 
-## Verification Gates
+### Production Build Environment Variables
+
+Public `VITE_*` variables required by `pnpm build` (never put secrets in `VITE_*` variables; see `.env.example`):
+
+- `VITE_API_MODE=live`
+- `VITE_API_ORIGIN` — HTTPS API origin without path (e.g. `https://api.noldg.academy`)
+- `VITE_API_BASE_URL` — Full API base URL (e.g. `https://api.noldg.academy/api`)
+- `VITE_UPLOAD_ORIGINS` — Comma-separated HTTPS upload origins (e.g. `https://api.cloudinary.com`)
+- `VITE_IMAGE_ORIGINS` — Comma-separated HTTPS image origins (e.g. `https://res.cloudinary.com`)
+- `VITE_MEDIA_ORIGINS` (optional) — Comma-separated HTTPS video playback origins
+
+## Verification Checks
 
 ```sh
 pnpm format:check
@@ -42,22 +44,12 @@ pnpm lint:rules
 pnpm typecheck
 pnpm test
 pnpm build
-pnpm build:demo
+pnpm check:no-dev-routes
+pnpm check:bundle-size
 pnpm test:headers
 pnpm test:scripts
-pnpm check:bundle-size
-pnpm check:no-dev-routes
 pnpm knip
 pnpm dependency-cruiser
-pnpm test:e2e
-pnpm test:e2e:demo
 ```
 
-## Documentation
-
-- Deployment & hosting CSP headers: [docs/deployment.md](docs/deployment.md)
-- Public environment variables: [docs/env-reference.md](docs/env-reference.md)
-- Security & observability: [docs/security.md](docs/security.md), [docs/observability.md](docs/observability.md)
-- Backend API contracts & handoff: [docs/backend-handoff/README.md](docs/backend-handoff/README.md)
-- Architecture Decision Records: `docs/decisions/`
-- Android APK build guide: [mobile/README.md](mobile/README.md)
+For Android APK build instructions, see [mobile/README.md](mobile/README.md).

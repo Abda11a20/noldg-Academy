@@ -26,7 +26,29 @@
       "lessonsAvailableNow": "حصة متاحة",
       "avgQuizPercent": "متوسط الكويزات",
       "avgExamPercent": "متوسط الامتحانات",
+      "avgScoreShort": "متوسط الدرجات",
       "examsSummary": "امتحانات: {{taken}} · باقي: {{notTaken}}"
+    },
+    "desktop": {
+      "resumeCta": "استئناف الدرس",
+      "subjectProgressTitle": "تقدمك في المواد",
+      "subjectProgressDetails": "التفاصيل",
+      "subjectLessonsCount": "{{completed}} من {{total}} حصة",
+      "attentionTitle": "محتاج انتباهك",
+      "allClearTitle": "كل حصصك وطلباتك تمام",
+      "allClearBody": "مفيش طلبات معلقة أو حصص بتخلص قريب دلوقتي.",
+      "scheduleTable": {
+        "title": "حصصك المتاحة والقادمة",
+        "lessonCol": "الحصة",
+        "teacherCol": "المعلم",
+        "windowCol": "متاح حتى",
+        "statusCol": "الحالة",
+        "openCta": "افتح الدرس",
+        "statusActive": "متاح الآن",
+        "statusEnding": "ينتهي قريبًا"
+      },
+      "tasksTitle": "مهام قريبة",
+      "tasksAll": "كل الاختبارات"
     },
     "continueWatching": {
       "title": "واصل المشاهدة",

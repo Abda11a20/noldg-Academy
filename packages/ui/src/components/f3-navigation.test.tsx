@@ -1,5 +1,5 @@
 import { axe } from "jest-axe";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { AppShell } from "./layout/AppShell";
@@ -133,4 +133,17 @@ it("renders a secure remote avatar and intermediate breadcrumb labels as text", 
   );
   expect(screen.getByText("Section")).not.toHaveAttribute("aria-current");
   expect(screen.getByRole("img", { name: "Remote avatar" })).toBeInTheDocument();
+});
+
+it("falls back to initials when a remote avatar URL is unsafe or fails to load", () => {
+  render(
+    <>
+      <Avatar label="Unsafe avatar" initials="UA" remoteSrc="http://insecure.test/avatar.png" />
+      <Avatar label="Broken avatar" initials="BA" remoteSrc="https://cdn.example.test/broken.png" />
+    </>,
+  );
+  expect(screen.getByRole("img", { name: "Unsafe avatar" })).toHaveTextContent("UA");
+  const brokenImg = screen.getByRole("img", { name: "Broken avatar" });
+  fireEvent.error(brokenImg);
+  expect(screen.getByRole("img", { name: "Broken avatar" })).toHaveTextContent("BA");
 });

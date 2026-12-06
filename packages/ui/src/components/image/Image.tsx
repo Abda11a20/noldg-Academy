@@ -6,10 +6,18 @@ export interface ImageProps {
   alt: string;
   fixedAspect?: boolean;
   className?: string;
+  onError?: () => void;
 }
 
 /** Renders a registered image with required alternative text and lazy loading. */
-export function Image({ asset, remoteSrc, alt, fixedAspect = false, className = "" }: ImageProps) {
+export function Image({
+  asset,
+  remoteSrc,
+  alt,
+  fixedAspect = false,
+  className = "",
+  onError,
+}: ImageProps) {
   const image = asset ? images[asset] : undefined;
   const source = image?.src ?? safeImageSource(remoteSrc);
   if (!source) return null;
@@ -21,6 +29,7 @@ export function Image({ asset, remoteSrc, alt, fixedAspect = false, className = 
       className={`${aspectClass} ${className}`.trim()}
       decoding="async"
       loading="lazy"
+      {...(onError ? { onError } : {})}
       referrerPolicy="no-referrer"
       src={source}
       {...(image ? { height: image.height, width: image.width } : {})}
@@ -28,7 +37,8 @@ export function Image({ asset, remoteSrc, alt, fixedAspect = false, className = 
   );
 }
 
-function safeImageSource(value?: string): string | undefined {
+/** Returns a safe HTTPS remote image URL or undefined when the input is not HTTPS. */
+export function safeImageSource(value?: string): string | undefined {
   if (!value) return undefined;
   try {
     const parsed = new URL(value);

@@ -1,29 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-  Button,
-  Container,
-  EditorialHighlight,
-  Heading,
-  Link,
-  Logo,
-  StatCard,
-  StatGrid,
-  Text,
-} from "@noldg/ui";
+import { Heading, Link } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { StudentDashboard } from "@noldg/api/contracts/dashboards";
+import type { StudentLesson } from "@noldg/api/contracts/learning";
 import { getStudentDashboard } from "@noldg/api/endpoints/dashboards";
+import { getMyLessons } from "@noldg/api/endpoints/learning";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { DASHBOARD_QUERY_KEYS } from "../../../shared/dashboards/dashboard-query-keys";
-import { formatNumber } from "../../../shared/i18n/formatting";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { formatCairoDateTime } from "../../../shared/time/time";
+import { useLayoutMode, type LayoutMode } from "../../../shared/platform/useLayoutMode";
 import { DashboardStateGuard } from "../components/DashboardHeader";
-import {
-  ContinueWatchingBand,
-  StudentDashboardWidgets,
-} from "../components/StudentDashboardWidgets";
+import { StudentHomeDesktopView } from "../components/StudentHomeDesktopView";
+import { StudentHomeMobileView } from "../components/StudentHomeMobileView";
 
 const DASHBOARD_STALE_MS = 30_000;
 
@@ -38,175 +27,58 @@ function formatTodayCairo(iso: string | undefined, locale: "ar-EG" | "en-EG"): s
   }).format(safe);
 }
 
-function StudentStatsStrip({ stats }: { stats: NonNullable<StudentDashboard["stats"]> }) {
-  const { t } = useTranslation("dashboards");
-  const quizValue =
-    stats.avgQuizPercent !== null
-      ? `${formatNumber(stats.avgQuizPercent)}%`
-      : t("common.notAvailableShort");
-  const examValue =
-    stats.avgExamPercent !== null
-      ? `${formatNumber(stats.avgExamPercent)}%`
-      : t("common.notAvailableShort");
-
-  return (
-    <StatGrid columns={4}>
-      <StatCard
-        label={t("student.stats.lessonsWatched")}
-        value={formatNumber(stats.lessonsWatched)}
-      />
-      <StatCard
-        label={t("student.stats.lessonsAvailableNow")}
-        value={formatNumber(stats.lessonsAvailableNow)}
-      />
-      <StatCard label={t("student.stats.avgQuizPercent")} value={quizValue} />
-      <StatCard
-        label={t("student.stats.avgExamPercent")}
-        trend={t("student.stats.examsSummary", {
-          taken: stats.examsTaken,
-          notTaken: stats.examsNotTaken,
-        })}
-        value={examValue}
-      />
-    </StatGrid>
-  );
-}
-
-function HeroSideNote({
-  data,
-  locale,
-}: {
-  data?: StudentDashboard | undefined;
-  locale: "ar-EG" | "en-EG";
-}) {
-  const { t } = useTranslation("dashboards");
-  const nextAssessment = data?.upcomingAssessments[0];
-  const nextEnding = data?.endingSoon[0];
-
-  if (nextAssessment) {
-    return (
-      <aside className="hidden border-s border-border-strong ps-5 text-sm text-foreground-muted lg:block">
-        <p className="text-xs font-medium text-foreground-muted">
-          {t("student.heroMeta.upcomingExamLabel")}
-        </p>
-        <p className="mt-1 font-display text-base font-bold text-foreground">
-          {nextAssessment.title}
-        </p>
-        <p className="mt-1">
-          {t("student.upcomingAssessments.windowEnds", {
-            time: formatCairoDateTime(nextAssessment.windowEnd, locale),
-          })}
-        </p>
-      </aside>
-    );
-  }
-
-  if (nextEnding) {
-    return (
-      <aside className="hidden border-s border-border-strong ps-5 text-sm text-foreground-muted lg:block">
-        <p className="text-xs font-medium text-foreground-muted">
-          {t("student.heroMeta.endingSoonLabel")}
-        </p>
-        <p className="mt-1 font-display text-base font-bold text-foreground">{nextEnding.title}</p>
-        <p className="mt-1">{formatCairoDateTime(nextEnding.windowEnd, locale)}</p>
-      </aside>
-    );
-  }
-
-  return (
-    <aside className="hidden border-s border-border-strong ps-5 text-sm text-foreground-muted lg:block">
-      <Text size="sm" tone="muted">
-        {t("student.subtitle")}
-      </Text>
-    </aside>
-  );
-}
-
-function StudentEditorialFooter() {
-  const { t } = useTranslation(["dashboards", "common"]);
-  return (
-    <footer className="mt-4 flex flex-wrap items-center gap-6 border-t border-border-strong pt-6 text-sm text-foreground-muted">
-      <Logo alt={t("common:logoAlt")} className="h-6" />
-      <Link to={ROUTE_PATHS.studentTeachers}>{t("common:navigation.studentTeachers")}</Link>
-      <Link to={ROUTE_PATHS.studentLessons}>{t("common:navigation.studentLessons")}</Link>
-      <Link to={ROUTE_PATHS.studentPurchases}>{t("common:navigation.studentPurchases")}</Link>
-      <Link to={ROUTE_PATHS.account}>{t("common:navigation.account")}</Link>
-      <span className="ms-auto">{t("dashboards:student.footer.copyright")}</span>
-    </footer>
-  );
-}
-
-function StudentHero({
-  kicker,
-  displayName,
-  enabled,
-  refreshing,
-  onRefresh,
-  data,
-  locale,
-}: {
-  kicker: string;
-  displayName: string;
-  enabled: boolean;
-  refreshing: boolean;
-  onRefresh: () => void;
-  data?: StudentDashboard | undefined;
-  locale: "ar-EG" | "en-EG";
-}) {
-  const { t } = useTranslation("dashboards");
-  return (
-    <header className="grid grid-cols-1 items-end gap-6 pt-2 lg:grid-cols-[1fr_20rem] lg:gap-12 lg:pt-6">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-foreground-muted sm:text-sm">{kicker}</p>
-          {enabled ? (
-            <Button loading={refreshing} onClick={onRefresh} size="sm" variant="ghost">
-              {t("common.refresh")}
-            </Button>
-          ) : null}
-        </div>
-        <Heading className="text-3xl leading-tight sm:text-5xl lg:text-6xl" level={1} size="xl">
-          {t("student.welcome", { name: displayName })}
-        </Heading>
-        <p className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-          <EditorialHighlight>{t("student.heroHighlight")}</EditorialHighlight>
-        </p>
-      </div>
-      <HeroSideNote data={data} locale={locale} />
-    </header>
-  );
-}
-
 function buildHeroKicker(data: StudentDashboard | undefined, locale: "ar-EG" | "en-EG"): string {
   const dateLabel = formatTodayCairo(data?.serverNow, locale);
   const trackName = data?.profile.track?.name;
   return trackName ? `${dateLabel} · ${trackName}` : dateLabel;
 }
 
-function StudentDashboardContent({
+function StudentHomeContent({
   data,
+  layoutMode,
+  displayName,
   locale,
+  lessons,
+  refreshing,
+  onRefresh,
 }: {
-  data: StudentDashboard;
+  data: StudentDashboard | undefined;
+  layoutMode: LayoutMode;
+  displayName: string;
   locale: "ar-EG" | "en-EG";
+  lessons: readonly StudentLesson[];
+  refreshing: boolean;
+  onRefresh: () => void;
 }) {
+  const { t } = useTranslation("dashboards");
+  if (!data) {
+    return <Heading level={1}>{t("student.welcome", { name: displayName })}</Heading>;
+  }
+  if (layoutMode === "mobile") {
+    return (
+      <StudentHomeMobileView
+        data={data}
+        displayName={displayName}
+        kicker={buildHeroKicker(data, locale)}
+        locale={locale}
+      />
+    );
+  }
   return (
-    <div className="flex flex-col gap-10">
-      <ContinueWatchingBand items={data.continueWatching} locale={locale} />
-      {data.stats ? <StudentStatsStrip stats={data.stats} /> : null}
-      <StudentDashboardWidgets data={data} />
-      <StudentEditorialFooter />
-    </div>
+    <StudentHomeDesktopView
+      data={data}
+      dateLabel={formatTodayCairo(data.serverNow, locale)}
+      displayName={displayName}
+      lessons={lessons}
+      locale={locale}
+      onRefresh={onRefresh}
+      refreshing={refreshing}
+    />
   );
 }
 
-/** Editorial student home page matching both the desktop & mobile paper-ink design references. */
-export function StudentDashboardPage() {
-  const { t, i18n } = useTranslation("dashboards");
-  const { user } = useAuthSnapshot();
+function useStudentDashboardData(layoutMode: LayoutMode) {
   const enabled = capabilities.dashboardStudent;
-  const locale: "ar-EG" | "en-EG" = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
-
   const query = useQuery({
     queryKey: DASHBOARD_QUERY_KEYS.student,
     queryFn: ({ signal }) => getStudentDashboard(signal),
@@ -214,41 +86,53 @@ export function StudentDashboardPage() {
     staleTime: DASHBOARD_STALE_MS,
     refetchOnWindowFocus: true,
   });
+  const lessonsQuery = useQuery({
+    queryKey: ["student", "home-subject-progress"],
+    queryFn: () => getMyLessons({ page: 1, pageSize: 50 }),
+    enabled: enabled && layoutMode === "desktop" && capabilities.myLessonsList,
+    staleTime: DASHBOARD_STALE_MS,
+    retry: false,
+  });
+  return { enabled, query, lessons: lessonsQuery.data?.items ?? [] };
+}
+
+/** Dispatches cleanly between the separated Desktop and Mobile/APK student home views. */
+export function StudentDashboardPage() {
+  const { t, i18n } = useTranslation("dashboards");
+  const { user } = useAuthSnapshot();
+  const layoutMode = useLayoutMode();
+  const locale: "ar-EG" | "en-EG" = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
+  const { enabled, query, lessons } = useStudentDashboardData(layoutMode);
 
   const displayName = user?.name ?? query.data?.profile.name ?? "";
-  const kicker = buildHeroKicker(query.data, locale);
   const refreshing = query.isFetching && !query.isLoading;
 
   return (
-    <Container size="lg">
-      <div className="flex flex-col gap-8 pb-6">
-        <StudentHero
+    <div className="mx-auto w-full max-w-6xl">
+      <DashboardStateGuard
+        enabled={enabled}
+        error={query.error}
+        isError={query.isError}
+        isLoading={query.isLoading}
+        onRetry={() => void query.refetch()}
+        unavailableActions={
+          <div className="flex flex-wrap gap-4">
+            <Link to={ROUTE_PATHS.studentTeachers}>{t("student.findTeachersAction")}</Link>
+            <Link to={ROUTE_PATHS.studentLessons}>{t("student.viewLessonsAction")}</Link>
+          </div>
+        }
+        unavailableMessage={t("student.unavailable")}
+      >
+        <StudentHomeContent
           data={query.data}
           displayName={displayName}
-          enabled={enabled}
-          kicker={kicker}
+          layoutMode={layoutMode}
+          lessons={lessons}
           locale={locale}
           onRefresh={() => void query.refetch()}
           refreshing={refreshing}
         />
-
-        <DashboardStateGuard
-          enabled={enabled}
-          error={query.error}
-          isError={query.isError}
-          isLoading={query.isLoading}
-          onRetry={() => void query.refetch()}
-          unavailableActions={
-            <div className="flex flex-wrap gap-4">
-              <Link to={ROUTE_PATHS.studentTeachers}>{t("student.findTeachersAction")}</Link>
-              <Link to={ROUTE_PATHS.studentLessons}>{t("student.viewLessonsAction")}</Link>
-            </div>
-          }
-          unavailableMessage={t("student.unavailable")}
-        >
-          {query.data ? <StudentDashboardContent data={query.data} locale={locale} /> : null}
-        </DashboardStateGuard>
-      </div>
-    </Container>
+      </DashboardStateGuard>
+    </div>
   );
 }

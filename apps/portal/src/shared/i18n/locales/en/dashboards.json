@@ -26,7 +26,29 @@
       "lessonsAvailableNow": "Available now",
       "avgQuizPercent": "Quiz average",
       "avgExamPercent": "Exam average",
+      "avgScoreShort": "Average score",
       "examsSummary": "Taken: {{taken}} · Not taken: {{notTaken}}"
+    },
+    "desktop": {
+      "resumeCta": "Resume lesson",
+      "subjectProgressTitle": "Your subject progress",
+      "subjectProgressDetails": "Details",
+      "subjectLessonsCount": "{{completed}} of {{total}} lessons",
+      "attentionTitle": "Needs attention",
+      "allClearTitle": "Everything is on track",
+      "allClearBody": "No pending orders or expiring lessons right now.",
+      "scheduleTable": {
+        "title": "Your active lessons",
+        "lessonCol": "Lesson",
+        "teacherCol": "Teacher",
+        "windowCol": "Available until",
+        "statusCol": "Status",
+        "openCta": "Open",
+        "statusActive": "Available",
+        "statusEnding": "Ending soon"
+      },
+      "tasksTitle": "Upcoming tasks",
+      "tasksAll": "All assessments"
     },
     "continueWatching": {
       "title": "Continue watching",

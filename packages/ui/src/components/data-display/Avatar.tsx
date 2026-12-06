@@ -1,5 +1,5 @@
-import type { HTMLAttributes } from "react";
-import { Image } from "../image/Image";
+import { useState, type HTMLAttributes } from "react";
+import { Image, safeImageSource } from "../image/Image";
 import type { ImageKey } from "../../images";
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
@@ -22,19 +22,24 @@ export function Avatar({
   className = "",
   ...props
 }: AvatarProps) {
-  const hasImage = Boolean(asset || remoteSrc);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const safeRemote = safeImageSource(remoteSrc);
+  const currentKey = asset ?? safeRemote ?? null;
+  const showImage = Boolean(currentKey && failedSrc !== currentKey);
+
   return (
     <span
-      {...(!hasImage ? { "aria-label": label, role: "img" } : {})}
+      {...(!showImage ? { "aria-label": label, role: "img" } : {})}
       className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-strong bg-background font-display font-bold text-foreground ${sizes[size]} ${className}`.trim()}
       {...props}
     >
-      {asset || remoteSrc ? (
+      {showImage ? (
         <Image
           alt={label}
           {...(asset ? { asset } : {})}
-          {...(remoteSrc ? { remoteSrc } : {})}
+          {...(safeRemote ? { remoteSrc: safeRemote } : {})}
           className="size-full object-cover"
+          onError={() => setFailedSrc(currentKey)}
         />
       ) : (
         initials

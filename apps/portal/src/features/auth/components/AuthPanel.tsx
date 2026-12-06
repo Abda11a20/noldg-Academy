@@ -6,29 +6,41 @@ export interface AuthPanelProps {
   subtitle: string;
   brandAlt?: string;
   showBrandMark?: boolean;
+  mobileHeader?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-/** Editorial paper-canvas authentication container matching the mobile and desktop design screens. */
+/** Separated editorial authentication container (clean warm-paper mobile canvas + elevated desktop card). */
 export function AuthPanel({
   title,
   subtitle,
   brandAlt,
   showBrandMark = false,
+  mobileHeader,
+  footer,
   children,
 }: AuthPanelProps) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-6 py-4 sm:py-10">
-      {showBrandMark && brandAlt ? <Logo alt={brandAlt} className="h-11 self-start" /> : null}
-      <header className="flex flex-col gap-1.5 border-b border-border pb-4">
-        <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
-          {title}
-        </Heading>
-        <Text className="text-sm" tone="muted">
-          {subtitle}
-        </Text>
-      </header>
-      <div className="flex flex-col gap-5">{children}</div>
-    </section>
+    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-md flex-col justify-between py-2 md:min-h-0 md:py-10">
+      <div>
+        {mobileHeader ? <div className="-mx-5 -mt-4 mb-5 md:hidden">{mobileHeader}</div> : null}
+        <section className="flex flex-col gap-6 md:rounded-2xl md:border md:border-border md:bg-surface md:p-8">
+          {showBrandMark && brandAlt ? (
+            <Logo alt={brandAlt} className="mt-4 h-14 self-start md:mt-0 md:h-12" />
+          ) : null}
+          <header className="flex flex-col gap-1.5">
+            <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
+              {title}
+            </Heading>
+            <Text className="text-sm" tone="muted">
+              {subtitle}
+            </Text>
+          </header>
+          <div className="flex flex-col gap-5">{children}</div>
+        </section>
+      </div>
+      {footer ? <div className="pt-8">{footer}</div> : null}
+    </div>
   );
 }

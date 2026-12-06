@@ -3,21 +3,26 @@ import { useTranslation } from "react-i18next";
 import { AppError } from "@noldg/api/errors";
 import {
   Button,
+  Container,
+  EditorialHighlight,
   EmptyState,
   ErrorState,
   Heading,
   Pagination,
-  SearchField,
   Skeleton,
-  Tabs,
+  SurfacePanel,
 } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { OrderListQuery } from "@noldg/api/contracts/orders";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
-import { getAdminOrderPath, ROUTE_PATHS } from "../../../shared/navigation/routes";
-import { OrderCard } from "../components/OrderCard";
+import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
+import {
+  AdminOrdersDesktopTable,
+  AdminOrdersMobileList,
+  AdminOrdersToolbar,
+} from "../components/AdminOrdersViews";
 import { useAdminOrders } from "../hooks/useOrders";
-import { AdminOrderFilters } from "../components/AdminOrderFilters";
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 const ORDER_STATUSES = ["awaiting_payment", "completed", "rejected", "closed"] as const;
@@ -55,11 +60,88 @@ function buildOrderQuery(
   };
 }
 
-/** Renders the admin review queue using server-side list state and pagination. */
+function AdminOrdersBody({
+  isMobile,
+  data,
+  dataUpdatedAt,
+  onPageChange,
+  onPageSizeChange,
+}: {
+  isMobile: boolean;
+  data: {
+    items: Parameters<typeof AdminOrdersMobileList>[0]["items"];
+    page: number;
+    pageSize: number;
+    total: number;
+  };
+  dataUpdatedAt: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+}) {
+  const { t } = useTranslation("orders");
+  const statusLabels = {
+    awaiting_payment: t("status.awaiting_payment"),
+    completed: t("status.completed"),
+    rejected: t("status.rejected"),
+    expired: t("status.expired"),
+    cancelled: t("status.cancelled"),
+  } as const;
+
+  const listContent = !data.items.length ? (
+    <EmptyState description={t("emptyDescription")} icon="book" title={t("emptyTitle")} />
+  ) : isMobile ? (
+    <AdminOrdersMobileList
+      items={data.items}
+      labels={statusLabels}
+      receivedAtMs={dataUpdatedAt}
+      remainingLabel={t("remainingTime")}
+    />
+  ) : (
+    <AdminOrdersDesktopTable
+      items={data.items}
+      labels={statusLabels}
+      receivedAtMs={dataUpdatedAt}
+      remainingLabel={t("remainingTime")}
+    />
+  );
+
+  const pagination = (
+    <Pagination
+      nextLabel={t("next")}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      page={data.page}
+      pageLabel={t("ordersTitle")}
+      pageSize={data.pageSize}
+      pageSizeLabel={t("pageSize")}
+      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizePlaceholder={t("pageSize")}
+      pageStatus={(page, pages) => t("page", { page, pages })}
+      previousLabel={t("previous")}
+      total={data.total}
+    />
+  );
+
+  return (
+    <>
+      {listContent}
+      {isMobile ? (
+        data.total > data.pageSize ? (
+          pagination
+        ) : null
+      ) : (
+        <SurfacePanel className="py-3">{pagination}</SurfacePanel>
+      )}
+    </>
+  );
+}
+
+/** Renders the separated Desktop and Mobile admin orders review queue with URL-backed filters and pagination. */
 export function AdminOrdersPage() {
   const { t } = useTranslation("orders");
+  const isMobile = useLayoutMode() === "mobile";
   const list = useListUrlState();
-  const status = list.state.filters.status;
+  const status = list.state.filters.status ?? "all";
   const filtersEnabled = capabilities.orderAdminFilters;
   const query = useMemo(
     () =>
@@ -73,106 +155,75 @@ export function AdminOrdersPage() {
     [list.state, filtersEnabled],
   );
   const result = useAdminOrders(query);
-  if (result.isPending)
+
+  const handleStatusChange = (value: string) => {
+    const nextFilters = { ...list.state.filters };
+    if (value === "all") delete nextFilters.status;
+    else nextFilters.status = value;
+    list.setFilters(nextFilters);
+  };
+
+  if (result.isPending) {
     return (
-      <section className="space-y-4">
-        <Heading level={1}>{t("ordersTitle")}</Heading>
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-      </section>
+      <Container size="lg">
+        <section className="space-y-4">
+          <Heading level={1}>{t("ordersTitle")}</Heading>
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </section>
+      </Container>
     );
-  if (result.isError)
+  }
+
+  if (result.isError) {
+    const isForbidden = result.error instanceof AppError && result.error.status === 403;
     return (
-      <ErrorState
-        title={t("loadError")}
-        description={
-          result.error instanceof AppError && result.error.status === 403
-            ? t("403")
-            : t("loadError")
-        }
-        retryLabel={t("retry")}
-        onRetry={() => void result.refetch()}
-      />
+      <Container size="lg">
+        <ErrorState
+          description={isForbidden ? t("403") : t("loadError")}
+          onRetry={() => void result.refetch()}
+          retryLabel={t("retry")}
+          title={t("loadError")}
+        />
+      </Container>
     );
+  }
+
   return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level={1}>{t("ordersTitle")}</Heading>
-        <Button to={ROUTE_PATHS.adminManualOrder}>{t("manualTitle")}</Button>
-      </div>
-      <SearchField
-        id="orders-search"
-        label={t("search")}
-        value={list.state.search}
-        onChange={(event) => list.setSearch(event.currentTarget.value)}
-      />
-      {filtersEnabled ? (
-        <AdminOrderFilters filters={list.state.filters} onChange={list.setFilters} />
-      ) : null}
-      <Tabs
-        label={t("statusLabel")}
-        value={status ?? "all"}
-        onValueChange={(value) => {
-          const nextFilters = { ...list.state.filters };
-          if (value === "all") delete nextFilters.status;
-          else nextFilters.status = value;
-          list.setFilters(nextFilters);
-        }}
-        items={[
-          { value: "all", label: t("allStatuses"), content: null },
-          { value: "awaiting_payment", label: t("status.awaiting_payment"), content: null },
-          { value: "completed", label: t("status.completed"), content: null },
-          { value: "rejected", label: t("status.rejected"), content: null },
-          { value: "closed", label: t("closed"), content: null },
-        ]}
-      />
-      {result.data.items.length ? (
-        <div className="space-y-3">
-          {result.data.items.map((order) => (
-            <OrderCard
-              key={order.id}
-              order={order}
-              href={getAdminOrderPath(order.id)}
-              labels={{
-                awaiting_payment: t("status.awaiting_payment"),
-                completed: t("status.completed"),
-                rejected: t("status.rejected"),
-                expired: t("status.expired"),
-                cancelled: t("status.cancelled"),
-              }}
-              remainingLabel={t("remainingTime")}
-              receivedAtMs={result.dataUpdatedAt}
-              adminView
-              adminLabels={{
-                student: (value) => t("studentWithValue", { value }),
-                teacher: (value) => t("teacherWithValue", { value }),
-                sender: (value) => t("senderWithValue", { value }),
-                methods: {
-                  instapay: t("methods.instapay"),
-                  wallet: t("methods.wallet"),
-                  cash: t("methods.cash"),
-                },
-              }}
-            />
-          ))}
-        </div>
-      ) : (
-        <EmptyState icon="book" title={t("emptyTitle")} description={t("emptyDescription")} />
-      )}
-      <Pagination
-        page={result.data.page}
-        pageSize={result.data.pageSize}
-        total={result.data.total}
-        pageLabel={t("ordersTitle")}
-        pageSizeLabel={t("pageSize")}
-        pageSizePlaceholder={t("pageSize")}
-        previousLabel={t("previous")}
-        nextLabel={t("next")}
-        pageSizeOptions={PAGE_SIZE_OPTIONS}
-        pageStatus={(page, pages) => t("page", { page, pages })}
-        onPageChange={list.setPage}
-        onPageSizeChange={list.setPageSize}
-      />
-    </section>
+    <Container size="lg">
+      <section className="space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <Heading className={isMobile ? "text-2xl" : "text-3xl"} level={1} size="xl">
+            {isMobile ? (
+              t("ordersTitle")
+            ) : (
+              <EditorialHighlight>{t("ordersTitle")}</EditorialHighlight>
+            )}
+          </Heading>
+          <Button size={isMobile ? "sm" : "md"} to={ROUTE_PATHS.adminManualOrder}>
+            {isMobile ? t("newManualShort") : t("manualTitle")}
+          </Button>
+        </header>
+
+        <AdminOrdersToolbar
+          filters={list.state.filters}
+          filtersEnabled={filtersEnabled}
+          isMobile={isMobile}
+          onFiltersChange={list.setFilters}
+          onSearch={list.setSearch}
+          onStatusChange={handleStatusChange}
+          search={list.state.search}
+          status={status}
+        />
+
+        <AdminOrdersBody
+          data={result.data}
+          dataUpdatedAt={result.dataUpdatedAt}
+          isMobile={isMobile}
+          onPageChange={list.setPage}
+          onPageSizeChange={list.setPageSize}
+        />
+      </section>
+    </Container>
   );
 }

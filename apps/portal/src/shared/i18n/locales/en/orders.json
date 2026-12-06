@@ -121,6 +121,21 @@
   "createManual": "Create and approve",
   "manualConfirmTitle": "Confirm manual cash order",
   "manualConfirmDescription": "Check the student and product details before creating and approving the order.",
+  "adminTable": {
+    "orderCol": "Order",
+    "studentCol": "Student",
+    "productCol": "Product & teacher",
+    "paymentCol": "Payment",
+    "amountCol": "Amount",
+    "statusCol": "Status",
+    "actionCol": "Action",
+    "review": "Review"
+  },
+  "priceFrozenTitle": "Price frozen at order creation",
+  "decisionCardTitle": "Review decision",
+  "detailsSectionTitle": "Transfer details",
+  "paymentNotes": "Payment notes",
+  "newManualShort": "+ Manual order",
   "403": "You do not have permission to view these orders.",
   "errors": {
     "ORDER_ALREADY_OPEN": "You already have an open order for this product.",

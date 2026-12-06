@@ -121,6 +121,21 @@
   "createManual": "إنشاء الطلب واعتماده",
   "manualConfirmTitle": "تأكيد إنشاء الطلب النقدي",
   "manualConfirmDescription": "تأكد من بيانات الطالب والمنتج قبل إنشاء الطلب واعتماده.",
+  "adminTable": {
+    "orderCol": "رقم الطلب",
+    "studentCol": "الطالب",
+    "productCol": "المنتج والمعلم",
+    "paymentCol": "الدفع والمرسل",
+    "amountCol": "المبلغ",
+    "statusCol": "الحالة",
+    "actionCol": "الإجراء",
+    "review": "مراجعة"
+  },
+  "priceFrozenTitle": "السعر متجمّد عند إنشاء الطلب",
+  "decisionCardTitle": "قرار المراجعة",
+  "detailsSectionTitle": "بيانات التحويل",
+  "paymentNotes": "ملاحظات الدفع",
+  "newManualShort": "+ طلب يدوي",
   "403": "ليس لديك صلاحية لعرض هذه الطلبات.",
   "errors": {
     "ORDER_ALREADY_OPEN": "لديك طلب مفتوح بالفعل لهذا المنتج.",

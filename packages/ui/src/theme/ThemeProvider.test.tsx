@@ -92,5 +92,7 @@ describe("ThemeProvider and vector Logo", () => {
     expect(screen.getByRole("img", { name: "Noldg full lockup" })).toBeInTheDocument();
     rerender(<Logo alt="Noldg monogram" variant="mark" />);
     expect(screen.getByRole("img", { name: "Noldg monogram" })).toBeInTheDocument();
+    rerender(<Logo alt="Noldg app icon" variant="appIcon" />);
+    expect(screen.getByRole("img", { name: "Noldg app icon" })).toBeInTheDocument();
   });
 });

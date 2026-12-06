@@ -30,6 +30,7 @@ const projectIgnores = [
   "**/playwright-report/**",
   "**/test-results/**",
   "mobile/**",
+  "تصميمات المنصه/**",
 ];
 
 export default defineConfig(

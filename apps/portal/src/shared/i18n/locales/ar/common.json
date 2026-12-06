@@ -1,11 +1,25 @@
 {
   "appName": "نولدج",
+  "appNameLatin": "NOLDG ACADEMY",
   "logoAlt": "شعار نولدج",
+  "back": "رجوع",
+  "searchPlaceholder": "ابحث عن درس أو معلم...",
   "changeLanguage": "تغيير اللغة",
   "theme": {
     "green": "أخضر",
     "sky": "أزرق سماوي",
+    "skyShort": "سماوي",
     "switchTo": "التبديل إلى الوضع {{theme}}"
+  },
+  "mobileHeaders": {
+    "teacher": "المدرس",
+    "checkout": "تأكيد الطلب",
+    "orderDetail": "تفاصيل الطلب",
+    "lesson": "الدرس",
+    "assessment": "اختبار",
+    "result": "نتيجتك",
+    "purchases": "مشترياتي",
+    "notifications": "الإشعارات"
   },
   "mobileAccountMenu": "قائمة الحساب",
   "languageArabic": "العربية",

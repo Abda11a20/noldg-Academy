@@ -1,6 +1,6 @@
 import { LOCKUP_LATIN_PATH, MARK_NOON_PATH, WORDMARK_AR_PATH } from "./logo-paths";
 
-export type LogoVariant = "wordmark" | "lockup" | "mark";
+export type LogoVariant = "wordmark" | "lockup" | "mark" | "appIcon";
 
 export interface LogoProps {
   alt: string;
@@ -13,6 +13,24 @@ export interface LogoProps {
 export function Logo({ alt, variant = "wordmark", inverted = false, className = "" }: LogoProps) {
   const bodyFill = inverted ? "var(--color-primary-foreground)" : "var(--color-foreground)";
   const dotFill = "var(--color-accent)";
+
+  if (variant === "appIcon") {
+    return (
+      <svg
+        aria-label={alt}
+        className={`h-9 w-9 shrink-0 ${className}`.trim()}
+        role="img"
+        viewBox="0 0 1024 1024"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <rect fill="var(--color-primary)" height="1024" rx="240" width="1024" />
+        <g transform="translate(281 174) scale(0.756)">
+          <path d={MARK_NOON_PATH} fill="var(--color-primary-foreground)" />
+          <circle cx="334.5" cy="102" fill={dotFill} r="102" />
+        </g>
+      </svg>
+    );
+  }
 
   if (variant === "mark") {
     return (

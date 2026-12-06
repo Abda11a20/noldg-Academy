@@ -56,7 +56,24 @@ export { AppShell, type AppShellProps } from "./components/layout/AppShell";
 export { Sidebar, type SidebarProps } from "./components/navigation/Sidebar";
 export { MobileNav, type MobileNavProps } from "./components/navigation/MobileNav";
 export { BottomTabBar, type BottomTabBarProps } from "./components/navigation/BottomTabBar";
-export { DesktopNavBar, type DesktopNavBarProps } from "./components/navigation/DesktopNavBar";
+export {
+  MobileBackHeader,
+  type MobileBackHeaderProps,
+} from "./components/navigation/MobileBackHeader";
+export {
+  SegmentTabs,
+  type SegmentTabItem,
+  type SegmentTabsProps,
+} from "./components/navigation/SegmentTabs";
+export { StickyBottomBar, type StickyBottomBarProps } from "./components/layout/StickyBottomBar";
+export { EditorialRow, type EditorialRowProps } from "./components/data-display/EditorialRow";
+export {
+  MetricStrip,
+  type MetricStripItem,
+  type MetricStripProps,
+} from "./components/data-display/MetricStrip";
+export { SurfacePanel, type SurfacePanelProps } from "./components/data-display/SurfacePanel";
+export { EditorialNote, type EditorialNoteProps } from "./components/feedback/EditorialNote";
 export { NavItem, type NavItemProps } from "./components/navigation/NavItem";
 export { Divider, type DividerProps } from "./components/layout/Divider";
 export { SectionHeader, type SectionHeaderProps } from "./components/layout/SectionHeader";

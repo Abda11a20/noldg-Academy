@@ -4,12 +4,17 @@ import { Logo } from "../logo/Logo";
 
 export interface TopbarProps {
   logoAlt: string;
-  desktopNavigationSlot?: ReactNode;
+  hasSidebar?: boolean;
+  searchSlot?: ReactNode;
   languageSwitchSlot?: ReactNode;
   themeSwitchSlot?: ReactNode;
+  mobileThemeSwitchSlot?: ReactNode;
   notificationSlot?: ReactNode;
   userMenuSlot?: ReactNode;
+  mobileHeaderSlot?: ReactNode;
+  hideMobileTopbar?: boolean;
   userName?: string;
+  userInitials?: string;
   roleLabel?: string;
   logoutLabel?: string;
   mobileNavigationSlot?: ReactNode;
@@ -17,46 +22,91 @@ export interface TopbarProps {
   loggingOut?: boolean;
 }
 
-/** Renders the shared editorial portal header with horizontal nav, theme/language switches, and user controls. */
-export function Topbar({
-  logoAlt,
-  desktopNavigationSlot,
-  languageSwitchSlot,
-  themeSwitchSlot,
-  notificationSlot,
-  userMenuSlot,
+function DesktopUserChip({
   userName,
+  userInitials,
   roleLabel,
-  logoutLabel,
-  mobileNavigationSlot,
-  onLogout,
-  loggingOut = false,
-}: TopbarProps) {
+  showRole,
+}: {
+  userName?: string | undefined;
+  userInitials?: string | undefined;
+  roleLabel?: string | undefined;
+  showRole: boolean;
+}) {
+  if (!userName) return null;
   return (
-    <header className="sticky top-0 z-sticky border-b border-border-strong bg-background/95 backdrop-blur-xs">
-      <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
-        {mobileNavigationSlot}
-        <Logo alt={logoAlt} className="h-6 sm:h-7" />
-        {desktopNavigationSlot}
-        <div className="ms-auto flex items-center gap-2 sm:gap-3">
-          {themeSwitchSlot}
-          {notificationSlot}
-          {userName ? (
-            <span className="hidden text-sm font-medium text-foreground lg:inline">{userName}</span>
-          ) : null}
-          {roleLabel ? (
-            <span className="hidden text-xs text-foreground-muted xl:inline">{roleLabel}</span>
-          ) : null}
-          {userMenuSlot ? <div className="md:hidden">{userMenuSlot}</div> : null}
-          {onLogout && logoutLabel ? (
-            <span className="hidden md:inline-flex">
-              <Button loading={loggingOut} onClick={onLogout} size="sm" variant="ghost">
-                {logoutLabel}
-              </Button>
-            </span>
-          ) : null}
-          <span className="hidden md:inline-flex">{languageSwitchSlot}</span>
-        </div>
+    <div className="hidden items-center gap-2 ps-1 md:inline-flex">
+      {userInitials ? (
+        <span
+          aria-hidden="true"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground"
+        >
+          {userInitials}
+        </span>
+      ) : null}
+      <span className="text-sm font-semibold text-foreground">{userName}</span>
+      {roleLabel && showRole ? (
+        <span className="hidden text-xs text-foreground-muted xl:inline">{roleLabel}</span>
+      ) : null}
+    </div>
+  );
+}
+
+function TopbarUtilities({ props, hasSidebar }: { props: TopbarProps; hasSidebar: boolean }) {
+  const showDesktopLogout = !hasSidebar && Boolean(props.onLogout && props.logoutLabel);
+  return (
+    <div className="ms-auto flex items-center gap-2 md:gap-2.5">
+      {props.mobileThemeSwitchSlot ? (
+        <span className="md:hidden">{props.mobileThemeSwitchSlot}</span>
+      ) : null}
+      {props.themeSwitchSlot ? (
+        <span className="hidden md:inline-flex">{props.themeSwitchSlot}</span>
+      ) : null}
+      {props.languageSwitchSlot ? (
+        <span className="hidden md:inline-flex">{props.languageSwitchSlot}</span>
+      ) : null}
+      {props.notificationSlot}
+      {props.userMenuSlot ? <div className="md:hidden">{props.userMenuSlot}</div> : null}
+      <DesktopUserChip
+        roleLabel={props.roleLabel}
+        showRole={!hasSidebar}
+        userInitials={props.userInitials}
+        userName={props.userName}
+      />
+      {showDesktopLogout ? (
+        <span className="hidden md:inline-flex">
+          <Button
+            loading={props.loggingOut ?? false}
+            onClick={props.onLogout}
+            size="sm"
+            variant="ghost"
+          >
+            {props.logoutLabel}
+          </Button>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Renders separated desktop (search, dual theme pill, utilities) and mobile (clean editorial) headers with single slot mount. */
+export function Topbar(props: TopbarProps) {
+  const hasSidebar = props.hasSidebar ?? false;
+  const hideMainOnMobile = Boolean(props.hideMobileTopbar || props.mobileHeaderSlot);
+  const rowVisibility = hideMainOnMobile ? "hidden md:flex" : "flex";
+
+  return (
+    <header className="sticky top-0 z-sticky bg-background/95 backdrop-blur-xs md:border-b md:border-border">
+      {props.mobileHeaderSlot ? <div className="md:hidden">{props.mobileHeaderSlot}</div> : null}
+      <div
+        className={`${rowVisibility} h-14 items-center gap-2.5 px-5 md:h-16 md:gap-4 md:px-6 lg:px-10`}
+      >
+        {props.mobileNavigationSlot}
+        <Logo alt={props.logoAlt} className={hasSidebar ? "h-7 md:hidden" : "h-7"} />
+        {props.searchSlot ? (
+          <div className="hidden w-full max-w-md md:block">{props.searchSlot}</div>
+        ) : null}
+        <TopbarUtilities hasSidebar={hasSidebar} props={props} />
       </div>
     </header>
   );

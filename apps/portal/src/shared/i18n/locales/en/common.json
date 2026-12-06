@@ -1,11 +1,25 @@
 {
   "appName": "Noldg Academy",
+  "appNameLatin": "NOLDG ACADEMY",
   "logoAlt": "Noldg Academy logo",
+  "back": "Back",
+  "searchPlaceholder": "Search for a lesson or teacher...",
   "changeLanguage": "Change language",
   "theme": {
     "green": "Green",
     "sky": "Baby Blue",
+    "skyShort": "Sky",
     "switchTo": "Switch to {{theme}} theme"
+  },
+  "mobileHeaders": {
+    "teacher": "Teacher",
+    "checkout": "Confirm order",
+    "orderDetail": "Order details",
+    "lesson": "Lesson",
+    "assessment": "Assessment",
+    "result": "Your result",
+    "purchases": "Purchases",
+    "notifications": "Notifications"
   },
   "mobileAccountMenu": "Account menu",
   "languageArabic": "العربية",

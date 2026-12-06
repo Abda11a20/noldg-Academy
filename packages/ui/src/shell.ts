@@ -22,7 +22,11 @@ export { Container, type ContainerProps } from "./components/layout/Container";
 export { Stack, type StackProps } from "./components/layout/Stack";
 export { Topbar, type TopbarProps } from "./components/navigation/Topbar";
 export { BottomTabBar, type BottomTabBarProps } from "./components/navigation/BottomTabBar";
-export { DesktopNavBar, type DesktopNavBarProps } from "./components/navigation/DesktopNavBar";
+export {
+  MobileBackHeader,
+  type MobileBackHeaderProps,
+} from "./components/navigation/MobileBackHeader";
+export { StickyBottomBar, type StickyBottomBarProps } from "./components/layout/StickyBottomBar";
 export { AppShell, type AppShellProps } from "./components/layout/AppShell";
 export { SectionHeader, type SectionHeaderProps } from "./components/layout/SectionHeader";
 export { Heading, type HeadingProps } from "./components/typography/Heading";

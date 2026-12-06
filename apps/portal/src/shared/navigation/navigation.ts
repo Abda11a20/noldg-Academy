@@ -56,7 +56,7 @@ const navigationItems: readonly NavigationItem[] = [
   },
   {
     id: "student-lessons",
-    icon: "video",
+    icon: "bookMarked",
     labelKey: "navigation.studentLessons",
     route: ROUTE_PATHS.studentLessons,
     allowedRoles: ["student"],
@@ -64,7 +64,7 @@ const navigationItems: readonly NavigationItem[] = [
   },
   {
     id: "student-assessments",
-    icon: "file",
+    icon: "clipboardCheck",
     labelKey: "navigation.studentAssessments",
     route: ROUTE_PATHS.studentAssessments,
     allowedRoles: ["student"],
@@ -72,7 +72,7 @@ const navigationItems: readonly NavigationItem[] = [
   },
   {
     id: "student-results",
-    icon: "graduationCap",
+    icon: "award",
     labelKey: "navigation.studentResults",
     route: ROUTE_PATHS.studentResults,
     allowedRoles: ["student"],
@@ -80,7 +80,7 @@ const navigationItems: readonly NavigationItem[] = [
   },
   {
     id: "student-purchases",
-    icon: "wallet",
+    icon: "shoppingBag",
     labelKey: "navigation.studentPurchases",
     route: ROUTE_PATHS.studentPurchases,
     allowedRoles: ["student"],
@@ -96,7 +96,7 @@ const navigationItems: readonly NavigationItem[] = [
   },
   {
     id: "student-account",
-    icon: "settings",
+    icon: "user",
     labelKey: "navigation.account",
     route: ROUTE_PATHS.account,
     allowedRoles: ["student"],
@@ -283,11 +283,22 @@ export function getNavigationForRole(role: PortalRole): readonly NavigationItem[
   return navigationItems.filter((item) => item.enabled && item.allowedRoles.includes(role));
 }
 
-/** Selects the 5 primary mobile & APK bottom tab bar entries for the current user role. */
+const MOBILE_ICON_OVERRIDES: Readonly<Record<string, IconName>> = {
+  "student-teachers": "layoutGrid",
+  "student-lessons": "bookMarked",
+  "student-assessments": "fileText",
+  "student-account": "user",
+};
+
+/** Selects the 5 primary mobile & APK bottom tab bar entries with exact mobile sheet icons. */
 export function getMobileBottomTabsForRole(role: PortalRole): readonly NavigationItem[] {
   const allowed = getNavigationForRole(role);
   const tabIds = MOBILE_TAB_IDS_BY_ROLE[role];
   return tabIds
     .map((id) => allowed.find((item) => item.id === id))
-    .filter((item): item is NavigationItem => Boolean(item));
+    .filter((item): item is NavigationItem => Boolean(item))
+    .map((item) => {
+      const mobileIcon = MOBILE_ICON_OVERRIDES[item.id];
+      return mobileIcon ? { ...item, icon: mobileIcon } : item;
+    });
 }

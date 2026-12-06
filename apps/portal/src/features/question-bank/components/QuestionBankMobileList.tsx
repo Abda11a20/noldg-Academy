@@ -85,41 +85,40 @@ export function QuestionBankMobileList({
           {entries.map((entry, idx) => {
             const supported = isSupportedQuestion(entry);
             return (
-              <EditorialRow
-                key={entry.id}
-                leading={
-                  <span className="inline-block w-8 text-center font-display text-2xl font-bold leading-none tabular-nums text-foreground">
-                    {formatNumber(idx + 1)}
-                  </span>
-                }
-                {...(supported ? { onClick: () => onPreview(entry) } : {})}
-                subtitle={buildQuestionSubtitle(entry, labels)}
-                title={entry.text}
-                trailing={
-                  supported ? (
-                    <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 border-b border-border" key={entry.id}>
+                <EditorialRow
+                  className="min-w-0 flex-1 border-b-0"
+                  leading={
+                    <span className="inline-block w-8 text-center font-display text-2xl font-bold leading-none tabular-nums text-foreground">
+                      {formatNumber(idx + 1)}
+                    </span>
+                  }
+                  {...(supported ? { onClick: () => onPreview(entry) } : {})}
+                  subtitle={buildQuestionSubtitle(entry, labels)}
+                  title={entry.text}
+                  trailing={
+                    supported ? (
                       <Badge size="sm" tone={entry.status === "active" ? "primary" : "neutral"}>
                         {labels[entry.status]}
                       </Badge>
-                      <Button
-                        aria-label={labels.editQuestion}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onEdit(entry);
-                        }}
-                        size="sm"
-                        variant="ghost"
-                      >
-                        <Icon color="muted" name="edit" size="sm" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <Badge size="sm" tone="neutral">
-                      {labels.unsupportedType}
-                    </Badge>
-                  )
-                }
-              />
+                    ) : (
+                      <Badge size="sm" tone="neutral">
+                        {labels.unsupportedType}
+                      </Badge>
+                    )
+                  }
+                />
+                {supported ? (
+                  <Button
+                    aria-label={labels.editQuestion}
+                    onClick={() => onEdit(entry)}
+                    size="sm"
+                    variant="ghost"
+                  >
+                    <Icon color="muted" name="edit" size="sm" />
+                  </Button>
+                ) : null}
+              </div>
             );
           })}
         </div>

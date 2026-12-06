@@ -53,6 +53,7 @@ function SupportAndPaymentsSection({
       title={t("sections.supportAndPayments.title")}
     >
       <TextField
+        dir="ltr"
         disabled={disabled}
         id="settings-support-whatsapp"
         label={t("fields.supportWhatsappNumber")}
@@ -70,6 +71,7 @@ function SupportAndPaymentsSection({
         {...(errors.transferInstructionsAr ? { error: errors.transferInstructionsAr } : {})}
       />
       <Textarea
+        dir="ltr"
         disabled={disabled}
         id="settings-transfer-en"
         label={t("fields.transferInstructionsEn")}

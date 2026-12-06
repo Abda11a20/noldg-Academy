@@ -43,6 +43,7 @@ export function TracksToolbar({
         defaultValue={search}
         label={labels.search}
         onChange={(event) => onSearch(event.currentTarget.value)}
+        placeholder={labels.search}
       />
       <Select
         id="track-filter-system"

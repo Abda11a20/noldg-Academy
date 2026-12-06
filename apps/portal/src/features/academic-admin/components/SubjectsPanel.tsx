@@ -155,6 +155,7 @@ export function SubjectsPanel() {
                 key={list.searchKey}
                 label={t("academic.filters.search")}
                 onChange={(event) => list.setSearch(event.currentTarget.value)}
+                placeholder={t("academic.filters.search")}
                 variant="underline"
               />
             </div>
@@ -182,6 +183,7 @@ export function SubjectsPanel() {
                   key={list.searchKey}
                   label={t("academic.filters.search")}
                   onChange={(event) => list.setSearch(event.currentTarget.value)}
+                  placeholder={t("academic.filters.search")}
                 />
               </div>
               {canMutate ? (

@@ -16,6 +16,7 @@ import { TrackPagination } from "./TrackPagination";
 import { TracksTable } from "./TracksTable";
 import { TracksToolbar } from "./TracksToolbar";
 import { useTracksPanel } from "../hooks/useTracksPanel";
+import { ACADEMIC_STAGE_LABEL_KEYS, ACADEMIC_SYSTEM_LABEL_KEYS } from "../translation-keys";
 import { TrackPanelDialogs } from "./TrackPanelDialogs";
 
 function openTrackDialog(
@@ -36,6 +37,7 @@ function MobileTracksList({
   editLabel,
   activeLabel,
   disabledLabel,
+  formatSubtitle,
   onEdit,
 }: {
   rows: readonly AcademicTrack[];
@@ -46,6 +48,7 @@ function MobileTracksList({
   editLabel: string;
   activeLabel: string;
   disabledLabel: string;
+  formatSubtitle: (row: AcademicTrack) => string;
   onEdit: (row: AcademicTrack) => void;
 }) {
   if (loading) return <Skeleton className="h-32" />;
@@ -64,7 +67,7 @@ function MobileTracksList({
       {rows.map((track) => (
         <EditorialRow
           key={track.id}
-          subtitle={`${track.system} · ${track.stage}`}
+          subtitle={formatSubtitle(track)}
           title={track.name}
           trailing={
             <div className="flex items-center gap-2">
@@ -109,6 +112,7 @@ function MobileTracksToolbar({
           key={searchKey}
           label={searchLabel}
           onChange={(event) => onSearch(event.currentTarget.value)}
+          placeholder={searchLabel}
           variant="underline"
         />
       </div>
@@ -121,11 +125,25 @@ function MobileTracksToolbar({
   );
 }
 
+function hasExtraPages(page: { total: number; pageSize: number } | undefined): boolean {
+  return Boolean(page && page.total > page.pageSize);
+}
+
+function canMutateTracks(role?: string): boolean {
+  return capabilities.adminAcademicAdminWrites || role === "super_admin";
+}
+
+function isTrackMutationPending(
+  mutations: ReturnType<typeof useTracksPanel>["mutations"],
+): boolean {
+  return mutations.createTrackMutation.isPending || mutations.updateTrackMutation.isPending;
+}
+
 /** Renders the separated Desktop SurfacePanel and Mobile hairline tracks management panel. */
 export function TracksPanel() {
   const { user } = useAuthSnapshot();
   const isMobile = useLayoutMode() === "mobile";
-  const canMutate = capabilities.adminAcademicAdminWrites || user?.role === "super_admin";
+  const canMutate = canMutateTracks(user?.role);
   const state = useTracksPanel();
   const { t, list, tracks } = state;
   const rows = tracks.data?.items ?? [];
@@ -154,10 +172,7 @@ export function TracksPanel() {
       editing={state.editing}
       onConfirmChange={state.confirmChange}
       onSave={state.save}
-      pending={
-        state.mutations.createTrackMutation.isPending ||
-        state.mutations.updateTrackMutation.isPending
-      }
+      pending={isTrackMutationPending(state.mutations)}
       setConfirming={state.setConfirming}
       setDialogOpen={state.setDialogOpen}
     />
@@ -182,11 +197,14 @@ export function TracksPanel() {
           editLabel={t("academic.actions.edit")}
           emptyLabel={t("academic.states.empty")}
           error={state.error}
+          formatSubtitle={(row) =>
+            `${t(ACADEMIC_SYSTEM_LABEL_KEYS[row.system])} · ${t(ACADEMIC_STAGE_LABEL_KEYS[row.stage])}`
+          }
           loading={tracks.isLoading}
           onEdit={(row) => openTrackDialog(state.setEditing, state.setDialogOpen, row)}
           rows={rows}
         />
-        {pagination}
+        {hasExtraPages(tracks.data) ? pagination : null}
         {dialogs}
       </div>
     );

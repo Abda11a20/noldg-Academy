@@ -110,9 +110,17 @@ function MobileApplicationsList({
   );
 }
 
+function shouldShowPagination(
+  isMobile: boolean,
+  data: { total: number; pageSize: number } | undefined,
+): boolean {
+  return !isMobile || Boolean(data && data.total > data.pageSize);
+}
+
 /** Renders paginated teacher applications with separated Desktop SurfacePanel table and Mobile hairline rows. */
 export function ApplicationsPanel() {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
+  const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
   const navigate = useNavigate();
   const isMobile = useLayoutMode() === "mobile";
   const listState = useListUrlState();
@@ -148,10 +156,10 @@ export function ApplicationsPanel() {
       {
         id: "submitted",
         header: t("teachers.fields.submitted"),
-        render: (row: TeacherApplication) => formatCairoDateTime(row.submittedAt),
+        render: (row: TeacherApplication) => formatCairoDateTime(row.submittedAt, locale),
       },
     ],
-    [t],
+    [locale, t],
   );
   const errorState = applicationError(list.error, t, () => void list.refetch());
   const statusOptions = APPLICATION_STATUSES.map((value) => ({
@@ -179,6 +187,7 @@ export function ApplicationsPanel() {
             key={listState.searchKey}
             label={t("teachers.filters.search")}
             onChange={(event) => listState.setSearch(event.currentTarget.value)}
+            placeholder={t("teachers.filters.search")}
             variant="underline"
           />
           <MobileApplicationsList errorState={errorState} isLoading={list.isLoading} rows={rows} />
@@ -203,6 +212,7 @@ export function ApplicationsPanel() {
                   key={listState.searchKey}
                   label={t("teachers.filters.search")}
                   onChange={(event) => listState.setSearch(event.currentTarget.value)}
+                  placeholder={t("teachers.filters.search")}
                 />
               </div>
             </div>
@@ -237,19 +247,21 @@ export function ApplicationsPanel() {
           </SurfacePanel>
         </>
       )}
-      <ApplicationPagination
-        {...(list.data ? { data: list.data } : {})}
-        labels={{
-          page: t("list.pageLabel"),
-          pageSize: t("list.pageSize"),
-          placeholder: t("list.pageSizePlaceholder"),
-          previous: t("list.previous"),
-          next: t("list.next"),
-        }}
-        onPage={listState.setPage}
-        onPageSize={listState.setPageSize}
-        pageStatus={(page, count) => t("list.pageStatus", { page, count })}
-      />
+      {shouldShowPagination(isMobile, list.data) ? (
+        <ApplicationPagination
+          {...(list.data ? { data: list.data } : {})}
+          labels={{
+            page: t("list.pageLabel"),
+            pageSize: t("list.pageSize"),
+            placeholder: t("list.pageSizePlaceholder"),
+            previous: t("list.previous"),
+            next: t("list.next"),
+          }}
+          onPage={listState.setPage}
+          onPageSize={listState.setPageSize}
+          pageStatus={(page, count) => t("list.pageStatus", { page, count })}
+        />
+      ) : null}
     </div>
   );
 }

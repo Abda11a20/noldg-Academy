@@ -22,7 +22,7 @@ export function SegmentTabs({
   return (
     <div
       aria-label={label}
-      className={`flex gap-5 overflow-x-auto border-b border-border ${className}`.trim()}
+      className={`flex gap-3.5 overflow-x-auto border-b border-border sm:gap-5 ${className}`.trim()}
       role="tablist"
     >
       {items.map((item) => {

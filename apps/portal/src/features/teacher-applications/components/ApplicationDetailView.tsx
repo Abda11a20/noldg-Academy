@@ -36,13 +36,14 @@ function statusTone(status: TeacherApplication["status"]): "warning" | "success"
 }
 
 function ApplicationTimelineList({ record }: { record: TeacherApplication }) {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
+  const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
   return (
     <ol className="space-y-3 text-sm text-foreground">
       <li className="border-b border-border pb-3">
         {t("teachers.detail.timelineEntry", {
           label: t("teachers.statuses.submitted"),
-          date: formatCairoDateTime(record.submittedAt),
+          date: formatCairoDateTime(record.submittedAt, locale),
         })}
       </li>
       <li className="border-b border-border pb-3">{t("teachers.statuses.review")}</li>
@@ -50,7 +51,7 @@ function ApplicationTimelineList({ record }: { record: TeacherApplication }) {
         {t("teachers.detail.timelineEntry", {
           label: t("teachers.statuses.decision"),
           date: record.reviewedAt
-            ? formatCairoDateTime(record.reviewedAt)
+            ? formatCairoDateTime(record.reviewedAt, locale)
             : t(APPLICATION_STATUS_LABEL_KEYS[record.status]),
         })}
       </li>

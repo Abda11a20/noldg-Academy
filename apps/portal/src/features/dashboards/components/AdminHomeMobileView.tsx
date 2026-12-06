@@ -184,7 +184,7 @@ function MobileOrdersAndApplicationsSection({
                   aria-hidden="true"
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground"
                 >
-                  {app.name.slice(0, 1)}
+                  {(app.name.replace(/^(?:أ|د|م)\.\s*/u, "").trim() || app.name).slice(0, 1)}
                 </span>
               }
               subtitle={app.phone}

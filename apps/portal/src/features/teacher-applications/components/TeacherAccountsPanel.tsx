@@ -93,6 +93,13 @@ const ACCOUNT_LABEL_KEYS = {
   },
 } as const;
 
+function shouldShowPagination(
+  isMobile: boolean,
+  data: { total: number; pageSize: number } | undefined,
+): boolean {
+  return !isMobile || Boolean(data && data.total > data.pageSize);
+}
+
 /** Renders an active or suspended teacher account list with Desktop SurfacePanel table and Mobile editorial rows. */
 export function TeacherAccountsPanel({ status }: TeacherAccountsPanelProps) {
   const isMobile = useLayoutMode() === "mobile";
@@ -114,6 +121,7 @@ export function TeacherAccountsPanel({ status }: TeacherAccountsPanelProps) {
             key={listState.searchKey}
             label={t("teachers.filters.search")}
             onChange={(event) => listState.setSearch(event.currentTarget.value)}
+            placeholder={t("teachers.filters.search")}
             variant="underline"
           />
           <MobileTeacherAccountsList
@@ -134,6 +142,7 @@ export function TeacherAccountsPanel({ status }: TeacherAccountsPanelProps) {
               key={listState.searchKey}
               label={t("teachers.filters.search")}
               onChange={(event) => listState.setSearch(event.currentTarget.value)}
+              placeholder={t("teachers.filters.search")}
             />
           </SurfacePanel>
           <SurfacePanel className="overflow-hidden" padded={false}>
@@ -161,17 +170,19 @@ export function TeacherAccountsPanel({ status }: TeacherAccountsPanelProps) {
           </SurfacePanel>
         </>
       )}
-      <TeacherAccountPagination
-        {...(list.data ? { data: list.data } : {})}
-        nextLabel={t("list.next")}
-        onPage={listState.setPage}
-        onPageSize={listState.setPageSize}
-        pageLabel={t("list.pageLabel")}
-        pageSizeLabel={t("list.pageSize")}
-        pageStatus={(page, count) => t("list.pageStatus", { page, count })}
-        placeholder={t("list.pageSizePlaceholder")}
-        previousLabel={t("list.previous")}
-      />
+      {shouldShowPagination(isMobile, list.data) ? (
+        <TeacherAccountPagination
+          {...(list.data ? { data: list.data } : {})}
+          nextLabel={t("list.next")}
+          onPage={listState.setPage}
+          onPageSize={listState.setPageSize}
+          pageLabel={t("list.pageLabel")}
+          pageSizeLabel={t("list.pageSize")}
+          pageStatus={(page, count) => t("list.pageStatus", { page, count })}
+          placeholder={t("list.pageSizePlaceholder")}
+          previousLabel={t("list.previous")}
+        />
+      ) : null}
       <TeacherAccountStatusDialog
         {...(state.selected ? { account: state.selected } : {})}
         cancelLabel={t("academic.actions.cancel")}

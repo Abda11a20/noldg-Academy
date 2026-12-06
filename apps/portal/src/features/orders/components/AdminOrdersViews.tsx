@@ -57,6 +57,7 @@ export function AdminOrdersToolbar({
           id="orders-search"
           label={t("search")}
           onChange={(event) => onSearch(event.currentTarget.value)}
+          placeholder={t("search")}
           value={search}
           variant="underline"
         />
@@ -72,6 +73,7 @@ export function AdminOrdersToolbar({
             id="orders-search"
             label={t("search")}
             onChange={(event) => onSearch(event.currentTarget.value)}
+            placeholder={t("search")}
             value={search}
           />
         </div>

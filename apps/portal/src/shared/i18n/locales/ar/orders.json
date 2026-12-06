@@ -1,5 +1,29 @@
 {
   "checkoutTitle": "إتمام الطلب",
+  "totalLabel": "الإجمالي",
+  "selectedTag": "مختار",
+  "manualReviewTitle": "الطلب بيتراجع يدويًا",
+  "manualReviewBody": "بعد التحويل، الإدارة بتأكد الدفع وتفتحلك الكورس. الطلب بينتهي لو متدفعش في المدة المحددة.",
+  "methodDescriptions": {
+    "instapay": "حوّل وابعت رقم التحويل",
+    "wallet": "حوّل من محفظتك الإلكترونية"
+  },
+  "orderStepsTitle": "الخطوات",
+  "orderSteps": {
+    "transferTitle": "حوّل المبلغ",
+    "transferBody": "على بيانات التحويل الموضحة",
+    "proofTitle": "ابعت إثبات التحويل",
+    "proofBody": "على واتساب الدعم",
+    "waitTitle": "استنى التأكيد",
+    "waitBody": "عادةً خلال ساعات"
+  },
+  "paymentDeadlineLabel": "آخر موعد للدفع",
+  "createdDateLabel": "تاريخ الطلب",
+  "mobileTabs": {
+    "all": "الكل",
+    "awaiting": "مستني الدفع",
+    "completed": "مفتوحة"
+  },
   "steps": ["مراجعة", "تفاصيل الدفع", "التأكيد"],
   "stepsLabel": "خطوات إتمام الطلب",
   "product": "المنتج",

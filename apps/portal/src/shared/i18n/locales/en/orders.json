@@ -1,5 +1,29 @@
 {
   "checkoutTitle": "Checkout",
+  "totalLabel": "Total",
+  "selectedTag": "Selected",
+  "manualReviewTitle": "Orders are reviewed manually",
+  "manualReviewBody": "After transfer, admin confirms payment and unlocks access. Unpaid orders expire at the deadline.",
+  "methodDescriptions": {
+    "instapay": "Transfer and share your reference number",
+    "wallet": "Transfer from your mobile wallet"
+  },
+  "orderStepsTitle": "Next steps",
+  "orderSteps": {
+    "transferTitle": "Transfer the amount",
+    "transferBody": "Using the provided payment details",
+    "proofTitle": "Send transfer proof",
+    "proofBody": "To support on WhatsApp",
+    "waitTitle": "Wait for confirmation",
+    "waitBody": "Usually within a few hours"
+  },
+  "paymentDeadlineLabel": "Payment deadline",
+  "createdDateLabel": "Order date",
+  "mobileTabs": {
+    "all": "All",
+    "awaiting": "Awaiting payment",
+    "completed": "Active"
+  },
   "steps": ["Review", "Payment details", "Confirm"],
   "stepsLabel": "Checkout progress",
   "product": "Product",

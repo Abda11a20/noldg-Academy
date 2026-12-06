@@ -1,6 +1,15 @@
 import { useTranslation } from "react-i18next";
 import type { BrowseTeacherDetail } from "@noldg/api/contracts/browse";
-import { Avatar, Badge, Chip, Heading, Stars, Text } from "@noldg/ui";
+import {
+  Avatar,
+  Badge,
+  Chip,
+  EditorialHighlight,
+  Heading,
+  Stars,
+  SurfacePanel,
+  Text,
+} from "@noldg/ui";
 import { formatCairoDateTime } from "../../../shared/time/time";
 
 interface TeacherProfileSummaryProps {
@@ -11,7 +20,12 @@ interface TeacherProfileSummaryProps {
   language: string;
 }
 
-/** Renders the editorial teacher profile header, ratings, subjects, bio, and server timestamp. */
+function getInitial(name: string): string {
+  const cleaned = name.replace(/^(?:أ|د|م)\.\s*/u, "").trim();
+  return (cleaned || name).slice(0, 1);
+}
+
+/** Renders the elevated desktop teacher profile header, ratings, subjects, bio, and server timestamp. */
 export function TeacherProfileSummary({
   teacher,
   name,
@@ -21,17 +35,17 @@ export function TeacherProfileSummary({
 }: TeacherProfileSummaryProps) {
   const { t } = useTranslation("browse");
   return (
-    <div className="space-y-4 border-b border-border-strong pb-6">
+    <SurfacePanel className="space-y-4">
       <header className="flex flex-wrap items-center gap-4">
         <Avatar
-          initials={name.slice(0, 1)}
+          initials={getInitial(name)}
           label={t("teacherPhoto", { name })}
           size="lg"
           {...(teacher.photoUrl ? { remoteSrc: teacher.photoUrl } : {})}
         />
-        <div className="space-y-1">
-          <Heading className="text-3xl sm:text-4xl" level={1} size="xl">
-            {name}
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Heading className="text-3xl" level={1} size="xl">
+            <EditorialHighlight>{name}</EditorialHighlight>
           </Heading>
           {teacher.ratingAverage !== null ? (
             <div className="flex items-center gap-2">
@@ -49,6 +63,11 @@ export function TeacherProfileSummary({
             </Badge>
           )}
         </div>
+        {teacher.serverNow ? (
+          <Badge size="sm" tone="neutral">
+            {t("serverTime", { time: formatCairoDateTime(teacher.serverNow, locale) })}
+          </Badge>
+        ) : null}
       </header>
       <div className="flex flex-wrap gap-2">
         {teacher.subjects.map((subject) => (
@@ -64,11 +83,6 @@ export function TeacherProfileSummary({
       <Text className="max-w-3xl leading-relaxed" tone="muted">
         {bio}
       </Text>
-      {teacher.serverNow ? (
-        <Badge size="sm" tone="neutral">
-          {t("serverTime", { time: formatCairoDateTime(teacher.serverNow, locale) })}
-        </Badge>
-      ) : null}
-    </div>
+    </SurfacePanel>
   );
 }

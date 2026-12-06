@@ -11,7 +11,7 @@ export interface AuthPanelProps {
   children: ReactNode;
 }
 
-/** Separated editorial authentication container (clean warm-paper mobile canvas + elevated desktop card). */
+/** Separated editorial authentication container (clean warm-paper canvas inside Mobile shell and Desktop split-screen). */
 export function AuthPanel({
   title,
   subtitle,
@@ -22,12 +22,12 @@ export function AuthPanel({
   children,
 }: AuthPanelProps) {
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-md flex-col justify-between py-2 md:min-h-0 md:py-10">
+    <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-md flex-col justify-between py-2 md:min-h-0 md:py-4">
       <div>
         {mobileHeader ? <div className="-mx-5 -mt-4 mb-5 md:hidden">{mobileHeader}</div> : null}
-        <section className="flex flex-col gap-6 md:rounded-2xl md:border md:border-border md:bg-surface md:p-8">
+        <section className="flex flex-col gap-6">
           {showBrandMark && brandAlt ? (
-            <Logo alt={brandAlt} className="mt-4 h-14 self-start md:mt-0 md:h-12" />
+            <Logo alt={brandAlt} className="mt-4 h-14 self-start md:hidden" />
           ) : null}
           <header className="flex flex-col gap-1.5">
             <Heading className="text-3xl sm:text-4xl" level={1} size="xl">

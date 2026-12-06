@@ -56,7 +56,7 @@ function AccountShortcuts({ role }: { role: string }) {
   );
 }
 
-/** Cross-role account hub with dedicated Mobile App Hub (Student & Teacher) and elevated Desktop SurfacePanel tabs. */
+/** Cross-role account hub with dedicated Mobile App Hub across all roles and elevated Desktop SurfacePanel tabs. */
 export function AccountPage() {
   const { t } = useTranslation("account");
   const { user } = useAuthSnapshot();
@@ -65,10 +65,9 @@ export function AccountPage() {
   if (!user) return null;
 
   const isStudent = user.role === "student";
-  const isTeacher = user.role === "teacher";
   const rawTab = searchParams.get("tab");
 
-  if (layoutMode === "mobile" && (isStudent || isTeacher)) {
+  if (layoutMode === "mobile") {
     return (
       <AccountMobileHub
         onOpenSection={(nextSection) => {

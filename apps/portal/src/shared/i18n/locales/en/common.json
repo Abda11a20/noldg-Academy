@@ -5,6 +5,7 @@
   "back": "Back",
   "searchPlaceholder": "Search for a lesson or teacher...",
   "teacherSearchPlaceholder": "Search students...",
+  "adminSearchPlaceholder": "Search teacher, student, or order...",
   "changeLanguage": "Change language",
   "theme": {
     "green": "Green",
@@ -29,7 +30,19 @@
     "assessmentResults": "Assessment results",
     "attemptDetail": "Attempt details",
     "studentDetail": "Student profile",
-    "earnings": "Earnings"
+    "earnings": "Earnings",
+    "adminOrderDetail": "Order details",
+    "adminManualOrder": "New manual order",
+    "adminTeacherApplication": "Teacher application",
+    "adminStudentDetail": "Student profile",
+    "adminDeviceRequests": "Device requests",
+    "adminAcademic": "Academic structure",
+    "adminFinance": "Finance",
+    "adminFinanceStatement": "Statement",
+    "adminFinanceTeacher": "Teacher statement",
+    "adminOrders": "Orders",
+    "adminTeachers": "Teachers",
+    "adminStudents": "Students"
   },
   "mobileAccountMenu": "Account menu",
   "languageArabic": "العربية",

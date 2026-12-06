@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Button, Icon, Logo, SearchField } from "@noldg/ui";
+import type { PortalRole } from "../auth/auth-store";
 import { ROUTE_PATHS } from "./routes";
 
 /** Renders the desktop sidebar brand header (`[ن] نولدج / NOLDG ACADEMY`) matching the desktop reference. */
@@ -72,14 +73,23 @@ export function DesktopSidebarFooter({
   );
 }
 
-/** Renders the rounded desktop topbar quick-search box for students and teachers. */
-export function DesktopQuickSearch({ role }: { role: "student" | "teacher" }) {
+/** Renders the rounded desktop topbar quick-search box across all authenticated portal roles. */
+export function DesktopQuickSearch({ role }: { role: PortalRole }) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
-  const placeholder = role === "teacher" ? t("teacherSearchPlaceholder") : t("searchPlaceholder");
-  const baseRoute = role === "teacher" ? ROUTE_PATHS.teacherStudents : ROUTE_PATHS.studentTeachers;
+  const isStaff = role === "admin" || role === "super_admin";
+  const placeholder = isStaff
+    ? t("adminSearchPlaceholder")
+    : role === "teacher"
+      ? t("teacherSearchPlaceholder")
+      : t("searchPlaceholder");
+  const baseRoute = isStaff
+    ? ROUTE_PATHS.adminOrders
+    : role === "teacher"
+      ? ROUTE_PATHS.teacherStudents
+      : ROUTE_PATHS.studentTeachers;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

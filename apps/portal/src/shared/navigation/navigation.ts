@@ -271,8 +271,8 @@ const MOBILE_TAB_IDS_BY_ROLE: Readonly<Record<PortalRole, readonly string[]>> = 
     "teacher-question-bank",
     "teacher-account",
   ],
-  admin: ["admin-home", "admin-orders", "admin-teachers", "admin-students", "admin-academic"],
-  super_admin: ["admin-home", "admin-admins", "admin-settings", "admin-audit", "admin-finance"],
+  admin: ["admin-home", "admin-orders", "admin-teachers", "admin-students", "admin-account"],
+  super_admin: ["admin-home", "admin-admins", "admin-settings", "admin-audit", "admin-account"],
 };
 
 /** Selects enabled navigation entries assigned to the current user role.
@@ -292,6 +292,10 @@ const MOBILE_ICON_OVERRIDES: Readonly<Record<string, IconName>> = {
   "teacher-students": "users",
   "teacher-question-bank": "fileText",
   "teacher-account": "user",
+  "admin-teachers": "layoutGrid",
+  "admin-students": "user",
+  "admin-audit": "fileText",
+  "admin-account": "menu",
 };
 
 /** Selects the 5 primary mobile & APK bottom tab bar entries with exact mobile sheet icons. */

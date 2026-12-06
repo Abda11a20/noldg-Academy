@@ -5,6 +5,7 @@
   "back": "رجوع",
   "searchPlaceholder": "ابحث عن درس أو معلم...",
   "teacherSearchPlaceholder": "ابحث عن طالب...",
+  "adminSearchPlaceholder": "ابحث عن معلم أو طالب أو طلب...",
   "changeLanguage": "تغيير اللغة",
   "theme": {
     "green": "أخضر",
@@ -29,7 +30,19 @@
     "assessmentResults": "نتائج الاختبار",
     "attemptDetail": "تفاصيل المحاولة",
     "studentDetail": "ملف الطالب",
-    "earnings": "الأرباح"
+    "earnings": "الأرباح",
+    "adminOrderDetail": "تفاصيل الطلب",
+    "adminManualOrder": "طلب يدوي جديد",
+    "adminTeacherApplication": "طلب مدرس",
+    "adminStudentDetail": "ملف الطالب",
+    "adminDeviceRequests": "طلبات الأجهزة",
+    "adminAcademic": "الهيكل الدراسي",
+    "adminFinance": "المالية",
+    "adminFinanceStatement": "كشف الحساب",
+    "adminFinanceTeacher": "كشف المعلم",
+    "adminOrders": "الطلبات",
+    "adminTeachers": "المدرسون",
+    "adminStudents": "الطلاب"
   },
   "mobileAccountMenu": "قائمة الحساب",
   "languageArabic": "العربية",

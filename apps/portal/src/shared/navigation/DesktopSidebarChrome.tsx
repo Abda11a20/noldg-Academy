@@ -72,27 +72,28 @@ export function DesktopSidebarFooter({
   );
 }
 
-/** Renders the rounded desktop topbar quick-search box for students. */
-export function DesktopStudentSearch() {
+/** Renders the rounded desktop topbar quick-search box for students and teachers. */
+export function DesktopQuickSearch({ role }: { role: "student" | "teacher" }) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
+  const placeholder = role === "teacher" ? t("teacherSearchPlaceholder") : t("searchPlaceholder");
+  const baseRoute = role === "teacher" ? ROUTE_PATHS.teacherStudents : ROUTE_PATHS.studentTeachers;
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = query.trim();
-    const target = trimmed
-      ? `${ROUTE_PATHS.studentTeachers}?search=${encodeURIComponent(trimmed)}`
-      : ROUTE_PATHS.studentTeachers;
+    const target = trimmed ? `${baseRoute}?search=${encodeURIComponent(trimmed)}` : baseRoute;
     void navigate(target);
   };
 
   return (
     <form onSubmit={handleSubmit} role="search">
       <SearchField
-        label={t("searchPlaceholder")}
+        label={placeholder}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={t("searchPlaceholder")}
+        placeholder={placeholder}
         value={query}
         variant="pill"
       />

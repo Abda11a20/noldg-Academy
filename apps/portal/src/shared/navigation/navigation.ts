@@ -112,7 +112,7 @@ const navigationItems: readonly NavigationItem[] = [
   },
   {
     id: "teacher-home",
-    icon: "video",
+    icon: "bookMarked",
     labelKey: "navigation.teacherHome",
     route: ROUTE_PATHS.teacherCourses,
     allowedRoles: ["teacher"],
@@ -288,6 +288,10 @@ const MOBILE_ICON_OVERRIDES: Readonly<Record<string, IconName>> = {
   "student-lessons": "bookMarked",
   "student-assessments": "fileText",
   "student-account": "user",
+  "teacher-home": "bookMarked",
+  "teacher-students": "users",
+  "teacher-question-bank": "fileText",
+  "teacher-account": "user",
 };
 
 /** Selects the 5 primary mobile & APK bottom tab bar entries with exact mobile sheet icons. */

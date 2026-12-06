@@ -14,13 +14,15 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { DeferredMobileAccountMenu } from "./DeferredMobileAccountMenu";
 import {
+  DesktopQuickSearch,
   DesktopSidebarBrand,
   DesktopSidebarFooter,
-  DesktopStudentSearch,
 } from "./DesktopSidebarChrome";
 import {
   isStudentTopLevelMobileRoute,
+  isTeacherTopLevelMobileRoute,
   resolveStudentMobileHeaderKey,
+  resolveTeacherMobileHeaderKey,
   type MobileBackHeaderTitleKey,
 } from "./mobile-routes";
 import {
@@ -132,7 +134,7 @@ function renderStaffDrawer(
   navItems: readonly NavItemProps[],
   labels: { label: string; open: string; close: string },
 ) {
-  if (!userRole || userRole === "student") return null;
+  if (!userRole || userRole === "student" || userRole === "teacher") return null;
   return (
     <Suspense fallback={null}>
       <LazyMobileNav
@@ -145,17 +147,20 @@ function renderStaffDrawer(
   );
 }
 
-function buildStudentMobileChrome(
-  isStudent: boolean,
+function buildRoleMobileChrome(
+  userRole: PortalFrameProps["userRole"],
   pathname: string,
   backLabel: string,
   onBack: () => void,
   translateTitle: (key: MobileBackHeaderTitleKey) => string,
 ) {
-  if (!isStudent) {
+  if (userRole !== "student" && userRole !== "teacher") {
     return { showBottomBar: true, hideMobileTopbar: false, mobileHeaderSlot: null };
   }
-  const backKey = resolveStudentMobileHeaderKey(pathname);
+  const backKey =
+    userRole === "student"
+      ? resolveStudentMobileHeaderKey(pathname)
+      : resolveTeacherMobileHeaderKey(pathname);
   const mobileHeaderSlot = backKey ? (
     <MobileBackHeader
       backLabel={backLabel}
@@ -164,9 +169,14 @@ function buildStudentMobileChrome(
       trailing={<LanguageSwitcher />}
     />
   ) : null;
+  const showBottomBar =
+    userRole === "student"
+      ? isStudentTopLevelMobileRoute(pathname)
+      : isTeacherTopLevelMobileRoute(pathname);
   return {
-    showBottomBar: isStudentTopLevelMobileRoute(pathname),
-    hideMobileTopbar: pathname.startsWith("/student/attempts/") && !backKey,
+    showBottomBar,
+    hideMobileTopbar:
+      userRole === "student" && pathname.startsWith("/student/attempts/") && !backKey,
     mobileHeaderSlot,
   };
 }
@@ -191,7 +201,7 @@ export function PortalFrame(props: PortalFrameProps) {
   const navigate = useNavigate();
   const layoutMode = useLayoutMode();
   const translateLabel = (key: NavigationItem["labelKey"]) => t(key);
-  const isStudent = userRole === "student";
+  const isMobileAppRole = userRole === "student" || userRole === "teacher";
   const userInitials = extractUserInitial(props.userName);
 
   const navItems = userRole
@@ -211,8 +221,8 @@ export function PortalFrame(props: PortalFrameProps) {
       )
     : [];
 
-  const mobileChrome = buildStudentMobileChrome(
-    isStudent,
+  const mobileChrome = buildRoleMobileChrome(
+    userRole,
     location.pathname,
     t("back"),
     () => void navigate(-1),
@@ -249,10 +259,10 @@ export function PortalFrame(props: PortalFrameProps) {
             })}
             mobileThemeSwitchSlot={<ThemeSwitcher compact />}
             notificationSlot={notificationSlot}
-            searchSlot={isStudent ? <DesktopStudentSearch /> : null}
+            searchSlot={isMobileAppRole ? <DesktopQuickSearch role={userRole} /> : null}
             themeSwitchSlot={<ThemeSwitcher />}
             userMenuSlot={
-              isStudent ? null : <DeferredMobileAccountMenu {...buildMenuProps(props)} />
+              isMobileAppRole ? null : <DeferredMobileAccountMenu {...buildMenuProps(props)} />
             }
             {...buildOptionalTopbarUserProps(props, userInitials)}
           />

@@ -21,31 +21,42 @@ import { DevicesTab } from "../components/DevicesTab";
 import { ProfileTab } from "../components/ProfileTab";
 import { SecurityTab } from "../components/SecurityTab";
 
-function StudentAccountShortcuts() {
+function AccountShortcuts({ role }: { role: string }) {
   const { t } = useTranslation("common");
+  const items =
+    role === "student"
+      ? [
+          { to: ROUTE_PATHS.studentResults, label: t("navigation.studentResults") },
+          { to: ROUTE_PATHS.studentPurchases, label: t("navigation.studentPurchases") },
+        ]
+      : role === "teacher"
+        ? [
+            { to: ROUTE_PATHS.teacherStudents, label: t("navigation.teacherStudents") },
+            { to: ROUTE_PATHS.teacherEarnings, label: t("navigation.teacherEarnings") },
+          ]
+        : [];
+
+  if (items.length === 0) return null;
+
   return (
     <SurfacePanel className="overflow-hidden" padded={false}>
       <nav aria-label={t("navigation.account")} className="divide-y divide-border">
-        <Link
-          className="flex items-center justify-between gap-3 px-5 py-3.5 font-medium text-foreground no-underline hover:bg-surface-muted/60"
-          to={ROUTE_PATHS.studentResults}
-        >
-          <span>{t("navigation.studentResults")}</span>
-          <Icon color="muted" direction="auto" name="chevronEnd" size="sm" />
-        </Link>
-        <Link
-          className="flex items-center justify-between gap-3 px-5 py-3.5 font-medium text-foreground no-underline hover:bg-surface-muted/60"
-          to={ROUTE_PATHS.studentPurchases}
-        >
-          <span>{t("navigation.studentPurchases")}</span>
-          <Icon color="muted" direction="auto" name="chevronEnd" size="sm" />
-        </Link>
+        {items.map((item) => (
+          <Link
+            className="flex items-center justify-between gap-3 px-5 py-3.5 font-medium text-foreground no-underline hover:bg-surface-muted/60"
+            key={item.to}
+            to={item.to}
+          >
+            <span>{item.label}</span>
+            <Icon color="muted" direction="auto" name="chevronEnd" size="sm" />
+          </Link>
+        ))}
       </nav>
     </SurfacePanel>
   );
 }
 
-/** Cross-role account hub with dedicated Mobile Student Hub and elevated Desktop SurfacePanel tabs. */
+/** Cross-role account hub with dedicated Mobile App Hub (Student & Teacher) and elevated Desktop SurfacePanel tabs. */
 export function AccountPage() {
   const { t } = useTranslation("account");
   const { user } = useAuthSnapshot();
@@ -54,9 +65,10 @@ export function AccountPage() {
   if (!user) return null;
 
   const isStudent = user.role === "student";
+  const isTeacher = user.role === "teacher";
   const rawTab = searchParams.get("tab");
 
-  if (layoutMode === "mobile" && isStudent) {
+  if (layoutMode === "mobile" && (isStudent || isTeacher)) {
     return (
       <AccountMobileHub
         onOpenSection={(nextSection) => {
@@ -112,7 +124,7 @@ export function AccountPage() {
             </div>
           </header>
         </SurfacePanel>
-        {isStudent ? <StudentAccountShortcuts /> : null}
+        <AccountShortcuts role={user.role} />
         <SurfacePanel>
           <Tabs
             items={tabItems}

@@ -4,6 +4,7 @@
   "logoAlt": "شعار نولدج",
   "back": "رجوع",
   "searchPlaceholder": "ابحث عن درس أو معلم...",
+  "teacherSearchPlaceholder": "ابحث عن طالب...",
   "changeLanguage": "تغيير اللغة",
   "theme": {
     "green": "أخضر",
@@ -19,7 +20,16 @@
     "assessment": "اختبار",
     "result": "نتيجتك",
     "purchases": "مشترياتي",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "course": "الكورس",
+    "lessonNew": "درس جديد",
+    "lessonEdit": "تعديل الدرس",
+    "assessmentNew": "اختبار جديد",
+    "assessmentEdit": "تعديل الاختبار",
+    "assessmentResults": "نتائج الاختبار",
+    "attemptDetail": "تفاصيل المحاولة",
+    "studentDetail": "ملف الطالب",
+    "earnings": "الأرباح"
   },
   "mobileAccountMenu": "قائمة الحساب",
   "languageArabic": "العربية",

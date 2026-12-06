@@ -4,6 +4,7 @@
   "logoAlt": "Noldg Academy logo",
   "back": "Back",
   "searchPlaceholder": "Search for a lesson or teacher...",
+  "teacherSearchPlaceholder": "Search students...",
   "changeLanguage": "Change language",
   "theme": {
     "green": "Green",
@@ -19,7 +20,16 @@
     "assessment": "Assessment",
     "result": "Your result",
     "purchases": "Purchases",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "course": "Course",
+    "lessonNew": "New lesson",
+    "lessonEdit": "Edit lesson",
+    "assessmentNew": "New assessment",
+    "assessmentEdit": "Edit assessment",
+    "assessmentResults": "Assessment results",
+    "attemptDetail": "Attempt details",
+    "studentDetail": "Student profile",
+    "earnings": "Earnings"
   },
   "mobileAccountMenu": "Account menu",
   "languageArabic": "العربية",

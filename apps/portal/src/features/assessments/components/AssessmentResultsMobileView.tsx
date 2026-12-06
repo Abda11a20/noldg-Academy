@@ -34,6 +34,7 @@ export function AssessmentResultsMobileView({
   onSuspiciousChange: (checked: boolean | "indeterminate") => void;
 }) {
   const { t } = useTranslation("assessments");
+  const hasAverage = Boolean(data.summary && data.summary.averageScore !== null);
   const averageDisplay =
     data.summary && data.summary.averageScore !== null
       ? formatNumber(data.summary.averageScore)
@@ -42,7 +43,13 @@ export function AssessmentResultsMobileView({
   return (
     <div className="space-y-5 pb-6">
       <div className="flex items-baseline gap-2.5 pt-1">
-        <span className="font-display text-6xl font-bold leading-none tabular-nums text-foreground">
+        <span
+          className={
+            hasAverage
+              ? "font-display text-6xl font-bold leading-none tabular-nums text-foreground"
+              : "font-display text-3xl font-bold leading-snug text-foreground"
+          }
+        >
           {averageDisplay}
         </span>
         <span className="text-xs text-foreground-muted">{t("averageScoreMetric")}</span>

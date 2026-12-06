@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Badge, Button, DataTable, EmptyState, Skeleton, type DataColumn } from "@noldg/ui";
 import type { Question, QuestionEntry } from "@noldg/api/contracts/assessments";
+import { useTeacherQuestionOptions } from "../hooks/useTeacherQuestionOptions";
 import type { QuestionBankLabels } from "../types";
 
 function isSupportedQuestion(entry: QuestionEntry): entry is Question {
@@ -29,16 +30,22 @@ export function QuestionList({
   onPreview,
   onArchive,
 }: QuestionListProps) {
+  const teacherOptions = useTeacherQuestionOptions();
+  const subjectNameById = useMemo(
+    () => new Map(teacherOptions.subjects.map((opt) => [opt.value, opt.label])),
+    [teacherOptions.subjects],
+  );
   const columns = useMemo<readonly DataColumn<QuestionEntry>[]>(
     () => [
       { id: "text", header: labels.questionText, render: (entry) => entry.text },
       {
         id: "subject",
         header: labels.subjectId,
-        render: (entry) =>
-          isSupportedQuestion(entry)
-            ? (entry.subjectId ?? labels.subjectUnavailable)
-            : labels.unsupportedType,
+        render: (entry) => {
+          if (!isSupportedQuestion(entry)) return labels.unsupportedType;
+          if (!entry.subjectId) return labels.subjectUnavailable;
+          return subjectNameById.get(entry.subjectId) ?? entry.subjectId;
+        },
       },
       {
         id: "difficulty",
@@ -69,7 +76,7 @@ export function QuestionList({
           ),
       },
     ],
-    [labels],
+    [labels, subjectNameById],
   );
   return (
     <DataTable

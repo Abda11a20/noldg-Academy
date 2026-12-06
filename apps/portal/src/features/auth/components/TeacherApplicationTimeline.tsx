@@ -10,8 +10,10 @@ interface TeacherApplicationTimelineProps {
 
 function ApplicationHistoryItems({
   events,
+  locale,
 }: {
   events: NonNullable<TeacherApplication["statusHistory"]>;
+  locale: "ar-EG" | "en-EG";
 }) {
   const { t } = useTranslation("auth");
   return (
@@ -20,7 +22,7 @@ function ApplicationHistoryItems({
         const isCurrentPending = index === events.length - 1 && event.status === "pending";
         const iconName = event.status === "approved" ? "check" : "clock";
         const iconColor = event.status === "rejected" ? "danger" : "primary";
-        const dateLabel = formatCairoDateTime(event.occurredAt);
+        const dateLabel = formatCairoDateTime(event.occurredAt, locale);
         return (
           <li
             className="flex items-start gap-3 py-3.5"
@@ -92,8 +94,9 @@ export function TeacherApplicationTimeline({
   application,
   rejected,
 }: TeacherApplicationTimelineProps) {
-  const { t } = useTranslation("auth");
-  const submittedAt = application ? formatCairoDateTime(application.submittedAt) : "";
+  const { t, i18n } = useTranslation("auth");
+  const locale: "ar-EG" | "en-EG" = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
+  const submittedAt = application ? formatCairoDateTime(application.submittedAt, locale) : "";
   const events = application?.statusHistory ?? [];
 
   return (
@@ -101,7 +104,7 @@ export function TeacherApplicationTimeline({
       <SectionHeader title={t("pending.timelineTitle")} />
       <ol className="divide-y divide-border">
         {events.length > 0 ? (
-          <ApplicationHistoryItems events={events} />
+          <ApplicationHistoryItems events={events} locale={locale} />
         ) : (
           <DefaultTimelineSteps rejected={rejected} submittedAt={submittedAt} />
         )}

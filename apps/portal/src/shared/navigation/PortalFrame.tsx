@@ -81,14 +81,19 @@ export interface PortalFrameProps {
   userRole?: "student" | "teacher" | "admin" | "super_admin";
 }
 
+function stripHonorificPrefix(name?: string): string {
+  const trimmed = name?.trim() ?? "";
+  return trimmed.replace(/^(?:أ|د|م)\.\s*/u, "").trim() || trimmed;
+}
+
 function extractUserInitial(name?: string): string | undefined {
-  const trimmed = name?.trim();
-  return trimmed ? trimmed.slice(0, 1) : undefined;
+  const cleaned = stripHonorificPrefix(name);
+  return cleaned ? cleaned.slice(0, 1) : undefined;
 }
 
 function extractFirstName(name?: string): string | undefined {
-  const trimmed = name?.trim();
-  return trimmed ? trimmed.split(/\s+/)[0] : undefined;
+  const cleaned = stripHonorificPrefix(name);
+  return cleaned ? cleaned.split(/\s+/)[0] : undefined;
 }
 
 function buildMenuProps(props: PortalFrameProps) {

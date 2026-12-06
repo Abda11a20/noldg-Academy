@@ -7,7 +7,6 @@ import {
   Icon,
   SearchField,
   SegmentTabs,
-  StickyBottomBar,
 } from "@noldg/ui";
 import type { Question, QuestionEntry } from "@noldg/api/contracts/assessments";
 import { formatNumber } from "../../../shared/i18n/formatting";
@@ -51,10 +50,15 @@ export function QuestionBankMobileList({
   onPreview: (question: Question) => void;
 }) {
   return (
-    <div className="space-y-4 pb-24">
-      <Heading className="text-3xl" level={1} size="xl">
-        {labels.title}
-      </Heading>
+    <div className="space-y-4 pb-6">
+      <header className="flex items-center justify-between gap-3">
+        <Heading className="text-3xl" level={1} size="xl">
+          {labels.title}
+        </Heading>
+        <Button iconStart="plus" onClick={onCreate} size="sm">
+          {labels.createQuestion}
+        </Button>
+      </header>
       <SearchField
         label={labels.searchLabel}
         onChange={(event) => onSearch(event.currentTarget.value)}
@@ -120,11 +124,6 @@ export function QuestionBankMobileList({
           })}
         </div>
       )}
-      <StickyBottomBar>
-        <Button fullWidth iconStart="plus" onClick={onCreate} size="lg">
-          {labels.createQuestion}
-        </Button>
-      </StickyBottomBar>
     </div>
   );
 }

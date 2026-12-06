@@ -6,7 +6,6 @@ import {
   EmptyState,
   ErrorState,
   Icon,
-  MetricStrip,
   Pagination,
   SectionHeader,
   Skeleton,
@@ -80,25 +79,32 @@ function EarningsMobileBody({ data, locale }: { data: TeacherEarnings; locale: s
   const { t } = useTranslation("teacherEarnings");
   return (
     <div className="space-y-5">
-      <MetricStrip
-        items={[
-          {
-            id: "gross",
-            value: formatMoney(data.summary.grossSales),
-            label: t("summary.grossSales"),
-          },
-          {
-            id: "fee",
-            value: formatMoney(data.summary.platformFee),
-            label: t("summary.platformFee"),
-          },
-          {
-            id: "net",
-            value: formatMoney(data.summary.netAmount),
-            label: t("summary.netAmount"),
-          },
-        ]}
-      />
+      <div className="space-y-3 border-y border-border-strong py-4">
+        <div>
+          <p className="text-xs text-foreground-muted">{t("summary.netAmount")}</p>
+          <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums text-foreground">
+            {formatMoney(data.summary.netAmount)}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 divide-x divide-border border-t border-border pt-3">
+          <div className="pe-3">
+            <p className="font-display text-lg font-bold tabular-nums text-foreground">
+              {formatMoney(data.summary.grossSales)}
+            </p>
+            <p className="mt-0.5 text-xs text-foreground-muted">{t("summary.grossSales")}</p>
+          </div>
+          <div className="ps-3">
+            <p className="font-display text-lg font-bold tabular-nums text-foreground">
+              {formatMoney(data.summary.platformFee)}
+            </p>
+            <p className="mt-0.5 text-xs text-foreground-muted">
+              {t("summary.commissionApplied", {
+                percent: formatNumber(data.summary.commissionPercentApplied),
+              })}
+            </p>
+          </div>
+        </div>
+      </div>
       <section>
         <SectionHeader level={3} title={t("table.label")} />
         {data.sales.items.length === 0 ? (

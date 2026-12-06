@@ -31,6 +31,11 @@ function formatTodayCairo(iso: string | undefined, locale: "ar-EG" | "en-EG"): s
   }).format(safe);
 }
 
+function stripTeacherHonorific(name?: string): string {
+  const trimmed = name?.trim() ?? "";
+  return trimmed.replace(/^(?:أ|د|م)\.\s*/u, "").trim() || trimmed;
+}
+
 function TeacherHomeContent({
   data,
   layoutMode,
@@ -113,7 +118,7 @@ export function TeacherDashboardPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const displayName = user?.name?.trim() ?? "";
+  const displayName = stripTeacherHonorific(user?.name);
   const headingText = displayName
     ? t("teacher.title", { name: displayName })
     : t("teacher.titleFallback");

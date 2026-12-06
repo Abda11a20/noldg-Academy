@@ -1,13 +1,12 @@
 import { useTranslation } from "react-i18next";
 import {
   Badge,
-  Card,
-  CardBody,
   DataTable,
   EmptyState,
   Heading,
   ProgressList,
   Stack,
+  SurfacePanel,
   Text,
   type DataColumn,
 } from "@noldg/ui";
@@ -28,36 +27,34 @@ export function StudentCourseProgressCard({
 }) {
   const { t } = useTranslation("teacherStudents");
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("detail.progress.title")}
-          </Heading>
-          {courses.length === 0 ? (
-            <EmptyState
-              description={t("detail.progress.emptyBody")}
-              icon="video"
-              title={t("detail.progress.emptyTitle")}
-            />
-          ) : (
-            <ProgressList
-              items={courses.map((course) => ({
-                id: course.courseId,
-                label: course.courseTitle,
-                value: `${course.progressPercent}%`,
-                progress: course.progressPercent,
-                secondary: t("detail.progress.lessonsCount", {
-                  watched: course.lessonsWatched,
-                  available: course.lessonsAvailable,
-                }),
-              }))}
-              label={t("detail.progress.listLabel")}
-            />
-          )}
-        </Stack>
-      </CardBody>
-    </Card>
+    <SurfacePanel>
+      <Stack spacing="md">
+        <Heading level={2} size="md">
+          {t("detail.progress.title")}
+        </Heading>
+        {courses.length === 0 ? (
+          <EmptyState
+            description={t("detail.progress.emptyBody")}
+            icon="video"
+            title={t("detail.progress.emptyTitle")}
+          />
+        ) : (
+          <ProgressList
+            items={courses.map((course) => ({
+              id: course.courseId,
+              label: course.courseTitle,
+              value: `${course.progressPercent}%`,
+              progress: course.progressPercent,
+              secondary: t("detail.progress.lessonsCount", {
+                watched: course.lessonsWatched,
+                available: course.lessonsAvailable,
+              }),
+            }))}
+            label={t("detail.progress.listLabel")}
+          />
+        )}
+      </Stack>
+    </SurfacePanel>
   );
 }
 
@@ -69,7 +66,7 @@ function ScoreGroup({ title, rows, locale }: { title: string; rows: ScoreRow[]; 
       <Text className="font-semibold">{title}</Text>
       {rows.map((row) => (
         <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3"
           key={row.assessmentId}
         >
           <div className="min-w-0 flex-1">
@@ -106,32 +103,26 @@ export function StudentAssessmentsCard({
   const isEmpty = quizzes.length + exams.length + homework.length === 0;
 
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("detail.assessments.title")}
-          </Heading>
-          {isEmpty ? (
-            <EmptyState
-              description={t("detail.assessments.emptyBody")}
-              icon="file"
-              title={t("detail.assessments.emptyTitle")}
-            />
-          ) : (
-            <Stack spacing="md">
-              <ScoreGroup locale={locale} rows={quizzes} title={t("detail.assessments.quizzes")} />
-              <ScoreGroup locale={locale} rows={exams} title={t("detail.assessments.exams")} />
-              <ScoreGroup
-                locale={locale}
-                rows={homework}
-                title={t("detail.assessments.homework")}
-              />
-            </Stack>
-          )}
-        </Stack>
-      </CardBody>
-    </Card>
+    <SurfacePanel>
+      <Stack spacing="md">
+        <Heading level={2} size="md">
+          {t("detail.assessments.title")}
+        </Heading>
+        {isEmpty ? (
+          <EmptyState
+            description={t("detail.assessments.emptyBody")}
+            icon="file"
+            title={t("detail.assessments.emptyTitle")}
+          />
+        ) : (
+          <Stack spacing="md">
+            <ScoreGroup locale={locale} rows={quizzes} title={t("detail.assessments.quizzes")} />
+            <ScoreGroup locale={locale} rows={exams} title={t("detail.assessments.exams")} />
+            <ScoreGroup locale={locale} rows={homework} title={t("detail.assessments.homework")} />
+          </Stack>
+        )}
+      </Stack>
+    </SurfacePanel>
   );
 }
 
@@ -173,28 +164,26 @@ export function StudentPurchasesCard({
   ];
 
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <Heading level={2} size="md">
-            {t("detail.purchases.title")}
-          </Heading>
-          <DataTable
-            columns={columns}
-            emptyContent={
-              <EmptyState
-                description={t("detail.purchases.emptyBody")}
-                icon="wallet"
-                title={t("detail.purchases.emptyTitle")}
-              />
-            }
-            getRowKey={(row) => row.orderId}
-            label={t("detail.purchases.tableLabel")}
-            loadingContent={null}
-            rows={purchases}
-          />
-        </Stack>
-      </CardBody>
-    </Card>
+    <SurfacePanel>
+      <Stack spacing="md">
+        <Heading level={2} size="md">
+          {t("detail.purchases.title")}
+        </Heading>
+        <DataTable
+          columns={columns}
+          emptyContent={
+            <EmptyState
+              description={t("detail.purchases.emptyBody")}
+              icon="wallet"
+              title={t("detail.purchases.emptyTitle")}
+            />
+          }
+          getRowKey={(row) => row.orderId}
+          label={t("detail.purchases.tableLabel")}
+          loadingContent={null}
+          rows={purchases}
+        />
+      </Stack>
+    </SurfacePanel>
   );
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button, Card, CardBody, SearchField, Select, type SelectOption } from "@noldg/ui";
+import { Button, SearchField, Select, SurfacePanel, type SelectOption } from "@noldg/ui";
 
 const ALL_VALUE = "all";
 
@@ -33,49 +33,51 @@ export function TeacherStudentsFilters({
   ];
 
   return (
-    <Card>
-      <CardBody>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="flex flex-col justify-end">
-            <SearchField
-              label={t("list.searchLabel")}
-              onChange={(event) => onUpdate({ q: event.target.value || null, page: null })}
-              placeholder={t("list.searchPlaceholder")}
-              value={q}
-            />
-          </div>
-          <Select
-            id="teacher-students-course"
-            label={t("list.courseFilterLabel")}
-            onValueChange={(value) =>
-              onUpdate({ courseId: value === ALL_VALUE ? null : value, page: null })
+    <SurfacePanel className="py-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col justify-end">
+          <SearchField
+            label={t("list.searchLabel")}
+            onChange={(event) =>
+              onUpdate({ q: event.target.value || null, search: null, page: null })
             }
-            options={courses}
-            placeholder={t("list.allCourses")}
-            value={courseId || ALL_VALUE}
+            placeholder={t("list.searchPlaceholder")}
+            value={q}
           />
-          <Select
-            id="teacher-students-activity"
-            label={t("list.activityFilterLabel")}
-            onValueChange={(value) =>
-              onUpdate({ activity: value === ALL_VALUE ? null : value, page: null })
-            }
-            options={activities}
-            placeholder={t("list.allActivity")}
-            value={activity || ALL_VALUE}
-          />
-          {hasFilters ? (
-            <div className="flex items-end">
-              <Button
-                onClick={() => onUpdate({ q: null, courseId: null, activity: null, page: null })}
-                variant="ghost"
-              >
-                {t("list.clearFilters")}
-              </Button>
-            </div>
-          ) : null}
         </div>
-      </CardBody>
-    </Card>
+        <Select
+          id="teacher-students-course"
+          label={t("list.courseFilterLabel")}
+          onValueChange={(value) =>
+            onUpdate({ courseId: value === ALL_VALUE ? null : value, page: null })
+          }
+          options={courses}
+          placeholder={t("list.allCourses")}
+          value={courseId || ALL_VALUE}
+        />
+        <Select
+          id="teacher-students-activity"
+          label={t("list.activityFilterLabel")}
+          onValueChange={(value) =>
+            onUpdate({ activity: value === ALL_VALUE ? null : value, page: null })
+          }
+          options={activities}
+          placeholder={t("list.allActivity")}
+          value={activity || ALL_VALUE}
+        />
+        {hasFilters ? (
+          <div className="flex items-end">
+            <Button
+              onClick={() =>
+                onUpdate({ q: null, search: null, courseId: null, activity: null, page: null })
+              }
+              variant="ghost"
+            >
+              {t("list.clearFilters")}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </SurfacePanel>
   );
 }

@@ -6,6 +6,7 @@ import {
   Badge,
   Container,
   DataTable,
+  EditorialHighlight,
   EmptyState,
   ErrorState,
   Heading,
@@ -13,6 +14,7 @@ import {
   Pagination,
   Skeleton,
   Stack,
+  SurfacePanel,
   Text,
   type DataColumn,
   type SelectOption,
@@ -26,8 +28,10 @@ import type {
 import { listTeacherStudents } from "@noldg/api/endpoints/teacher-students";
 import { AppError } from "@noldg/api/errors";
 import { getTeacherStudentPath } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import { TeacherStudentsFilters } from "../components/TeacherStudentsFilters";
+import { TeacherStudentsMobileView } from "../components/TeacherStudentsMobileView";
 import { TEACHER_STUDENTS_QUERY_KEYS } from "../teacher-students-query-keys";
 
 const PAGE_SIZE = 20;
@@ -43,7 +47,7 @@ function readActivity(raw: string | null): TeacherStudentActivity | undefined {
 }
 
 function readListParams(searchParams: URLSearchParams) {
-  const q = searchParams.get("q") ?? "";
+  const q = searchParams.get("q") ?? searchParams.get("search") ?? "";
   const courseId = searchParams.get("courseId") ?? "";
   const activity = readActivity(searchParams.get("activity"));
   const page = readPage(searchParams.get("page"));
@@ -67,7 +71,17 @@ function useStudentColumns(locale: "ar-EG" | "en-EG"): DataColumn<TeacherStudent
     {
       id: "student",
       header: t("list.columns.student"),
-      render: (row) => <Text className="font-medium">{row.displayName}</Text>,
+      render: (row) => (
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground"
+          >
+            {row.displayName.slice(0, 1)}
+          </span>
+          <Text className="font-semibold text-foreground">{row.displayName}</Text>
+        </div>
+      ),
     },
     {
       id: "track",
@@ -77,13 +91,13 @@ function useStudentColumns(locale: "ar-EG" | "en-EG"): DataColumn<TeacherStudent
     {
       id: "courses",
       header: t("list.columns.courses"),
-      render: (row) => row.courses.map((course) => course.title).join(" · "),
+      render: (row) => row.courses.map((c) => c.title).join(" · "),
     },
     {
       id: "activity",
       header: t("list.columns.activity"),
       render: (row) => (
-        <Badge size="sm" tone={row.activity === "active" ? "success" : "neutral"}>
+        <Badge size="sm" tone={row.activity === "active" ? "primary" : "neutral"}>
           {t(`list.activity.${row.activity}`)}
         </Badge>
       ),
@@ -128,9 +142,95 @@ function useCourseOptions(enabled: boolean): SelectOption[] {
   return [...byId.entries()].map(([value, label]) => ({ value, label }));
 }
 
-/** Teacher's enrolled students: display name, track, courses, activity — never contact details. */
+function TeacherStudentsDesktopTable({
+  columns,
+  data,
+  hasFilters,
+  page,
+  isLoading,
+  isError,
+  error,
+  onRetry,
+  onPageChange,
+}: {
+  columns: DataColumn<TeacherStudentSummary>[];
+  data: { items: TeacherStudentSummary[]; total: number };
+  hasFilters: boolean;
+  page: number;
+  isLoading: boolean;
+  isError: boolean;
+  error: unknown;
+  onRetry: () => void;
+  onPageChange: (nextPage: number) => void;
+}) {
+  const { t } = useTranslation(["teacherStudents", "common"]);
+  return (
+    <SurfacePanel className="overflow-hidden" padded={false}>
+      <div className="p-5">
+        <DataTable
+          actionColumnLabel={t("teacherStudents:list.columns.actions")}
+          columns={columns}
+          emptyContent={
+            <EmptyState
+              description={
+                hasFilters
+                  ? t("teacherStudents:list.emptyFilteredBody")
+                  : t("teacherStudents:list.emptyBody")
+              }
+              icon="users"
+              title={
+                hasFilters
+                  ? t("teacherStudents:list.emptyFilteredTitle")
+                  : t("teacherStudents:list.emptyTitle")
+              }
+            />
+          }
+          errorContent={isError ? <StudentsErrorView error={error} onRetry={onRetry} /> : undefined}
+          getRowKey={(row) => row.id}
+          label={t("teacherStudents:list.tableLabel")}
+          loading={isLoading}
+          loadingContent={
+            <Stack spacing="sm">
+              <Skeleton height="lg" />
+              <Skeleton height="lg" />
+            </Stack>
+          }
+          rowActions={(row) => (
+            <Link className="font-semibold" to={getTeacherStudentPath(row.id)}>
+              {t("teacherStudents:common.openDetail")}
+            </Link>
+          )}
+          rows={data.items}
+        />
+      </div>
+      {data.total > PAGE_SIZE ? (
+        <div className="border-t border-border bg-surface-muted/40 px-5 py-3">
+          <Pagination
+            nextLabel={t("common:pagination.next")}
+            onPageChange={onPageChange}
+            onPageSizeChange={() => undefined}
+            page={page}
+            pageLabel={t("common:pagination.label")}
+            pageSize={PAGE_SIZE}
+            pageSizeLabel={t("common:pagination.pageSize")}
+            pageSizeOptions={[PAGE_SIZE]}
+            pageSizePlaceholder={String(PAGE_SIZE)}
+            pageStatus={(current, count) =>
+              t("common:pagination.status", { page: current, pageCount: count })
+            }
+            previousLabel={t("common:pagination.previous")}
+            total={data.total}
+          />
+        </div>
+      ) : null}
+    </SurfacePanel>
+  );
+}
+
+/** Teacher's enrolled students across Mobile and Desktop — never displays contact details. */
 export function TeacherStudentsPage() {
   const { t, i18n } = useTranslation(["teacherStudents", "common"]);
+  const layoutMode = useLayoutMode();
   const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-EG";
   const [searchParams, setSearchParams] = useSearchParams();
   const params = readListParams(searchParams);
@@ -154,88 +254,64 @@ export function TeacherStudentsPage() {
   };
   const data = studentsQuery.data ?? { items: [], total: 0 };
 
+  if (!enabled) {
+    return (
+      <Container size="lg">
+        <Stack spacing="lg">
+          <Heading className="text-3xl" level={1} size="xl">
+            <EditorialHighlight>{t("teacherStudents:list.title")}</EditorialHighlight>
+          </Heading>
+          <Alert tone="info">{t("teacherStudents:list.unavailable")}</Alert>
+        </Stack>
+      </Container>
+    );
+  }
+
+  if (layoutMode === "mobile") {
+    return (
+      <TeacherStudentsMobileView
+        activity={params.activity}
+        error={studentsQuery.error}
+        hasFilters={params.hasFilters}
+        isError={studentsQuery.isError}
+        isLoading={studentsQuery.isLoading}
+        items={data.items}
+        onRetry={() => void studentsQuery.refetch()}
+        onUpdate={onUpdate}
+        q={params.q}
+        total={data.total}
+      />
+    );
+  }
+
   return (
     <Container size="lg">
       <Stack spacing="lg">
-        <Stack spacing="sm">
-          <Heading level={1}>{t("teacherStudents:list.title")}</Heading>
+        <header className="space-y-1">
+          <Heading className="text-3xl" level={1} size="xl">
+            <EditorialHighlight>{t("teacherStudents:list.title")}</EditorialHighlight>
+          </Heading>
           <Text tone="muted">{t("teacherStudents:list.subtitle")}</Text>
-        </Stack>
-
-        {!enabled ? (
-          <Alert tone="info">{t("teacherStudents:list.unavailable")}</Alert>
-        ) : (
-          <>
-            <TeacherStudentsFilters
-              activity={params.activity}
-              courseId={params.courseId}
-              courseOptions={courseOptions}
-              hasFilters={params.hasFilters}
-              onUpdate={onUpdate}
-              q={params.q}
-            />
-            <DataTable
-              actionColumnLabel={t("teacherStudents:list.columns.actions")}
-              columns={columns}
-              emptyContent={
-                <EmptyState
-                  description={
-                    params.hasFilters
-                      ? t("teacherStudents:list.emptyFilteredBody")
-                      : t("teacherStudents:list.emptyBody")
-                  }
-                  icon="users"
-                  title={
-                    params.hasFilters
-                      ? t("teacherStudents:list.emptyFilteredTitle")
-                      : t("teacherStudents:list.emptyTitle")
-                  }
-                />
-              }
-              errorContent={
-                studentsQuery.isError ? (
-                  <StudentsErrorView
-                    error={studentsQuery.error}
-                    onRetry={() => void studentsQuery.refetch()}
-                  />
-                ) : undefined
-              }
-              getRowKey={(row) => row.id}
-              label={t("teacherStudents:list.tableLabel")}
-              loading={studentsQuery.isLoading}
-              loadingContent={
-                <Stack spacing="sm">
-                  <Skeleton height="lg" />
-                  <Skeleton height="lg" />
-                </Stack>
-              }
-              rowActions={(row) => (
-                <Link to={getTeacherStudentPath(row.id)}>
-                  {t("teacherStudents:common.openDetail")}
-                </Link>
-              )}
-              rows={data.items}
-            />
-            {data.total > PAGE_SIZE ? (
-              <Pagination
-                nextLabel={t("common:pagination.next")}
-                onPageChange={(nextPage) => onUpdate({ page: String(nextPage) })}
-                onPageSizeChange={() => undefined}
-                page={params.page}
-                pageLabel={t("common:pagination.label")}
-                pageSize={PAGE_SIZE}
-                pageSizeLabel={t("common:pagination.pageSize")}
-                pageSizeOptions={[PAGE_SIZE]}
-                pageSizePlaceholder={String(PAGE_SIZE)}
-                pageStatus={(current, count) =>
-                  t("common:pagination.status", { page: current, pageCount: count })
-                }
-                previousLabel={t("common:pagination.previous")}
-                total={data.total}
-              />
-            ) : null}
-          </>
-        )}
+        </header>
+        <TeacherStudentsFilters
+          activity={params.activity}
+          courseId={params.courseId}
+          courseOptions={courseOptions}
+          hasFilters={params.hasFilters}
+          onUpdate={onUpdate}
+          q={params.q}
+        />
+        <TeacherStudentsDesktopTable
+          columns={columns}
+          data={data}
+          error={studentsQuery.error}
+          hasFilters={params.hasFilters}
+          isError={studentsQuery.isError}
+          isLoading={studentsQuery.isLoading}
+          onPageChange={(nextPage) => onUpdate({ page: String(nextPage) })}
+          onRetry={() => void studentsQuery.refetch()}
+          page={params.page}
+        />
       </Stack>
     </Container>
   );

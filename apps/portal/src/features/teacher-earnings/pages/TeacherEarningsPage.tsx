@@ -6,16 +6,19 @@ import {
   ButtonGroup,
   Container,
   DateRangeFields,
+  EditorialHighlight,
   EmptyState,
   Heading,
   Select,
   Stack,
+  SurfacePanel,
   Text,
 } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { TeacherEarningsQuery } from "@noldg/api/contracts/finance";
 import { getTeacherEarnings } from "@noldg/api/endpoints/finance";
 import { getFormattingLocale } from "../../../shared/i18n/formatting";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { getCairoDayKey, shiftCairoDayKey } from "../../../shared/time/time";
 import { TeacherEarningsBody } from "../components/TeacherEarningsBody";
 
@@ -66,9 +69,9 @@ function patchSearchParams(
 }
 
 function getPresetLabelKey(preset: Exclude<PeriodPreset, "custom">) {
-  if (preset === "today") return "teacherEarnings:filters.today" as const;
-  if (preset === "7d") return "teacherEarnings:filters.last7Days" as const;
-  return "teacherEarnings:filters.last30Days" as const;
+  if (preset === "today") return "filters.today" as const;
+  if (preset === "7d") return "filters.last7Days" as const;
+  return "filters.last30Days" as const;
 }
 
 function buildEarningsQuery(
@@ -80,9 +83,86 @@ function buildEarningsQuery(
   return { from, to, ...(courseId ? { courseId } : {}), page, pageSize: 20 };
 }
 
-/** Teacher earnings screen: server-computed gross, platform fee, net earnings, and per-sale table (no balances or payouts). */
+function EarningsFiltersBar({
+  preset,
+  from,
+  to,
+  courseId,
+  courses,
+  invalidRange,
+  patch,
+}: {
+  preset: PeriodPreset;
+  from: string;
+  to: string;
+  courseId: string;
+  courses: readonly { id: string; title: string }[];
+  invalidRange: boolean;
+  patch: (updates: Record<string, string | undefined>) => void;
+}) {
+  const { t } = useTranslation("teacherEarnings");
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <ButtonGroup>
+          {PRESETS.map((item) => (
+            <Button
+              aria-pressed={preset === item}
+              key={item}
+              onClick={() => patch({ preset: item, from: undefined, to: undefined, page: "1" })}
+              size="sm"
+              variant={preset === item ? "primary" : "secondary"}
+            >
+              {t(getPresetLabelKey(item))}
+            </Button>
+          ))}
+          <Button
+            aria-pressed={preset === "custom"}
+            onClick={() => patch({ preset: "custom", from, to, page: "1" })}
+            size="sm"
+            variant={preset === "custom" ? "primary" : "secondary"}
+          >
+            {t("filters.custom")}
+          </Button>
+        </ButtonGroup>
+
+        <div className="w-full sm:w-64">
+          <Select
+            id="teacher-earnings-course"
+            label={t("filters.course")}
+            onValueChange={(value) =>
+              patch({ courseId: value === "__all__" ? undefined : value, page: "1" })
+            }
+            options={[
+              { value: "__all__", label: t("filters.allCourses") },
+              ...courses.map((course) => ({ value: course.id, label: course.title })),
+            ]}
+            placeholder={t("filters.allCourses")}
+            value={courseId || "__all__"}
+          />
+        </div>
+      </div>
+
+      {preset === "custom" ? (
+        <DateRangeFields
+          fromLabel={t("filters.from")}
+          fromValue={from}
+          idPrefix="teacher-earnings-period"
+          onFromChange={(nextFrom) => patch({ preset: "custom", from: nextFrom, page: "1" })}
+          onToChange={(nextTo) => patch({ preset: "custom", to: nextTo, page: "1" })}
+          toLabel={t("filters.to")}
+          toValue={to}
+          {...(invalidRange ? { error: t("filters.invalidRange") } : {})}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** Teacher earnings screen across Mobile and Desktop: server-computed gross, platform fee, net earnings, and sales. */
 export function TeacherEarningsPage() {
   const { t, i18n } = useTranslation(["teacherEarnings", "common"]);
+  const isMobile = useLayoutMode() === "mobile";
   const locale = getFormattingLocale(i18n.language);
   const [searchParams, setSearchParams] = useSearchParams();
   const { preset, from, to, courseId, page } = parseEarningsParams(searchParams);
@@ -115,81 +195,40 @@ export function TeacherEarningsPage() {
     );
   }
 
-  const courses = query.data ? query.data.courses : [];
+  const filtersNode = (
+    <EarningsFiltersBar
+      courseId={courseId}
+      courses={query.data?.courses ?? []}
+      from={from}
+      invalidRange={invalidRange}
+      patch={patch}
+      preset={preset}
+      to={to}
+    />
+  );
 
-  return (
-    <Container size="lg">
-      <Stack spacing="lg">
-        <Stack spacing="sm">
-          <Heading level={1} size="lg">
-            {t("teacherEarnings:title")}
+  const body = (
+    <Stack spacing="lg">
+      {!isMobile ? (
+        <header className="space-y-1">
+          <Heading className="text-3xl" level={1} size="xl">
+            <EditorialHighlight>{t("teacherEarnings:title")}</EditorialHighlight>
           </Heading>
           <Text tone="muted">{t("teacherEarnings:subtitle")}</Text>
-        </Stack>
-
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <ButtonGroup>
-            {PRESETS.map((item) => (
-              <Button
-                aria-pressed={preset === item}
-                key={item}
-                onClick={() => patch({ preset: item, from: undefined, to: undefined, page: "1" })}
-                size="sm"
-                variant={preset === item ? "primary" : "secondary"}
-              >
-                {t(getPresetLabelKey(item))}
-              </Button>
-            ))}
-            <Button
-              aria-pressed={preset === "custom"}
-              onClick={() => patch({ preset: "custom", from, to, page: "1" })}
-              size="sm"
-              variant={preset === "custom" ? "primary" : "secondary"}
-            >
-              {t("teacherEarnings:filters.custom")}
-            </Button>
-          </ButtonGroup>
-
-          <div className="w-full sm:w-64">
-            <Select
-              id="teacher-earnings-course"
-              label={t("teacherEarnings:filters.course")}
-              onValueChange={(value) =>
-                patch({ courseId: value === "__all__" ? undefined : value, page: "1" })
-              }
-              options={[
-                { value: "__all__", label: t("teacherEarnings:filters.allCourses") },
-                ...courses.map((course) => ({ value: course.id, label: course.title })),
-              ]}
-              placeholder={t("teacherEarnings:filters.allCourses")}
-              value={courseId || "__all__"}
-            />
-          </div>
-        </div>
-
-        {preset === "custom" ? (
-          <DateRangeFields
-            fromLabel={t("teacherEarnings:filters.from")}
-            fromValue={from}
-            idPrefix="teacher-earnings-period"
-            onFromChange={(nextFrom) => patch({ preset: "custom", from: nextFrom, page: "1" })}
-            onToChange={(nextTo) => patch({ preset: "custom", to: nextTo, page: "1" })}
-            toLabel={t("teacherEarnings:filters.to")}
-            toValue={to}
-            {...(invalidRange ? { error: t("teacherEarnings:filters.invalidRange") } : {})}
-          />
-        ) : null}
-
-        <TeacherEarningsBody
-          data={query.data}
-          isError={query.isError}
-          isLoading={query.isLoading}
-          locale={locale}
-          onPageChange={(nextPage) => patch({ page: String(nextPage) })}
-          onRetry={() => void query.refetch()}
-          page={page}
-        />
-      </Stack>
-    </Container>
+        </header>
+      ) : null}
+      {isMobile ? filtersNode : <SurfacePanel>{filtersNode}</SurfacePanel>}
+      <TeacherEarningsBody
+        data={query.data}
+        isError={query.isError}
+        isLoading={query.isLoading}
+        locale={locale}
+        onPageChange={(nextPage) => patch({ page: String(nextPage) })}
+        onRetry={() => void query.refetch()}
+        page={page}
+      />
+    </Stack>
   );
+
+  return isMobile ? <div className="pb-6">{body}</div> : <Container size="lg">{body}</Container>;
 }

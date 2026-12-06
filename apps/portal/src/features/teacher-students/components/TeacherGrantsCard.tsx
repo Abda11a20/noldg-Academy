@@ -5,13 +5,12 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardBody,
   EmptyState,
   ErrorState,
   Heading,
   Skeleton,
   Stack,
+  SurfacePanel,
   Text,
 } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
@@ -24,7 +23,7 @@ import { GrantAccessDialog } from "./GrantAccessDialog";
 function GrantRow({ grant, locale }: { grant: TeacherGrant; locale: "ar-EG" | "en-EG" }) {
   const { t } = useTranslation("teacherStudents");
   return (
-    <div className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-border p-3">
+    <div className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border p-3">
       <div className="min-w-0 flex-1">
         <Text className="font-medium">{grant.productName}</Text>
         <Text size="sm" tone="muted">
@@ -105,30 +104,30 @@ export function TeacherGrantsCard({
   });
 
   return (
-    <Card>
-      <CardBody>
-        <Stack spacing="md">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Heading level={2} size="md">
-              {t("detail.grants.title")}
-            </Heading>
-            {enabled ? (
-              <Button onClick={() => setDialogOpen(true)}>{t("detail.grants.grantAction")}</Button>
-            ) : null}
-          </div>
+    <SurfacePanel>
+      <Stack spacing="md">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Heading level={2} size="md">
+            {t("detail.grants.title")}
+          </Heading>
           {enabled ? (
-            <GrantsListBody
-              grants={query.data?.items ?? []}
-              isError={query.isError}
-              isLoading={query.isLoading}
-              locale={locale}
-              onRetry={() => void query.refetch()}
-            />
-          ) : (
-            <Alert tone="info">{t("detail.grants.unavailable")}</Alert>
-          )}
-        </Stack>
-      </CardBody>
+            <Button onClick={() => setDialogOpen(true)} size="sm">
+              {t("detail.grants.grantAction")}
+            </Button>
+          ) : null}
+        </div>
+        {enabled ? (
+          <GrantsListBody
+            grants={query.data?.items ?? []}
+            isError={query.isError}
+            isLoading={query.isLoading}
+            locale={locale}
+            onRetry={() => void query.refetch()}
+          />
+        ) : (
+          <Alert tone="info">{t("detail.grants.unavailable")}</Alert>
+        )}
+      </Stack>
       {enabled ? (
         <GrantAccessDialog
           onOpenChange={setDialogOpen}
@@ -137,6 +136,6 @@ export function TeacherGrantsCard({
           studentName={studentName}
         />
       ) : null}
-    </Card>
+    </SurfacePanel>
   );
 }

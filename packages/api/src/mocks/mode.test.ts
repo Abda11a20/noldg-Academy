@@ -7,16 +7,15 @@ describe("API mode and same-origin base URL resolution", () => {
     vi.resetModules();
   });
 
-  it("keeps demo mode in mock transport and defaults production builds without mock flags to live", async () => {
+  it("keeps E2E mock builds in mock transport and defaults production builds without mock flags to live", async () => {
     vi.stubEnv("VITE_API_MODE", "");
-    vi.stubEnv("VITE_E2E_MOCKS", "");
-    vi.stubEnv("VITE_DEMO_MODE", "true");
+    vi.stubEnv("VITE_E2E_MOCKS", "true");
     vi.stubEnv("PROD", true);
     vi.resetModules();
-    const demoMod = await import("./mode");
-    expect(demoMod.apiMode).toBe("mock");
+    const mockMod = await import("./mode");
+    expect(mockMod.apiMode).toBe("mock");
 
-    vi.stubEnv("VITE_DEMO_MODE", "");
+    vi.stubEnv("VITE_E2E_MOCKS", "");
     vi.resetModules();
     const prodMod = await import("./mode");
     expect(prodMod.apiMode).toBe("live");

@@ -76,7 +76,6 @@ export default defineConfig(
       "**/*.test.*",
       "**/*.spec.*",
       "apps/portal/e2e/**",
-      "apps/portal/e2e-demo/**",
       "apps/portal/test/**",
       "packages/api/test/**",
       "tools/**",

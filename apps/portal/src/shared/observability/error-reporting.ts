@@ -5,7 +5,6 @@ const ERROR_REPORTING_SAMPLE_RATE = 1.0;
 interface ErrorReportingEnv {
   readonly MODE?: string;
   readonly VITEST?: string | boolean;
-  readonly VITE_DEMO_MODE?: string;
   readonly VITE_E2E_MOCKS?: string;
   readonly VITE_SENTRY_DSN?: string;
   readonly VITE_APP_RELEASE?: string;
@@ -27,12 +26,7 @@ function isValidDsn(rawDsn: string | undefined): rawDsn is string {
 }
 
 function isDisabledEnv(env: ErrorReportingEnv): boolean {
-  return (
-    env.VITE_DEMO_MODE === "true" ||
-    env.VITE_E2E_MOCKS === "true" ||
-    env.MODE === "test" ||
-    Boolean(env.VITEST)
-  );
+  return env.VITE_E2E_MOCKS === "true" || env.MODE === "test" || Boolean(env.VITEST);
 }
 
 function resolveConfig(env: ErrorReportingEnv): SentryInitConfig | null {

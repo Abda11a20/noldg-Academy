@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useSearchParams } from "react-router";
 import { Button, Icon, Link, PasswordField, TextField } from "@noldg/ui/shell";
@@ -11,15 +10,6 @@ import { sanitizeReturnTo } from "../utils/return-to";
 import { translateAuthMessage } from "../utils/translate-error";
 import { LoginNotices } from "../components/LoginNotices";
 import { fieldErrorProps } from "../utils/field-error-props";
-
-const DemoQuickLogin =
-  import.meta.env.VITE_DEMO_MODE === "true"
-    ? lazy(() =>
-        import("../components/DemoQuickLogin").then((module) => ({
-          default: module.DemoQuickLogin,
-        })),
-      )
-    : null;
 
 /** Renders the editorial phone + password login screen matching the mobile sheet and desktop card. */
 export function LoginPage() {
@@ -117,11 +107,6 @@ export function LoginPage() {
           {t("login.registerTeacherCta")}
         </Link>
       </div>
-      {DemoQuickLogin ? (
-        <Suspense fallback={null}>
-          <DemoQuickLogin />
-        </Suspense>
-      ) : null}
     </AuthPanel>
   );
 }

@@ -4,11 +4,7 @@
   "ignoreDependencies": ["@fontsource/ibm-plex-sans-arabic", "jest-axe"],
   "workspaces": {
     "apps/portal": {
-      "entry": [
-        "src/shared/i18n/formatting.ts",
-        "playwright.demo.config.ts",
-        "e2e-demo/**/*.spec.ts"
-      ]
+      "entry": ["src/shared/i18n/formatting.ts"]
     },
     "packages/*": {}
   }

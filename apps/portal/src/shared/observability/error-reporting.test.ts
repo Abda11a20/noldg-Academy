@@ -16,20 +16,12 @@ describe("lazy error reporting", () => {
     vi.resetModules();
   });
 
-  it("does not load Sentry when DSN is unset, invalid, in demo mode, in E2E mocks, or in tests", async () => {
+  it("does not load Sentry when DSN is unset, invalid, in E2E mocks, or in tests", async () => {
     const mod = await import("./error-reporting");
     const loader = vi.fn();
 
     mod.scheduleErrorReportingInit({ MODE: "production" }, loader);
     mod.scheduleErrorReportingInit({ MODE: "production", VITE_SENTRY_DSN: "not-a-url" }, loader);
-    mod.scheduleErrorReportingInit(
-      {
-        MODE: "production",
-        VITE_DEMO_MODE: "true",
-        VITE_SENTRY_DSN: "https://key@o1.ingest.sentry.io/1",
-      },
-      loader,
-    );
     mod.scheduleErrorReportingInit(
       {
         MODE: "production",

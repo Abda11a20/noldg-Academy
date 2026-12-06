@@ -15,10 +15,7 @@ import "./shell.css";
 /** Starts the portal after the small HTML entry has loaded. */
 export async function startPortal(): Promise<void> {
   applyThemeToDocument(readThemePreference());
-  const mockWorkerEnabled =
-    import.meta.env.DEV ||
-    import.meta.env.VITE_E2E_MOCKS === "true" ||
-    import.meta.env.VITE_DEMO_MODE === "true";
+  const mockWorkerEnabled = import.meta.env.DEV || import.meta.env.VITE_E2E_MOCKS === "true";
   if (mockWorkerEnabled && apiMode === "mock") {
     const { startBrowserMockWorker } = await import("@noldg/api/mocks/browser");
     await startBrowserMockWorker();

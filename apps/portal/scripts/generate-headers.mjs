@@ -112,32 +112,15 @@ export function createHeaders(
   ].join("\n");
 }
 
-/** Creates static hosting headers for the demo build: noindex, cache rules, and zero external origins. */
-export function createDemoHeaders() {
-  return [
-    "/*",
-    "  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; upgrade-insecure-requests",
-    "  X-Robots-Tag: noindex, nofollow",
-    COMMON_SECURITY_HEADERS,
-    "",
-    CACHE_RULES,
-    "",
-  ].join("\n");
-}
-
 if (globalThis.process.argv[1] === fileURLToPath(import.meta.url)) {
-  const isDemo =
-    globalThis.process.argv.includes("--demo") || globalThis.process.env.VITE_DEMO_MODE === "true";
-  const outputDirectory = resolve(scriptsDir, isDemo ? "../dist-demo" : "../dist");
-  const headers = isDemo
-    ? createDemoHeaders()
-    : createHeaders(
-        globalThis.process.env.VITE_API_ORIGIN,
-        globalThis.process.env.VITE_UPLOAD_ORIGINS,
-        globalThis.process.env.VITE_IMAGE_ORIGINS,
-        globalThis.process.env.VITE_MEDIA_ORIGINS,
-        globalThis.process.env.VITE_SENTRY_DSN,
-      );
+  const outputDirectory = resolve(scriptsDir, "../dist");
+  const headers = createHeaders(
+    globalThis.process.env.VITE_API_ORIGIN,
+    globalThis.process.env.VITE_UPLOAD_ORIGINS,
+    globalThis.process.env.VITE_IMAGE_ORIGINS,
+    globalThis.process.env.VITE_MEDIA_ORIGINS,
+    globalThis.process.env.VITE_SENTRY_DSN,
+  );
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(resolve(outputDirectory, "_headers"), headers, "utf8");
   await writeFile(resolve(outputDirectory, "_redirects"), createRedirects(), "utf8");

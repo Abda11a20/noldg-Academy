@@ -4,23 +4,30 @@ import type {
   AssessmentAttemptSummary,
 } from "@noldg/api/contracts/assessments";
 import {
+  Badge,
   Breadcrumbs,
   Button,
   Checkbox,
+  Container,
   DataTable,
+  EditorialHighlight,
   EmptyState,
   Heading,
+  Icon,
   Pagination,
   Skeleton,
-  StatCard,
+  SurfacePanel,
   Text,
   TextField,
+  type IconName,
 } from "@noldg/ui";
 import { formatNumber } from "../../../shared/i18n/formatting";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import { getTeacherCoursePath } from "../../../shared/navigation/routes";
 import { getTeacherAssessmentAttemptPath } from "../routes";
 import { ASSESSMENT_PAGE_SIZE_OPTIONS } from "../constants";
+import { AssessmentResultsMobileView } from "./AssessmentResultsMobileView";
 
 interface AssessmentResultsContentProps {
   courseId: string;
@@ -36,16 +43,123 @@ interface AssessmentResultsContentProps {
   onPageSizeChange: (pageSize: number) => void;
 }
 
-/** Renders result metrics, filters, and server-paged attempt rows.
- * @param props Server result page and URL state controls.
- */
+function ResultsMetricStrip({ data }: { data: AssessmentAttemptList }) {
+  const { t } = useTranslation("assessments");
+  const cells: Array<{
+    id: string;
+    icon: IconName;
+    value: string;
+    label: string;
+    caption?: string;
+  }> = [
+    { id: "attempts", icon: "users", value: formatNumber(data.total), label: t("attemptsMetric") },
+    ...(data.summary
+      ? [
+          {
+            id: "average",
+            icon: "award" as IconName,
+            value:
+              data.summary.averageScore === null
+                ? t("notAvailable")
+                : formatNumber(data.summary.averageScore),
+            label: t("averageScoreMetric"),
+          },
+          {
+            id: "manual",
+            icon: "check" as IconName,
+            value: formatNumber(data.summary.manualCount),
+            label: t("manualSubmissionsMetric"),
+          },
+          {
+            id: "auto",
+            icon: "clock" as IconName,
+            value: formatNumber(data.summary.autoCount),
+            label: t("automaticSubmissionsMetric"),
+            caption: t("suspiciousCount", { count: data.summary.suspiciousCount }),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <SurfacePanel
+      className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0"
+      padded={false}
+    >
+      {cells.map((cell) => (
+        <div className="flex items-start gap-3.5 px-5 py-4" key={cell.id}>
+          <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
+            <Icon name={cell.icon} size="sm" />
+          </span>
+          <div className="min-w-0">
+            <div className="font-display text-2xl font-bold leading-snug tabular-nums text-foreground">
+              {cell.value}
+            </div>
+            <div className="mt-0.5 text-xs font-medium text-foreground-muted">{cell.label}</div>
+            {cell.caption ? (
+              <div className="mt-0.5 text-xs text-foreground-muted">{cell.caption}</div>
+            ) : null}
+          </div>
+        </div>
+      ))}
+    </SurfacePanel>
+  );
+}
+
+/** Renders result metrics, filters, and server-paged attempt rows across Mobile and Desktop. */
 export function AssessmentResultsContent(props: AssessmentResultsContentProps) {
   const { t } = useTranslation("assessments");
+  const isMobile = useLayoutMode() === "mobile";
+
+  const updateSuspicious = (checked: boolean | "indeterminate") => {
+    const next = { ...props.filters };
+    if (checked === true) next.suspicious = "true";
+    else delete next.suspicious;
+    props.onFiltersChange(next);
+  };
+
+  const pagination = props.data.items.length ? (
+    <Pagination
+      nextLabel={t("nextPage")}
+      onPageChange={props.onPageChange}
+      onPageSizeChange={props.onPageSizeChange}
+      page={props.data.page}
+      pageLabel={t("paginationLabel")}
+      pageSize={props.data.pageSize}
+      pageSizeLabel={t("pageSizeLabel")}
+      pageSizeOptions={ASSESSMENT_PAGE_SIZE_OPTIONS}
+      pageSizePlaceholder={t("pageSizePlaceholder")}
+      pageStatus={(page, pageCount) => t("pageStatus", { page, pageCount })}
+      previousLabel={t("previousPage")}
+      total={props.data.total}
+    />
+  ) : null;
+
+  if (isMobile) {
+    return (
+      <section className="space-y-4">
+        <AssessmentResultsMobileView
+          assessmentId={props.assessmentId}
+          courseId={props.courseId}
+          data={props.data}
+          language={props.language}
+          onSearchChange={props.onSearchChange}
+          onSuspiciousChange={updateSuspicious}
+          search={props.search}
+          suspicious={props.suspicious}
+        />
+        {pagination}
+      </section>
+    );
+  }
+
   const columns = [
     {
       id: "student",
       header: t("studentColumn"),
-      render: (row: AssessmentAttemptSummary) => row.student.name,
+      render: (row: AssessmentAttemptSummary) => (
+        <span className="font-semibold text-foreground">{row.student.name}</span>
+      ),
     },
     {
       id: "score",
@@ -71,107 +185,80 @@ export function AssessmentResultsContent(props: AssessmentResultsContentProps) {
     {
       id: "suspicious",
       header: t("suspiciousColumn"),
-      render: (row: AssessmentAttemptSummary) => t(row.suspicious ? "yes" : "no"),
+      render: (row: AssessmentAttemptSummary) => (
+        <Badge size="sm" tone={row.suspicious ? "danger" : "neutral"}>
+          {t(row.suspicious ? "yes" : "no")}
+        </Badge>
+      ),
     },
   ];
-  const updateSuspicious = (checked: boolean | "indeterminate") => {
-    const next = { ...props.filters };
-    if (checked === true) next.suspicious = "true";
-    else delete next.suspicious;
-    props.onFiltersChange(next);
-  };
+
   return (
-    <section className="space-y-5">
-      <Breadcrumbs
-        label={t("breadcrumbs")}
-        items={[
-          { label: t("course"), to: getTeacherCoursePath(props.courseId) },
-          { label: t("resultsTitle") },
-        ]}
-      />
-      <Heading level={1}>{t("resultsTitle")}</Heading>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={t("attemptsMetric")} value={formatNumber(props.data.total)} />
-        {props.data.summary ? (
-          <>
-            <StatCard
-              label={t("averageScoreMetric")}
-              value={
-                props.data.summary.averageScore === null
-                  ? t("notAvailable")
-                  : formatNumber(props.data.summary.averageScore)
-              }
-            />
-            <StatCard
-              label={t("manualSubmissionsMetric")}
-              value={formatNumber(props.data.summary.manualCount)}
-            />
-            <StatCard
-              label={t("automaticSubmissionsMetric")}
-              value={formatNumber(props.data.summary.autoCount)}
-              trend={t("suspiciousCount", { count: props.data.summary.suspiciousCount })}
-            />
-          </>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <TextField
-          id="assessment-result-search"
-          label={t("studentSearchLabel")}
-          value={props.search}
-          onChange={(event) => props.onSearchChange(event.currentTarget.value)}
+    <Container size="lg">
+      <section className="space-y-6">
+        <Breadcrumbs
+          items={[
+            { label: t("course"), to: getTeacherCoursePath(props.courseId) },
+            { label: t("resultsTitle") },
+          ]}
+          label={t("breadcrumbs")}
         />
-        <Checkbox
-          id="assessment-suspicious-filter"
-          label={t("suspiciousFilter")}
-          checked={props.suspicious}
-          onCheckedChange={updateSuspicious}
-        />
-      </div>
-      <DataTable
-        label={t("resultsListLabel")}
-        columns={columns}
-        rows={props.data.items}
-        getRowKey={(row) => row.id}
-        loading={false}
-        loadingContent={<Skeleton height="md" />}
-        emptyContent={
-          <EmptyState
-            icon="users"
-            title={t("noAttemptsTitle")}
-            description={t("noAttemptsDescription")}
+        <Heading className="text-3xl" level={1} size="xl">
+          <EditorialHighlight>{t("resultsTitle")}</EditorialHighlight>
+        </Heading>
+        <ResultsMetricStrip data={props.data} />
+        <SurfacePanel className="flex flex-wrap items-end gap-4 py-4">
+          <div className="w-full sm:w-72">
+            <TextField
+              id="assessment-result-search"
+              label={t("studentSearchLabel")}
+              onChange={(event) => props.onSearchChange(event.currentTarget.value)}
+              value={props.search}
+            />
+          </div>
+          <Checkbox
+            checked={props.suspicious}
+            id="assessment-suspicious-filter"
+            label={t("suspiciousFilter")}
+            onCheckedChange={updateSuspicious}
           />
-        }
-        rowActions={(row) => (
-          <Button
-            size="sm"
-            variant="secondary"
-            to={getTeacherAssessmentAttemptPath(props.courseId, props.assessmentId, row.id)}
-          >
-            {t("viewAttempt")}
-          </Button>
-        )}
-        actionColumnLabel={t("actions")}
-      />
-      {props.data.items.length ? (
-        <Pagination
-          page={props.data.page}
-          pageSize={props.data.pageSize}
-          total={props.data.total}
-          pageLabel={t("paginationLabel")}
-          pageSizeLabel={t("pageSizeLabel")}
-          previousLabel={t("previousPage")}
-          nextLabel={t("nextPage")}
-          pageSizePlaceholder={t("pageSizePlaceholder")}
-          pageSizeOptions={ASSESSMENT_PAGE_SIZE_OPTIONS}
-          pageStatus={(page, pageCount) => t("pageStatus", { page, pageCount })}
-          onPageChange={props.onPageChange}
-          onPageSizeChange={props.onPageSizeChange}
-        />
-      ) : null}
-      <Text size="sm" tone="muted">
-        {t("serverScoresNotice")}
-      </Text>
-    </section>
+        </SurfacePanel>
+        <SurfacePanel className="overflow-hidden" padded={false}>
+          <div className="p-5">
+            <DataTable
+              actionColumnLabel={t("actions")}
+              columns={columns}
+              emptyContent={
+                <EmptyState
+                  description={t("noAttemptsDescription")}
+                  icon="users"
+                  title={t("noAttemptsTitle")}
+                />
+              }
+              getRowKey={(row) => row.id}
+              label={t("resultsListLabel")}
+              loading={false}
+              loadingContent={<Skeleton height="md" />}
+              rowActions={(row) => (
+                <Button
+                  size="sm"
+                  to={getTeacherAssessmentAttemptPath(props.courseId, props.assessmentId, row.id)}
+                  variant="secondary"
+                >
+                  {t("viewAttempt")}
+                </Button>
+              )}
+              rows={props.data.items}
+            />
+          </div>
+          {pagination ? (
+            <div className="border-t border-border bg-surface-muted/40 px-5 py-3">{pagination}</div>
+          ) : null}
+        </SurfacePanel>
+        <Text size="sm" tone="muted">
+          {t("serverScoresNotice")}
+        </Text>
+      </section>
+    </Container>
   );
 }

@@ -1,9 +1,19 @@
-import { Alert, Button, Heading, Pagination } from "@noldg/ui";
+import {
+  Alert,
+  Button,
+  Container,
+  EditorialHighlight,
+  Heading,
+  Pagination,
+  SurfacePanel,
+} from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import type { QuestionEntry } from "@noldg/api/contracts/assessments";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { QUESTION_PAGE_SIZE_OPTIONS } from "../constants";
 import { QuestionBankDialogs } from "./QuestionBankDialogs";
+import { QuestionBankMobileList } from "./QuestionBankMobileList";
 import { QuestionFilters } from "./QuestionFilters";
 import { QuestionList as QuestionListView } from "./QuestionList";
 import type { QuestionBankLabels } from "../types";
@@ -16,73 +26,107 @@ export interface QuestionBankContentProps {
   labels: QuestionBankLabels;
 }
 
-/** Composes list controls, capability notices, results, pagination, and dialogs.
- * @param props URL-backed list controller, fetched data/mutations, and localized copy.
- */
+/** Composes list controls, capability notices, results, pagination, and dialogs across Mobile and Desktop. */
 export function QuestionBankContent({ list, questions, data, labels }: QuestionBankContentProps) {
+  const isMobile = useLayoutMode() === "mobile";
   const updateFilter = (key: string, value: string) => {
     const filters = { ...list.state.filters };
     if (value) filters[key] = value;
     else delete filters[key];
     list.setFilters(filters);
   };
+
+  const pagination = (
+    <Pagination
+      nextLabel={labels.next}
+      onPageChange={list.setPage}
+      onPageSizeChange={list.setPageSize}
+      page={data.page}
+      pageLabel={labels.listLabel}
+      pageSize={data.pageSize}
+      pageSizeLabel={labels.pageSize}
+      pageSizeOptions={QUESTION_PAGE_SIZE_OPTIONS}
+      pageSizePlaceholder={labels.pageSize}
+      pageStatus={(page, pages) =>
+        labels.page.replace("{{page}}", String(page)).replace("{{pages}}", String(pages))
+      }
+      previousLabel={labels.previous}
+      total={data.total}
+    />
+  );
+
   return (
-    <QuestionBankDialogs questions={questions} labels={labels}>
-      {(actions) => (
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Heading level={1}>{labels.title}</Heading>
-              <p className="text-foreground-muted">{labels.description}</p>
-            </div>
-            <Button iconStart="plus" onClick={actions.onCreate}>
-              {labels.createQuestion}
-            </Button>
-          </div>
-          {!capabilities.questionBankFilters ? (
-            <Alert tone="info">{labels.filtersUnavailable}</Alert>
-          ) : null}
-          {!capabilities.questionArchive ? (
-            <Alert tone="info">{labels.archiveUnavailable}</Alert>
-          ) : null}
-          <QuestionFilters
-            search={list.state.search}
-            filters={list.state.filters}
-            disabled={!capabilities.questionBankFilters}
-            labels={labels}
-            onSearch={list.setSearch}
-            onFilter={updateFilter}
-          />
-          {!capabilities.mcqOnly ? (
-            <p className="text-sm text-foreground-muted">{labels.showingUnsupported}</p>
-          ) : null}
-          <QuestionListView
-            entries={data.items}
-            loading={false}
-            archiveEnabled={capabilities.questionArchive}
-            labels={labels}
-            onEdit={actions.onEdit}
-            onPreview={actions.onPreview}
-            onArchive={actions.onArchive}
-          />
-          <Pagination
-            page={data.page}
-            pageSize={data.pageSize}
-            total={data.total}
-            pageLabel={labels.listLabel}
-            pageSizeLabel={labels.pageSize}
-            pageSizePlaceholder={labels.pageSize}
-            previousLabel={labels.previous}
-            nextLabel={labels.next}
-            pageSizeOptions={QUESTION_PAGE_SIZE_OPTIONS}
-            pageStatus={(page, pages) =>
-              labels.page.replace("{{page}}", String(page)).replace("{{pages}}", String(pages))
-            }
-            onPageChange={list.setPage}
-            onPageSizeChange={list.setPageSize}
-          />
-        </section>
-      )}
+    <QuestionBankDialogs labels={labels} questions={questions}>
+      {(actions) =>
+        isMobile ? (
+          <section className="space-y-4">
+            <QuestionBankMobileList
+              difficultyFilter={list.state.filters.difficulty ?? ""}
+              entries={data.items}
+              filtersDisabled={!capabilities.questionBankFilters}
+              labels={labels}
+              onCreate={actions.onCreate}
+              onDifficultyChange={(value) => updateFilter("difficulty", value)}
+              onEdit={actions.onEdit}
+              onPreview={actions.onPreview}
+              onSearch={list.setSearch}
+              search={list.state.search}
+            />
+            {data.total > data.pageSize ? pagination : null}
+          </section>
+        ) : (
+          <Container size="lg">
+            <section className="space-y-6">
+              <header className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <Heading className="text-3xl" level={1} size="xl">
+                    <EditorialHighlight>{labels.title}</EditorialHighlight>
+                  </Heading>
+                  <p className="text-sm text-foreground-muted">{labels.description}</p>
+                </div>
+                <Button iconStart="plus" onClick={actions.onCreate}>
+                  {labels.createQuestion}
+                </Button>
+              </header>
+              {!capabilities.questionBankFilters ? (
+                <Alert tone="info">{labels.filtersUnavailable}</Alert>
+              ) : null}
+              {!capabilities.questionArchive ? (
+                <Alert tone="info">{labels.archiveUnavailable}</Alert>
+              ) : null}
+              <SurfacePanel>
+                <QuestionFilters
+                  disabled={!capabilities.questionBankFilters}
+                  filters={list.state.filters}
+                  labels={labels}
+                  onFilter={updateFilter}
+                  onSearch={list.setSearch}
+                  search={list.state.search}
+                />
+              </SurfacePanel>
+              {!capabilities.mcqOnly ? (
+                <p className="text-sm text-foreground-muted">{labels.showingUnsupported}</p>
+              ) : null}
+              <SurfacePanel className="overflow-hidden" padded={false}>
+                <div className="p-5">
+                  <QuestionListView
+                    archiveEnabled={capabilities.questionArchive}
+                    entries={data.items}
+                    labels={labels}
+                    loading={false}
+                    onArchive={actions.onArchive}
+                    onEdit={actions.onEdit}
+                    onPreview={actions.onPreview}
+                  />
+                </div>
+                <div className="border-t border-border bg-surface-muted/40 px-5 py-3">
+                  {pagination}
+                </div>
+              </SurfacePanel>
+            </section>
+          </Container>
+        )
+      }
     </QuestionBankDialogs>
   );
 }

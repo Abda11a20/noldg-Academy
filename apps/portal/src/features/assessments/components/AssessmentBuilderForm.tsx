@@ -1,7 +1,20 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { CourseStudent, Question } from "@noldg/api/contracts/assessments";
-import { Alert, Breadcrumbs, Button, ConfirmDialog, Heading, TextField } from "@noldg/ui";
+import {
+  Alert,
+  Breadcrumbs,
+  Button,
+  ConfirmDialog,
+  Container,
+  EditorialHighlight,
+  Heading,
+  StickyBottomBar,
+  SurfacePanel,
+  TextField,
+} from "@noldg/ui";
 import { getTeacherCoursePath } from "../../../shared/navigation/routes";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import type {
   AssessmentBuilderDraft,
   BuilderValidationKey,
@@ -50,119 +63,218 @@ export interface AssessmentBuilderFormProps {
   onCancelLeave: (open: boolean) => void;
 }
 
-/** Renders the full exam/homework builder with schedule, rules, audience, bank filters, and leave guard.
- * @param props Controlled builder state, validation reason, lock flag, and event callbacks.
- */
+function BuilderSection({ isMobile, children }: { isMobile: boolean; children: ReactNode }) {
+  if (isMobile) return <div className="space-y-4">{children}</div>;
+  return <SurfacePanel className="space-y-5">{children}</SurfacePanel>;
+}
+
+function BuilderHeader({
+  isMobile,
+  courseId,
+  pageTitle,
+  locked,
+  serverError,
+}: {
+  isMobile: boolean;
+  courseId: string;
+  pageTitle: string;
+  locked: boolean;
+  serverError: string | null;
+}) {
+  const { t } = useTranslation("assessments");
+  return (
+    <>
+      {!isMobile ? (
+        <>
+          <Breadcrumbs
+            items={[
+              { label: t("course"), to: getTeacherCoursePath(courseId) },
+              { label: pageTitle },
+            ]}
+            label={t("breadcrumbs")}
+          />
+          <Heading className="text-3xl" level={1} size="xl">
+            <EditorialHighlight>{pageTitle}</EditorialHighlight>
+          </Heading>
+        </>
+      ) : null}
+      {locked ? <Alert tone="info">{t("lockedNotice")}</Alert> : null}
+      {serverError ? (
+        <Alert role="alert" tone="danger">
+          {serverError}
+        </Alert>
+      ) : null}
+    </>
+  );
+}
+
+function BuilderActionBar({
+  isMobile,
+  isEdit,
+  isDraftStatus,
+  canSubmit,
+  pending,
+  onSaveDraft,
+  onSaveAndPublish,
+}: {
+  isMobile: boolean;
+  isEdit: boolean;
+  isDraftStatus: boolean;
+  canSubmit: boolean;
+  pending: boolean;
+  onSaveDraft: () => void;
+  onSaveAndPublish: () => void;
+}) {
+  const { t } = useTranslation("assessments");
+  const actions = (
+    <div className="flex flex-wrap gap-3">
+      <Button
+        className={isMobile ? "flex-1 shadow-none" : "shadow-none"}
+        disabled={!canSubmit}
+        loading={pending}
+        onClick={onSaveDraft}
+        size={isMobile ? "lg" : "md"}
+        variant="secondary"
+      >
+        {t(isEdit ? "saveChanges" : "saveDraft")}
+      </Button>
+      {isDraftStatus ? (
+        <Button
+          className={isMobile ? "flex-1 shadow-none" : ""}
+          disabled={!canSubmit}
+          loading={pending}
+          onClick={onSaveAndPublish}
+          size={isMobile ? "lg" : "md"}
+        >
+          {t("saveAndPublish")}
+        </Button>
+      ) : null}
+    </div>
+  );
+  return isMobile ? (
+    <StickyBottomBar>{actions}</StickyBottomBar>
+  ) : (
+    <SurfacePanel>{actions}</SurfacePanel>
+  );
+}
+
+/** Renders the full exam/homework builder across Mobile (`teacher_3.html`) and Desktop SurfacePanels. */
 export function AssessmentBuilderForm(props: AssessmentBuilderFormProps) {
   const { t } = useTranslation("assessments");
+  const isMobile = useLayoutMode() === "mobile";
   const { draft, locked, onDraftChange } = props;
   const pageTitle = t(props.isEdit ? "editTitle" : "builderTitle", { type: t(props.type) });
   const canSubmit = !props.pending && props.validationError === null;
-  return (
-    <section className="space-y-6">
-      <Breadcrumbs
-        label={t("breadcrumbs")}
-        items={[
-          { label: t("course"), to: getTeacherCoursePath(props.courseId) },
-          { label: pageTitle },
-        ]}
-      />
-      <Heading level={1}>{pageTitle}</Heading>
-      {locked ? <Alert tone="info">{t("lockedNotice")}</Alert> : null}
-      {props.serverError ? (
-        <Alert tone="danger" role="alert">
-          {props.serverError}
-        </Alert>
-      ) : null}
-      <TextField
-        id="assessment-title"
-        label={t("titleLabel")}
-        value={draft.title}
-        disabled={locked}
-        onChange={(event) => onDraftChange("title", event.currentTarget.value)}
-        required
-      />
-      <AssessmentScheduleFields
-        type={props.type}
-        start={draft.start}
-        end={draft.end}
-        duration={draft.duration}
-        maxAttempts={draft.maxAttempts}
+
+  const body = (
+    <section className={isMobile ? "space-y-5 pb-28" : "space-y-6"}>
+      <BuilderHeader
+        courseId={props.courseId}
+        isMobile={isMobile}
         locked={locked}
-        onStartChange={(value) => onDraftChange("start", value)}
-        onEndChange={(value) => onDraftChange("end", value)}
-        onDurationChange={(value) => onDraftChange("duration", value)}
-        onMaxAttemptsChange={(value) => onDraftChange("maxAttempts", value)}
+        pageTitle={pageTitle}
+        serverError={props.serverError}
       />
-      <AssessmentRulesFields
-        shuffle={draft.shuffle}
-        randomCount={draft.randomCount}
-        poolSize={draft.selectedIds.length}
-        showResults={draft.showResults}
-        maxTabLeaves={draft.maxTabLeaves}
-        locked={locked}
-        onShuffleChange={(value) => onDraftChange("shuffle", value)}
-        onRandomCountChange={(value) => onDraftChange("randomCount", value)}
-        onShowResultsChange={(value) => onDraftChange("showResults", value)}
-        onMaxTabLeavesChange={(value) => onDraftChange("maxTabLeaves", value)}
-      />
-      <AssessmentAudienceFields
-        targetMode={draft.targetMode}
-        studentIds={draft.studentIds}
-        students={props.students}
-        studentsLoading={props.studentsLoading}
-        studentSearch={props.studentSearch}
-        locked={locked}
-        onTargetModeChange={(value) => onDraftChange("targetMode", value)}
-        onStudentIdsChange={(values) => onDraftChange("studentIds", values)}
-        onStudentSearchChange={props.onStudentSearchChange}
-      />
-      <AssessmentQuestionsSection
-        questions={props.questions}
-        orderedQuestions={props.orderedQuestions}
-        selectedIds={draft.selectedIds}
-        questionSearch={props.questionSearch}
-        subjectFilter={props.subjectFilter}
-        lessonFilter={props.lessonFilter}
-        difficultyFilter={props.difficultyFilter}
-        hasLegacyQuestions={props.hasLegacyQuestions}
-        locked={locked}
-        onQuestionSearchChange={props.onQuestionSearchChange}
-        onSubjectFilterChange={props.onSubjectFilterChange}
-        onLessonFilterChange={props.onLessonFilterChange}
-        onDifficultyFilterChange={props.onDifficultyFilterChange}
-        onSelectedIdsChange={(values) => onDraftChange("selectedIds", values)}
-        onMoveQuestion={props.onMoveQuestion}
-        onRemoveQuestion={props.onRemoveQuestion}
-      />
+
+      <BuilderSection isMobile={isMobile}>
+        <TextField
+          disabled={locked}
+          id="assessment-title"
+          label={t("titleLabel")}
+          onChange={(event) => onDraftChange("title", event.currentTarget.value)}
+          required
+          value={draft.title}
+        />
+        <AssessmentScheduleFields
+          duration={draft.duration}
+          end={draft.end}
+          locked={locked}
+          maxAttempts={draft.maxAttempts}
+          onDurationChange={(value) => onDraftChange("duration", value)}
+          onEndChange={(value) => onDraftChange("end", value)}
+          onMaxAttemptsChange={(value) => onDraftChange("maxAttempts", value)}
+          onStartChange={(value) => onDraftChange("start", value)}
+          start={draft.start}
+          type={props.type}
+        />
+      </BuilderSection>
+
+      <BuilderSection isMobile={isMobile}>
+        <AssessmentRulesFields
+          locked={locked}
+          maxTabLeaves={draft.maxTabLeaves}
+          onMaxTabLeavesChange={(value) => onDraftChange("maxTabLeaves", value)}
+          onRandomCountChange={(value) => onDraftChange("randomCount", value)}
+          onShowResultsChange={(value) => onDraftChange("showResults", value)}
+          onShuffleChange={(value) => onDraftChange("shuffle", value)}
+          poolSize={draft.selectedIds.length}
+          randomCount={draft.randomCount}
+          showResults={draft.showResults}
+          shuffle={draft.shuffle}
+        />
+      </BuilderSection>
+
+      <BuilderSection isMobile={isMobile}>
+        <AssessmentAudienceFields
+          locked={locked}
+          onStudentIdsChange={(values) => onDraftChange("studentIds", values)}
+          onStudentSearchChange={props.onStudentSearchChange}
+          onTargetModeChange={(value) => onDraftChange("targetMode", value)}
+          studentIds={draft.studentIds}
+          studentSearch={props.studentSearch}
+          students={props.students}
+          studentsLoading={props.studentsLoading}
+          targetMode={draft.targetMode}
+        />
+      </BuilderSection>
+
+      <BuilderSection isMobile={isMobile}>
+        <AssessmentQuestionsSection
+          difficultyFilter={props.difficultyFilter}
+          hasLegacyQuestions={props.hasLegacyQuestions}
+          lessonFilter={props.lessonFilter}
+          locked={locked}
+          onDifficultyFilterChange={props.onDifficultyFilterChange}
+          onLessonFilterChange={props.onLessonFilterChange}
+          onMoveQuestion={props.onMoveQuestion}
+          onQuestionSearchChange={props.onQuestionSearchChange}
+          onRemoveQuestion={props.onRemoveQuestion}
+          onSelectedIdsChange={(values) => onDraftChange("selectedIds", values)}
+          onSubjectFilterChange={props.onSubjectFilterChange}
+          orderedQuestions={props.orderedQuestions}
+          questionSearch={props.questionSearch}
+          questions={props.questions}
+          selectedIds={draft.selectedIds}
+          subjectFilter={props.subjectFilter}
+        />
+      </BuilderSection>
+
       {props.validationError ? (
         <Alert tone="info">{t(`validation.${props.validationError}`)}</Alert>
       ) : null}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="secondary"
-          disabled={!canSubmit}
-          loading={props.pending}
-          onClick={props.onSaveDraft}
-        >
-          {t(props.isEdit ? "saveChanges" : "saveDraft")}
-        </Button>
-        {props.isDraftStatus ? (
-          <Button disabled={!canSubmit} loading={props.pending} onClick={props.onSaveAndPublish}>
-            {t("saveAndPublish")}
-          </Button>
-        ) : null}
-      </div>
+
+      <BuilderActionBar
+        canSubmit={canSubmit}
+        isDraftStatus={props.isDraftStatus}
+        isEdit={props.isEdit}
+        isMobile={isMobile}
+        onSaveAndPublish={props.onSaveAndPublish}
+        onSaveDraft={props.onSaveDraft}
+        pending={props.pending}
+      />
+
       <ConfirmDialog
-        open={props.leaveBlocked}
-        onOpenChange={props.onCancelLeave}
-        title={t("leaveTitle")}
-        description={t("leaveDescription")}
-        closeLabel={t("closeDialog")}
         cancelLabel={t("leaveStay")}
+        closeLabel={t("closeDialog")}
         confirmLabel={t("leaveConfirm")}
+        description={t("leaveDescription")}
         onConfirm={props.onConfirmLeave}
+        onOpenChange={props.onCancelLeave}
+        open={props.leaveBlocked}
+        title={t("leaveTitle")}
       />
     </section>
   );
+
+  return isMobile ? body : <Container size="md">{body}</Container>;
 }

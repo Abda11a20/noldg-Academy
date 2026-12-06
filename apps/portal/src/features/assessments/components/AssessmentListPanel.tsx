@@ -15,6 +15,7 @@ import {
 } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
 import { isForbiddenError } from "../../../shared/errors/isForbiddenError";
+import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import { useAssessments } from "../hooks/useAssessments";
 import {
@@ -23,6 +24,7 @@ import {
   getTeacherAssessmentResultsPath,
 } from "../routes";
 import { buildDuplicateAssessmentInput } from "../utils/builder-validation";
+import { AssessmentMobileList } from "./AssessmentMobileList";
 import { AssessmentRowActions } from "./AssessmentRowActions";
 
 interface AssessmentListPanelProps {
@@ -43,7 +45,9 @@ function buildColumns(t: TFunction<["assessments", "errors"]>, language: string)
       id: "status",
       header: t("assessments:statusColumn"),
       render: (row: Assessment) => (
-        <Badge tone={statusTone(row.status)}>{t(`assessments:status.${row.status}`)}</Badge>
+        <Badge size="sm" tone={statusTone(row.status)}>
+          {t(`assessments:status.${row.status}`)}
+        </Badge>
       ),
     },
     {
@@ -81,11 +85,10 @@ function confirmCopy(
   };
 }
 
-/** Renders a course assessment list and its server-backed lifecycle and duplicate actions.
- * @param props Course and assessment category selected by the teacher.
- */
+/** Renders a course assessment list across Mobile and Desktop with server-backed lifecycle actions. */
 export function AssessmentListPanel({ courseId, type }: AssessmentListPanelProps) {
   const { t, i18n } = useTranslation(["assessments", "errors"]);
+  const layoutMode = useLayoutMode();
   const navigate = useNavigate();
   const data = useAssessments(courseId);
   const [confirmTarget, setConfirmTarget] = useState<{
@@ -100,8 +103,23 @@ export function AssessmentListPanel({ courseId, type }: AssessmentListPanelProps
   const errorMessage = isForbiddenError(data.assessments.error)
     ? t("errors:forbidden")
     : t("assessments:loadError");
-  const busy = [data.publish, data.close, data.archive, data.create].some((m) => m.isPending);
   const canWrite = capabilities.assessmentTargeting;
+
+  if (layoutMode === "mobile") {
+    return (
+      <AssessmentMobileList
+        canWrite={canWrite}
+        courseId={courseId}
+        errorMessage={errorMessage}
+        isError={data.assessments.isError}
+        items={items}
+        onCreate={() => void navigate(getTeacherAssessmentNewPath(courseId, type))}
+        type={type}
+      />
+    );
+  }
+
+  const busy = [data.publish, data.close, data.archive, data.create].some((m) => m.isPending);
   const duplicateAssessment = (row: Assessment) => {
     if (busy) return;
     const copyTitle = t("assessments:duplicateTitle", { title: row.title });
@@ -120,6 +138,7 @@ export function AssessmentListPanel({ courseId, type }: AssessmentListPanelProps
   };
   const columns = buildColumns(t, i18n.language);
   const dialog = confirmCopy(confirmTarget?.action, t);
+
   return (
     <section className="space-y-4">
       {!canWrite ? <Alert tone="info">{t("assessments:liveUnavailable")}</Alert> : null}
@@ -128,60 +147,63 @@ export function AssessmentListPanel({ courseId, type }: AssessmentListPanelProps
           {t(type === "exam" ? "assessments:examsTitle" : "assessments:homeworkTitle")}
         </Heading>
         {canWrite ? (
-          <Button onClick={() => navigate(getTeacherAssessmentNewPath(courseId, type))}>
+          <Button
+            iconStart="plus"
+            onClick={() => void navigate(getTeacherAssessmentNewPath(courseId, type))}
+          >
             {t("assessments:create", { type: t(`assessments:${type}`) })}
           </Button>
         ) : null}
       </div>
       <DataTable
-        label={t("assessments:listLabel")}
+        actionColumnLabel={t("assessments:actions")}
         columns={columns}
-        rows={items}
-        getRowKey={(row) => row.id}
-        loading={false}
-        loadingContent={<Skeleton height="md" />}
         emptyContent={
           <EmptyState
+            description={t("assessments:emptyDescription")}
             icon="file"
             title={t("assessments:emptyTitle")}
-            description={t("assessments:emptyDescription")}
           />
         }
         errorContent={
           data.assessments.isError ? (
-            <Alert tone="danger" role="alert">
+            <Alert role="alert" tone="danger">
               {errorMessage}
             </Alert>
           ) : undefined
         }
+        getRowKey={(row) => row.id}
+        label={t("assessments:listLabel")}
+        loading={false}
+        loadingContent={<Skeleton height="md" />}
         rowActions={(row) => (
           <AssessmentRowActions
-            row={row}
             busy={busy}
             canWrite={canWrite}
-            onEdit={(target) => navigate(getTeacherAssessmentEditPath(courseId, target.id))}
+            onArchiveRequest={(assessment) => setConfirmTarget({ action: "archive", assessment })}
+            onCloseRequest={(assessment) => setConfirmTarget({ action: "close", assessment })}
+            onDuplicate={duplicateAssessment}
+            onEdit={(target) => void navigate(getTeacherAssessmentEditPath(courseId, target.id))}
             onPublish={(id) => {
               if (!busy) data.publish.mutate(id);
             }}
-            onCloseRequest={(assessment) => setConfirmTarget({ action: "close", assessment })}
-            onArchiveRequest={(assessment) => setConfirmTarget({ action: "archive", assessment })}
-            onDuplicate={duplicateAssessment}
-            onResults={(id) => navigate(getTeacherAssessmentResultsPath(courseId, id))}
+            onResults={(id) => void navigate(getTeacherAssessmentResultsPath(courseId, id))}
+            row={row}
           />
         )}
-        actionColumnLabel={t("assessments:actions")}
+        rows={items}
       />
       <ConfirmDialog
-        open={Boolean(confirmTarget)}
+        cancelLabel={t("assessments:cancel")}
+        closeLabel={t("assessments:closeDialog")}
+        confirmLabel={dialog.confirmLabel}
+        description={dialog.description}
+        onConfirm={confirmAction}
         onOpenChange={(open) => {
           if (!open) setConfirmTarget(null);
         }}
+        open={Boolean(confirmTarget)}
         title={dialog.title}
-        description={dialog.description}
-        closeLabel={t("assessments:closeDialog")}
-        cancelLabel={t("assessments:cancel")}
-        confirmLabel={dialog.confirmLabel}
-        onConfirm={confirmAction}
       />
     </section>
   );

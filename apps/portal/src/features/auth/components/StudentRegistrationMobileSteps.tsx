@@ -76,7 +76,7 @@ function AcademicMobileStep({
                 title={t(`systemNames.${value}`, { defaultValue: value })}
                 trailing={
                   active ? (
-                    <Badge className="bg-primary text-primary-foreground" tone="neutral">
+                    <Badge size="sm" tone="primary">
                       {t("student.selectedTag")}
                     </Badge>
                   ) : null

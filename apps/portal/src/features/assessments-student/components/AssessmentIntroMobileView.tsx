@@ -36,7 +36,7 @@ export function AssessmentIntroMobileView({
   const { t } = useTranslation("studentAssessments");
 
   return (
-    <section className="space-y-4 pb-24">
+    <section className="space-y-4 pb-32">
       <header className="space-y-1 pt-2">
         <Text className="text-xs" size="sm" tone="muted">
           {`${detail.course.name} · ${detail.teacher.name}`}

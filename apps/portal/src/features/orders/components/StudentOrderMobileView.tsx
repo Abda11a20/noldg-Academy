@@ -139,7 +139,7 @@ export function StudentOrderMobileView({
         </section>
       ) : null}
 
-      {order.rejectionReason ? (
+      {order.status === "rejected" && order.rejectionReason ? (
         <Text size="sm" tone="danger">
           {t("rejectionReason", { reason: order.rejectionReason })}
         </Text>

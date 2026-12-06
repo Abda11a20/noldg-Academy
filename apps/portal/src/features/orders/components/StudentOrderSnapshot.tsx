@@ -97,7 +97,7 @@ function DesktopOrderPanel({
             <Text size="sm">{t("senderRefWithValue", { value: order.senderRef })}</Text>
           </div>
         ) : null}
-        {order.rejectionReason ? (
+        {order.status === "rejected" && order.rejectionReason ? (
           <div className="py-3">
             <Text size="sm" tone="danger">
               {t("rejectionReason", { reason: order.rejectionReason })}

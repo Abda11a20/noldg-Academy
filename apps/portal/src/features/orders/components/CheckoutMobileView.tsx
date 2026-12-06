@@ -81,7 +81,7 @@ export function CheckoutMobileView(props: CheckoutMobileViewProps) {
               title={item.label}
               trailing={
                 active ? (
-                  <Badge className="bg-primary text-primary-foreground" size="sm" tone="neutral">
+                  <Badge size="sm" tone="primary">
                     {t("selectedTag")}
                   </Badge>
                 ) : null

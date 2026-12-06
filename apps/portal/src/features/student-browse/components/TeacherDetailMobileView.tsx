@@ -165,7 +165,7 @@ export function TeacherDetailMobileView({
   const metaLine = buildTeacherMetaLine(teacher, activeCourse, arabic, (k, o) => t(k, o));
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-32">
       <header className="flex items-center gap-3.5 pt-2">
         <Avatar
           initials={getInitial(name)}

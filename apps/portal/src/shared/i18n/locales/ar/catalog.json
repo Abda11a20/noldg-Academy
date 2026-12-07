@@ -132,5 +132,16 @@
   "loadingLessons": "جارٍ تحميل حصص الكورس...",
   "bundleNoLessonsInCourse": "لا توجد حصص في هذا الكورس بعد. أضف حصصًا من تبويب الحصص أولاً لتتمكن من اختيارها داخل الباقة.",
   "bundleNoMatchingLessons": "لا توجد حصص مطابقة لكلمة البحث.",
-  "removeBundleLesson": "إزالة الحصة {{title}}"
+  "removeBundleLesson": "إزالة الحصة {{title}}",
+  "lessonChapters": "فصول الفيديو (اختياري)",
+  "chaptersHint": "قسّم الحصة إلى أجزاء واضحة (مثل: الشرح، حل المسائل) لتسهيل المراجعة على الطالب.",
+  "chapterTimeLabel": "الوقت (د:ث)",
+  "chapterTimePlaceholder": "05:30",
+  "chapterTitleLabel": "عنوان الفصل",
+  "chapterTitlePlaceholder": "مثال: شرح القانون الثاني",
+  "addChapter": "إضافة فصل",
+  "removeChapter": "حذف الفصل {{title}}",
+  "chaptersEmpty": "لا توجد فصول مضافة بعد.",
+  "chapterInvalidInput": "أدخل عنوانًا (حرفين على الأقل) ووقتًا صحيحًا مثل 05:30 بدون تكرار.",
+  "chapterMaxLimit": "الحد الأقصى 30 فصلاً لكل حصة."
 }

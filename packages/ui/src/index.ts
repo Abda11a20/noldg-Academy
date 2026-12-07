@@ -128,6 +128,8 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
   type VideoPlayerLabels,
+  type VideoChapter,
+  type VideoSeekRequest,
   PLAYBACK_RATES,
 } from "./components/player/VideoPlayer";
 export { Watermark, type WatermarkProps } from "./components/player/Watermark";

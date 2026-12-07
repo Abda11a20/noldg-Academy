@@ -75,7 +75,9 @@
     "nextLesson": "Next lesson",
     "quizCardTitle": "Lesson quiz",
     "quizReadyBody": "Your score counts toward your quiz average.",
-    "quizLockedBody": "Finish watching the lesson video to unlock the quiz."
+    "quizLockedBody": "Finish watching the lesson video to unlock the quiz.",
+    "chaptersTitle": "Lesson chapters",
+    "chaptersJumpHint": "Select any chapter to jump directly to its timestamp."
   },
   "player": {
     "rateValue": "{{rate}}x",
@@ -95,6 +97,12 @@
       "unmute": "Unmute video",
       "fullscreen": "Full screen",
       "speed": "Playback speed",
+      "rewind": "Back 10 seconds",
+      "forward": "Forward 10 seconds",
+      "quality": "Video quality",
+      "qualityAuto": "Auto",
+      "qualityValue": "{{height}}p",
+      "skipStepValue": "{{seconds}}s",
       "unsupported": "This playback format is not supported."
     }
   },

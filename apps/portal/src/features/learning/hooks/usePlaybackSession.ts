@@ -6,6 +6,7 @@ import { createPlaybackState, type PlaybackMutableState } from "./playback-state
 import { isPlaybackFatal, runHeartbeatCycle } from "./send-heartbeat-with-retry";
 import { usePlaybackMediaEvents } from "./usePlaybackMediaEvents";
 import { usePlaybackSessionLifecycle } from "./usePlaybackSessionLifecycle";
+import { usePlaybackSourceRefresh } from "./usePlaybackSourceRefresh";
 
 export type PlaybackStatus =
   "idle" | "starting" | "playing" | "paused" | "replaced" | "ended" | "failed";
@@ -238,6 +239,12 @@ export function usePlaybackSession(
     onProgress,
     stateRef,
     closeCurrent,
+  });
+
+  usePlaybackSourceRefresh({
+    session,
+    stateRef,
+    setSession,
   });
 
   return { status, session, start, ...mediaEvents, stop: closeCurrent };

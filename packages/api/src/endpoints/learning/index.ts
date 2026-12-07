@@ -4,6 +4,7 @@ import {
   PlaybackHeartbeatInputSchema,
   PlaybackHeartbeatSchema,
   PlaybackSessionSchema,
+  PlaybackSourceRefreshSchema,
   StartPlaybackInputSchema,
   type MyLessonsQuery,
 } from "../../contracts/learning";
@@ -168,6 +169,23 @@ export async function sendPlaybackHeartbeat(
   const previousServerNow = liveSessionServerTimes.get(sessionId);
   if (!previousServerNow) throw unavailable();
   return adaptLegacyHeartbeat(extractData(payload), previousServerNow);
+}
+
+/** Silently refreshes a short-lived signed playback URL for an active session (keeps long lessons uninterrupted). */
+export async function refreshPlaybackSource(sessionId: string, signal?: AbortSignal) {
+  requireLearningCapability(capabilities.playbackSessionApi);
+  const payload = await request(
+    `playback/${encodeURIComponent(sessionId)}/refresh-source`,
+    unknownResponseSchema,
+    {
+      method: "POST",
+      body: {},
+      ...signalOption(signal),
+    },
+  );
+  const direct = PlaybackSourceRefreshSchema.safeParse(payload);
+  if (direct.success) return direct.data;
+  return PlaybackSourceRefreshSchema.parse(extractData(payload));
 }
 
 /** Closes a session after leaving playback.

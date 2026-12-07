@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import type { CatalogLesson, LessonInput } from "@noldg/api/contracts/catalog";
+import type { CatalogLesson, LessonChapter, LessonInput } from "@noldg/api/contracts/catalog";
 import type { LessonFormValues } from "../schemas/lesson-form";
 import type { VideoUploadState } from "./useVideoUpload";
 import { cairoLocalToIso } from "../../../shared/time/time";
@@ -10,6 +10,8 @@ interface LessonEditorSaveArguments {
   form: UseFormReturn<LessonFormValues>;
   uploadState: VideoUploadState;
   attachmentUploadTokens: string[];
+  chapters?: LessonChapter[];
+  onChaptersSaved?: () => void;
   saveLesson: (input: LessonInput, lessonId?: string) => Promise<CatalogLesson | undefined>;
   attachAndPoll: (
     save: (token: string) => Promise<CatalogLesson | undefined>,
@@ -25,6 +27,7 @@ function makeLessonInput(
   status: "draft" | "published",
   attachmentTokens: string[],
   includeStatus: boolean,
+  chapters?: LessonChapter[],
 ): LessonInput {
   return {
     title: values.title,
@@ -36,6 +39,7 @@ function makeLessonInput(
     access: values.access,
     ...(values.access === "paid" ? { price: Number(values.price) } : {}),
     ...(attachmentTokens.length ? { attachmentUploadTokens: attachmentTokens } : {}),
+    ...(chapters !== undefined ? { chapters } : {}),
   };
 }
 
@@ -43,7 +47,13 @@ function makeLessonInput(
 export function useLessonEditorSave(args: LessonEditorSaveArguments) {
   const submit = useCallback(
     async (values: LessonFormValues, status: "draft" | "published") => {
-      const input = makeLessonInput(values, status, args.attachmentUploadTokens, !args.lessonId);
+      const input = makeLessonInput(
+        values,
+        status,
+        args.attachmentUploadTokens,
+        !args.lessonId,
+        args.chapters,
+      );
       const persist = (token?: string) =>
         args.saveLesson(
           {
@@ -59,6 +69,7 @@ export function useLessonEditorSave(args: LessonEditorSaveArguments) {
       if (!saved) return;
       if (args.lessonId) await args.changeStatus(saved.id, status);
       args.form.reset(values);
+      args.onChaptersSaved?.();
       args.clearAttachments();
       if (attachedVideo) args.clearVideo();
       if (!args.lessonId) args.navigateToLesson(saved.id);

@@ -32,6 +32,7 @@ import {
   LogOut,
   LoaderCircle,
   Mail,
+  Maximize2,
   Menu,
   MessageCircle,
   Minus,
@@ -40,6 +41,8 @@ import {
   Phone,
   Play,
   Plus,
+  RotateCcw,
+  RotateCw,
   Search,
   Settings,
   ShoppingBag,
@@ -113,6 +116,9 @@ const glyphs = {
   messageCircle: MessageCircle,
   image: Image,
   video: Video,
+  maximize: Maximize2,
+  rotateCcw: RotateCcw,
+  rotateCw: RotateCw,
 } as const satisfies Record<Exclude<IconName, "globe">, LucideIcon>;
 
 export interface GlyphRendererProps extends LucideProps {

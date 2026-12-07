@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "class-variance-authority": "catalog:",
+    "hls.js": "catalog:",
     "lucide-react": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:"

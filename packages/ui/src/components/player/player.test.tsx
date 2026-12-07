@@ -37,7 +37,7 @@ it("renders unsupported sources and has no accessibility violations", async () =
   expect((await axe(container)).violations).toHaveLength(0);
 });
 
-it("renders HLS stream sources with anti-piracy attributes and fullscreen listener", () => {
+it("renders HLS stream sources with anti-piracy attributes and fullscreen listener", async () => {
   const onFullscreenChange = vi.fn();
   const { container } = render(
     <VideoPlayer
@@ -50,6 +50,10 @@ it("renders HLS stream sources with anti-piracy attributes and fullscreen listen
   );
   const root = container.firstElementChild as HTMLElement;
   const media = container.querySelector("video") as HTMLVideoElement;
+  await act(async () => {
+    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
   expect(media.getAttribute("src")).toBe("https://video.test/master.m3u8");
   expect(media.hasAttribute("disableremoteplayback")).toBe(true);
   fireEvent.contextMenu(root);

@@ -25,6 +25,12 @@ export const CatalogCourseSchema = z.object({
   status: z.enum(["active", "inactive"]).optional(),
 });
 
+export const LessonChapterSchema = z.object({
+  title: z.string().trim().min(2).max(80),
+  startSeconds: z.number().int().min(0).max(86400),
+});
+export type LessonChapter = z.infer<typeof LessonChapterSchema>;
+
 export const CatalogLessonSchema = z.object({
   id: IdSchema,
   courseId: IdSchema,
@@ -53,6 +59,7 @@ export const CatalogLessonSchema = z.object({
       format: z.string(),
     }),
   ),
+  chapters: z.array(LessonChapterSchema).optional(),
   startLocked: z.boolean().default(false),
   minimumAllowedEnd: IsoTimestampSchema.optional(),
 });
@@ -105,6 +112,7 @@ export const UploadTicketSchema = z.discriminatedUnion("method", [
     fields: z.record(z.string(), z.string()),
     uploadToken: z.string().min(1),
     expiresAt: IsoTimestampSchema.optional(),
+    maxBytes: z.number().int().positive().optional(),
   }),
   z.object({
     method: z.literal("tus"),
@@ -112,6 +120,8 @@ export const UploadTicketSchema = z.discriminatedUnion("method", [
     headers: z.record(z.string(), z.string()),
     uploadToken: z.string().min(1),
     expiresAt: IsoTimestampSchema.optional(),
+    maxBytes: z.number().int().positive().optional(),
+    chunkSizeBytes: z.number().int().positive().optional(),
   }),
 ]);
 
@@ -132,6 +142,7 @@ export const LessonInputSchema = z.object({
   price: CatalogPriceSchema.optional(),
   videoUploadToken: z.string().optional(),
   attachmentUploadTokens: z.array(z.string()).optional(),
+  chapters: z.array(LessonChapterSchema).max(30).optional(),
 });
 
 export const ProductInputSchema = z.object({

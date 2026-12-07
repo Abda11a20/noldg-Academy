@@ -14,8 +14,9 @@ test("uses configured API and upload origins in the CSP connect-src and media-sr
   );
   assert.match(
     headers,
-    /media-src 'self' https:\/\/uploads\.example\.test https:\/\/media\.example\.test;/,
+    /media-src 'self' blob: https:\/\/uploads\.example\.test https:\/\/media\.example\.test;/,
   );
+  assert.match(headers, /worker-src 'self' blob:;/);
   assert.match(
     headers,
     /img-src 'self' data: https:\/\/images\.example\.test https:\/\/cdn\.example\.test;/,
@@ -78,7 +79,7 @@ test("derives the Sentry ingest origin from VITE_SENTRY_DSN into connect-src and
   );
 });
 
-test("merges optional VITE_MEDIA_ORIGINS into media-src and rejects non-HTTPS values", () => {
+test("merges optional VITE_MEDIA_ORIGINS into connect-src and media-src and rejects non-HTTPS values", () => {
   const headers = createHeaders(
     "https://api.example.test",
     "https://uploads.example.test",
@@ -87,8 +88,13 @@ test("merges optional VITE_MEDIA_ORIGINS into media-src and rejects non-HTTPS va
   );
   assert.match(
     headers,
-    /media-src 'self' https:\/\/uploads\.example\.test https:\/\/media\.example\.test;/,
+    /connect-src 'self' https:\/\/api\.example\.test https:\/\/uploads\.example\.test https:\/\/media\.example\.test;/,
   );
+  assert.match(
+    headers,
+    /media-src 'self' blob: https:\/\/uploads\.example\.test https:\/\/media\.example\.test;/,
+  );
+  assert.match(headers, /worker-src 'self' blob:;/);
   assert.throws(
     () =>
       createHeaders(

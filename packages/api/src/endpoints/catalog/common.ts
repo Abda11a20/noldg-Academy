@@ -74,6 +74,7 @@ export function liveLessonBody(values: PossiblyUndefined<LessonInput>): Record<s
     ...(values.attachmentUploadTokens
       ? { attachmentUploadTokens: values.attachmentUploadTokens }
       : {}),
+    ...(values.chapters !== undefined ? { chapters: values.chapters } : {}),
   };
 }
 

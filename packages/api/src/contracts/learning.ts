@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LessonChapterSchema } from "./catalog";
 import { HttpsUrlSchema, IdSchema, IsoTimestampSchema } from "./common";
 
 export const LessonAvailabilitySchema = z.enum(["available", "upcoming", "ended"]);
@@ -32,6 +33,7 @@ export const StudentLessonSchema = z.object({
   productId: IdSchema.optional(),
   progress: LessonProgressSchema,
   attachments: z.array(LearningAttachmentSchema),
+  chapters: z.array(LessonChapterSchema).optional(),
   quiz: z.object({ available: z.boolean(), id: IdSchema.optional() }),
   prerequisiteLessonId: IdSchema.nullable(),
 });
@@ -58,6 +60,11 @@ export const PlaybackSessionSchema = z.object({
   startPositionSeconds: z.number().nonnegative(),
   heartbeatIntervalSeconds: z.number().int().positive(),
   watermark: z.object({ text: z.string() }),
+  serverNow: IsoTimestampSchema,
+});
+export const PlaybackSourceRefreshSchema = z.object({
+  sessionId: IdSchema,
+  source: PlaybackSourceSchema,
   serverNow: IsoTimestampSchema,
 });
 export const PlaybackHeartbeatInputSchema = z.object({

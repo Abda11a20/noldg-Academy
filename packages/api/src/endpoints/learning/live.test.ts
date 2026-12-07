@@ -86,6 +86,18 @@ it("adapts live my-lessons, unified playback, heartbeat, close, progress, and at
       requests.push(`${request.method} ${new URL(request.url).pathname}`);
       return HttpResponse.json({ success: true });
     }),
+    http.post(`${API_BASE_URL}/playback/session-unified/refresh-source`, ({ request }) => {
+      requests.push(`${request.method} ${new URL(request.url).pathname}`);
+      return HttpResponse.json({
+        sessionId: "session-unified",
+        source: {
+          method: "hls",
+          url: "https://media.example.test/bcdn_token=next/video/playlist.m3u8",
+          expiresAt: "2026-11-27T11:15:00.000Z",
+        },
+        serverNow: "2026-11-27T10:14:00.000Z",
+      });
+    }),
     http.get(`${API_BASE_URL}/lessons/lesson-live-1/attachments/file-1/download`, () =>
       HttpResponse.json({
         success: true,
@@ -129,6 +141,9 @@ it("adapts live my-lessons, unified playback, heartbeat, close, progress, and at
     thresholdReached: true,
     serverNow: "2026-11-27T10:00:10.000Z",
   });
+  const refreshed = await learningApi.refreshPlaybackSource(session.sessionId);
+  expect(refreshed.source.method).toBe("hls");
+  expect(refreshed.source.url).toContain("playlist.m3u8");
   await learningApi.closePlayback(session.sessionId, true);
   await expect(learningApi.getAttachmentDownload("lesson-live-1", "file-1")).resolves.toContain(
     "attachment.pdf",
@@ -136,6 +151,7 @@ it("adapts live my-lessons, unified playback, heartbeat, close, progress, and at
   expect(requests).toEqual([
     "POST /api/lessons/lesson-live-1/playback",
     "POST /api/playback/session-unified/heartbeat",
+    "POST /api/playback/session-unified/refresh-source",
     "POST /api/playback/session-unified/close",
   ]);
 });

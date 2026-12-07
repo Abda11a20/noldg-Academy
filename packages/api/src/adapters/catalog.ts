@@ -92,6 +92,19 @@ function readScheduleLocks(source: Record<string, unknown>) {
   };
 }
 
+function resolveVideoState(source: Record<string, unknown>): string {
+  const validStates = ["none", "uploading", "processing", "ready", "failed"];
+  if (typeof source.videoState === "string" && validStates.includes(source.videoState)) {
+    return source.videoState;
+  }
+  if (typeof source.video === "object" && source.video !== null) {
+    const status = (source.video as Record<string, unknown>).status;
+    if (status === "processing" || status === "failed" || status === "ready") return status;
+    return "ready";
+  }
+  return "none";
+}
+
 /** Adapts legacy lesson field names and video metadata to the target lesson contract. */
 export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
   if (mode === "mock") return parseMock(CatalogLessonSchema, value);
@@ -109,9 +122,10 @@ export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
     availableUntil: resolveTimestamp(source.availableUntil, source.createdAt),
     kind: source.type,
     access: source.isFree ? "free" : "paid",
-    videoState: source.video ? "ready" : "none",
+    videoState: resolveVideoState(source),
     video,
     attachments: Array.isArray(source.attachments) ? source.attachments : [],
+    chapters: Array.isArray(source.chapters) ? source.chapters : [],
     ...readScheduleLocks(source),
   });
   if (!parsed.success)
@@ -173,7 +187,18 @@ export function adaptProduct(value: unknown, mode: "mock" | "live" = "mock") {
   return parsed.data;
 }
 
-/** Normalizes provider form fields to strings while preserving the opaque upload token.
+function stringifyRecord(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null) {
+    throw new AppError({
+      code: "RESPONSE_VALIDATION_FAILED",
+      status: 502,
+      message_key: "errors:invalidResponse",
+    });
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, String(item)]));
+}
+
+/** Normalizes provider form-post or Bunny TUS upload tickets while preserving the opaque upload token.
  * @param value Current backend or target ticket payload.
  * @param mode Active API mode; mock tickets already use the target shape.
  */
@@ -184,7 +209,6 @@ export function adaptUploadTicket(value: unknown, mode: "mock" | "live" = "mock"
     typeof source !== "object" ||
     source === null ||
     !("url" in source) ||
-    !("fields" in source) ||
     !("uploadToken" in source)
   ) {
     throw new AppError({
@@ -193,17 +217,26 @@ export function adaptUploadTicket(value: unknown, mode: "mock" | "live" = "mock"
       message_key: "errors:invalidResponse",
     });
   }
-  if (typeof source.fields !== "object" || source.fields === null) {
+  const record = source as Record<string, unknown>;
+  if (record.method === "tus" && "headers" in record) {
+    return UploadTicketSchema.parse({
+      ...record,
+      method: "tus",
+      headers: stringifyRecord(record.headers),
+    });
+  }
+  if (!("fields" in record)) {
     throw new AppError({
       code: "RESPONSE_VALIDATION_FAILED",
       status: 502,
       message_key: "errors:invalidResponse",
     });
   }
-  const fields = Object.fromEntries(
-    Object.entries(source.fields).map(([key, field]) => [key, String(field)]),
-  );
-  return UploadTicketSchema.parse({ method: "form-post", ...source, fields });
+  return UploadTicketSchema.parse({
+    method: "form-post",
+    ...record,
+    fields: stringifyRecord(record.fields),
+  });
 }
 
 /** Extracts a legacy API response's data payload. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { adaptUploadTicket } from "../adapters/catalog";
 import {
   CatalogPriceSchema,
   ProductInputWithLessonLimitSchema,
@@ -42,5 +43,29 @@ describe("catalog contracts", () => {
         uploadToken: "opaque",
       }).success,
     ).toBe(true);
+    expect(
+      adaptUploadTicket(
+        {
+          data: {
+            method: "tus",
+            url: "https://video.bunnycdn.com/tusupload",
+            headers: { LibraryId: 42, AuthorizationSignature: "sig" },
+            uploadToken: "opaque",
+            chunkSizeBytes: 5_242_880,
+          },
+        },
+        "live",
+      ),
+    ).toMatchObject({
+      method: "tus",
+      headers: { LibraryId: "42", AuthorizationSignature: "sig" },
+    });
+    expect(() => adaptUploadTicket({ data: { method: "tus" } }, "live")).toThrow();
+    expect(() =>
+      adaptUploadTicket(
+        { data: { url: "https://uploads.example.test/form", uploadToken: "opaque" } },
+        "live",
+      ),
+    ).toThrow();
   });
 });

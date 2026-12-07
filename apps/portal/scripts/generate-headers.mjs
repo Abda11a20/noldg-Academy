@@ -97,6 +97,7 @@ export function createHeaders(
     ...new Set([
       parsedOrigin.origin,
       ...parsedUploadOrigins,
+      ...parsedMediaOrigins,
       ...(sentryOrigin ? [sentryOrigin] : []),
     ]),
   ].join(" ");
@@ -104,7 +105,7 @@ export function createHeaders(
   const mediaSources = [...new Set([...parsedUploadOrigins, ...parsedMediaOrigins])].join(" ");
   return [
     "/*",
-    `  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: ${imageSources}; font-src 'self'; connect-src 'self' ${connectSources}; media-src 'self' ${mediaSources}; worker-src 'self'; upgrade-insecure-requests`,
+    `  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: ${imageSources}; font-src 'self'; connect-src 'self' ${connectSources}; media-src 'self' blob: ${mediaSources}; worker-src 'self' blob:; upgrade-insecure-requests`,
     COMMON_SECURITY_HEADERS,
     "",
     CACHE_RULES,

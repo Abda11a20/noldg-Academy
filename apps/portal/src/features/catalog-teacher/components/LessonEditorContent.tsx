@@ -10,7 +10,7 @@ import {
   SurfacePanel,
 } from "@noldg/ui";
 import { capabilities } from "@noldg/api/config/capabilities";
-import type { CatalogLesson } from "@noldg/api/contracts/catalog";
+import type { CatalogLesson, LessonChapter } from "@noldg/api/contracts/catalog";
 import { ROUTE_PATHS, getTeacherCoursePath } from "../../../shared/navigation/routes";
 import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { DEFAULT_UPLOAD_LIMITS } from "../constants";
@@ -22,6 +22,7 @@ import { LessonBasicsSection } from "./LessonBasicsSection";
 import { LessonScheduleSection } from "./LessonScheduleSection";
 import { LessonAccessSection } from "./LessonAccessSection";
 import { LessonVideoSection } from "./LessonVideoSection";
+import { LessonChaptersSection } from "./LessonChaptersSection";
 import { LessonAttachmentsSection } from "./LessonAttachmentsSection";
 import { LessonStatusSection } from "./LessonStatusSection";
 import { LessonEditorDialogs } from "./LessonEditorDialogs";
@@ -67,6 +68,10 @@ export interface LessonEditorContentProps {
   busy: boolean;
   validationMessage: (value: unknown) => string | undefined;
   video: LessonEditorVideoProps;
+  chapters: {
+    items: readonly LessonChapter[];
+    onChange: (next: LessonChapter[]) => void;
+  };
   attachments: LessonEditorAttachmentsProps;
   dialogs: LessonEditorDialogsProps;
   onSaveDraft: () => void;
@@ -167,6 +172,13 @@ export function LessonEditorContent(props: LessonEditorContentProps) {
             replacementPending={video.replacementPending}
             uploadState={video.uploadState}
             videoFile={video.file}
+          />
+        </EditorSectionFrame>
+
+        <EditorSectionFrame isMobile={isMobile} title={t("catalog:lessonChapters")}>
+          <LessonChaptersSection
+            chapters={props.chapters.items}
+            onChange={props.chapters.onChange}
           />
         </EditorSectionFrame>
 

@@ -75,7 +75,9 @@
     "nextLesson": "الدرس التالي",
     "quizCardTitle": "اختبار الدرس",
     "quizReadyBody": "درجتك تُحتسب ضمن متوسط تقييماتك.",
-    "quizLockedBody": "أكمل مشاهدة الفيديو لفتح الاختبار."
+    "quizLockedBody": "أكمل مشاهدة الفيديو لفتح الاختبار.",
+    "chaptersTitle": "فصول الحصة",
+    "chaptersJumpHint": "اضغط على أي فصل للانتقال مباشرة إلى نقطته في الفيديو."
   },
   "player": {
     "rateValue": "{{rate}}×",
@@ -95,6 +97,12 @@
       "unmute": "إلغاء كتم الصوت",
       "fullscreen": "ملء الشاشة",
       "speed": "سرعة التشغيل",
+      "rewind": "رجوع 10 ثوانٍ",
+      "forward": "تقديم 10 ثوانٍ",
+      "quality": "جودة الفيديو",
+      "qualityAuto": "تلقائي",
+      "qualityValue": "{{height}}p",
+      "skipStepValue": "{{seconds}} ث",
       "unsupported": "تنسيق التشغيل هذا غير مدعوم."
     }
   },

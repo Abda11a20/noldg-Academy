@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useBlocker, useNavigate, useParams } from "react-router";
@@ -26,7 +26,7 @@ import { formatFileSize } from "../../../shared/i18n/formatting";
 import type { LessonEditorContentProps } from "../components/LessonEditorContent";
 import type { TFunction } from "i18next";
 import type { UseFormReturn } from "react-hook-form";
-import type { CatalogLesson } from "@noldg/api/contracts/catalog";
+import type { CatalogLesson, LessonChapter } from "@noldg/api/contracts/catalog";
 
 function shouldBlockRouteChange(
   isDirty: boolean,
@@ -166,6 +166,9 @@ export function useLessonEditorPageState(): LessonEditorPageState {
     resolver: zodResolver(schema),
     defaultValues: LESSON_FORM_DEFAULTS,
   });
+  const [draftChapters, setDraftChapters] = useState<LessonChapter[] | undefined>(undefined);
+  const chapters = draftChapters ?? lesson?.chapters ?? [];
+  const chaptersDirty = draftChapters !== undefined;
   const access = useWatch({ control: form.control, name: "access" });
   const upload = useVideoUpload();
   const attachments = useAttachmentUploads(resolvedCourseId, existingAttachmentCount(lesson));
@@ -177,7 +180,7 @@ export function useLessonEditorPageState(): LessonEditorPageState {
       return false;
     }
     return shouldBlockRouteChange(
-      form.formState.isDirty,
+      form.formState.isDirty || chaptersDirty,
       Boolean(video.videoFile),
       attachments.files.length,
       currentLocation.pathname,
@@ -190,6 +193,7 @@ export function useLessonEditorPageState(): LessonEditorPageState {
     attachAndPoll: upload.attachAndPoll,
     changeStatus: async (id, status) =>
       mutations.changeLessonStatusMutation.mutateAsync({ lessonId: id, status }),
+    chapters,
     clearAttachments: attachments.clear,
     clearVideo: () => video.setVideoFile(undefined),
     form,
@@ -198,6 +202,7 @@ export function useLessonEditorPageState(): LessonEditorPageState {
       allowPostSaveNavigation.current = true;
       void navigate(getTeacherLessonPath(resolvedCourseId, id), { replace: true });
     },
+    onChaptersSaved: () => setDraftChapters(undefined),
     saveLesson: mutations.saveLesson,
     uploadState: upload.state,
   });
@@ -241,6 +246,12 @@ export function useLessonEditorPageState(): LessonEditorPageState {
       onStart: () => startVideoUpload(upload, video.videoFile, resolvedCourseId),
       onCancel: upload.cancel,
       onRetry: upload.retry,
+    },
+    chapters: {
+      items: chapters,
+      onChange: (next) => {
+        setDraftChapters(next);
+      },
     },
     attachments: {
       files: attachments.files,

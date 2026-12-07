@@ -58,6 +58,9 @@ const iconNames = [
   "messageCircle",
   "image",
   "video",
+  "maximize",
+  "rotateCcw",
+  "rotateCw",
 ] as const;
 
 export type IconName = (typeof iconNames)[number];
@@ -134,6 +137,9 @@ export const iconRegistry = {
   messageCircle: createLazyIcon("messageCircle"),
   image: createLazyIcon("image"),
   video: createLazyIcon("video"),
+  maximize: createLazyIcon("maximize"),
+  rotateCcw: createLazyIcon("rotateCcw"),
+  rotateCw: createLazyIcon("rotateCw"),
 } as const satisfies Record<IconName, ComponentType<LucideProps> | LazyIconComponent>;
 
 export const IconMenu = iconRegistry.menu;

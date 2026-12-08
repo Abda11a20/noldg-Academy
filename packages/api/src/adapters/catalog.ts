@@ -92,17 +92,40 @@ function readScheduleLocks(source: Record<string, unknown>) {
   };
 }
 
-function resolveVideoState(source: Record<string, unknown>): string {
-  const validStates = ["none", "uploading", "processing", "ready", "failed"];
-  if (typeof source.videoState === "string" && validStates.includes(source.videoState)) {
+const VALID_VIDEO_STATES = new Set([
+  "none",
+  "uploading",
+  "processing",
+  "ready",
+  "failed",
+  "archived",
+]);
+const ACTIVE_VIDEO_STATUSES = new Set(["processing", "failed", "ready"]);
+
+function resolveVideoState(source: Record<string, unknown>, hasArchive: boolean): string {
+  if (typeof source.videoState === "string" && VALID_VIDEO_STATES.has(source.videoState)) {
     return source.videoState;
   }
   if (typeof source.video === "object" && source.video !== null) {
     const status = (source.video as Record<string, unknown>).status;
-    if (status === "processing" || status === "failed" || status === "ready") return status;
-    return "ready";
+    return typeof status === "string" && ACTIVE_VIDEO_STATUSES.has(status) ? status : "ready";
   }
-  return "none";
+  return hasArchive ? "archived" : "none";
+}
+
+function adaptVideoArchive(value: unknown) {
+  if (typeof value !== "object" || value === null) return undefined;
+  const record = value as Record<string, unknown>;
+  if (typeof record.key !== "string" || !record.key) return undefined;
+  return {
+    status: record.status === "restoring" ? "restoring" : "archived",
+    key: record.key,
+    ...(typeof record.provider === "string" ? { provider: record.provider } : {}),
+    ...(typeof record.sizeBytes === "number" && record.sizeBytes >= 0
+      ? { sizeBytes: Math.round(record.sizeBytes) }
+      : {}),
+    ...(typeof record.archivedAt === "string" ? { archivedAt: record.archivedAt } : {}),
+  };
 }
 
 /** Adapts legacy lesson field names and video metadata to the target lesson contract. */
@@ -116,14 +139,16 @@ export function adaptLesson(value: unknown, mode: "mock" | "live" = "mock") {
     });
   const source = normalizeLegacyIds(value) as Record<string, unknown>;
   const video = adaptLegacyVideo(source.video);
+  const videoArchive = adaptVideoArchive(source.videoArchive);
   const parsed = CatalogLessonSchema.safeParse({
     ...source,
     availableFrom: resolveTimestamp(source.availableFrom, source.createdAt),
     availableUntil: resolveTimestamp(source.availableUntil, source.createdAt),
     kind: source.type,
     access: source.isFree ? "free" : "paid",
-    videoState: resolveVideoState(source),
+    videoState: resolveVideoState(source, Boolean(videoArchive)),
     video,
+    ...(videoArchive ? { videoArchive } : {}),
     attachments: Array.isArray(source.attachments) ? source.attachments : [],
     chapters: Array.isArray(source.chapters) ? source.chapters : [],
     ...readScheduleLocks(source),

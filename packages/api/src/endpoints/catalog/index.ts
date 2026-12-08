@@ -10,6 +10,7 @@ import { request } from "../../http/client";
 import {
   CatalogLessonSchema,
   CourseListSchema,
+  LessonArchiveDownloadSchema,
   LessonInputSchema,
   LessonListSchema,
   type CatalogLesson,
@@ -231,6 +232,25 @@ export async function requestLessonUploadTicket(
     },
   );
   return adaptUploadTicket(payload, apiMode);
+}
+
+/** Restores an expired lesson's archived video server-to-server back into Bunny Stream. */
+export async function restoreLessonVideoArchive(lessonId: string) {
+  const payload = await request(
+    `lessons/${encodeURIComponent(lessonId)}/restore-archive`,
+    unknownResponseSchema,
+    { method: "POST", body: {} },
+  );
+  return CatalogLessonSchema.parse(adaptLesson(unwrapCatalogData(payload), apiMode));
+}
+
+/** Requests a short-lived signed MP4 download link for an archived lesson video. */
+export async function getLessonArchiveDownload(lessonId: string) {
+  const payload = await request(
+    `lessons/${encodeURIComponent(lessonId)}/archive-download`,
+    unknownResponseSchema,
+  );
+  return LessonArchiveDownloadSchema.parse(unwrapCatalogData(payload));
 }
 
 export {

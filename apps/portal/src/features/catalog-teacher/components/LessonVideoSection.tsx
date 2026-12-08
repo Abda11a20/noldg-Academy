@@ -5,6 +5,7 @@ import type { CatalogLesson } from "@noldg/api/contracts/catalog";
 import type { VideoUploadState } from "../hooks/useVideoUpload";
 import { formatFileSize } from "../../../shared/i18n/formatting";
 import type { TFunction } from "i18next";
+import { LessonVideoArchiveCard, type LessonArchiveActionState } from "./LessonVideoArchiveCard";
 
 interface LessonVideoSectionProps {
   lesson?: CatalogLesson | undefined;
@@ -14,6 +15,7 @@ interface LessonVideoSectionProps {
   maximumSize: string;
   largeFileWarning: boolean;
   replacementPending: boolean;
+  archiveActions?: LessonArchiveActionState | undefined;
   onSelect: (files: FileList) => void;
   onRemove: () => void;
   onCancel: () => void;
@@ -46,6 +48,7 @@ const VIDEO_STATUS_KEYS = {
   processing: "videoProcessing",
   ready: "videoReady",
   failed: "videoFailed",
+  archived: "videoArchived",
 } as const;
 
 type CatalogTranslator = TFunction<"catalog">;
@@ -124,6 +127,9 @@ export function LessonVideoSection(props: LessonVideoSectionProps) {
         onFilesSelected={props.onSelect}
       />
       {renderExistingVideo(props.lesson, props.videoFile, t)}
+      {props.lesson?.videoArchive && props.archiveActions ? (
+        <LessonVideoArchiveCard actions={props.archiveActions} lesson={props.lesson} />
+      ) : null}
       {renderSelectedVideo(
         props.videoFile,
         uploadProgress,

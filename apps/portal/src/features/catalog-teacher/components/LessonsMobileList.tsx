@@ -26,6 +26,7 @@ export const VIDEO_STATE_LABELS = {
   processing: "catalog:videoProcessing",
   ready: "catalog:videoReady",
   failed: "catalog:videoFailed",
+  archived: "catalog:videoArchived",
 } as const;
 
 export function getLessonPriceLabel(lesson: CatalogLesson, t: CatalogTranslate): string {

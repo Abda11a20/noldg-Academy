@@ -31,6 +31,22 @@ export const LessonChapterSchema = z.object({
 });
 export type LessonChapter = z.infer<typeof LessonChapterSchema>;
 
+const LessonVideoArchiveSchema = z.object({
+  status: z.enum(["archived", "restoring"]),
+  provider: z.string().optional(),
+  key: z.string().min(1),
+  sizeBytes: z.number().int().nonnegative().optional(),
+  archivedAt: IsoTimestampSchema.optional(),
+});
+
+export const LessonArchiveDownloadSchema = z.object({
+  url: HttpsUrlSchema,
+  expiresAt: IsoTimestampSchema,
+  fileName: z.string().min(1),
+  key: z.string().min(1),
+  sizeBytes: z.number().int().nonnegative().optional(),
+});
+
 export const CatalogLessonSchema = z.object({
   id: IdSchema,
   courseId: IdSchema,
@@ -43,7 +59,7 @@ export const CatalogLessonSchema = z.object({
   access: z.enum(["free", "paid"]),
   price: CatalogPriceSchema.optional(),
   currentStudentPrice: CatalogPriceSchema.optional(),
-  videoState: z.enum(["none", "uploading", "processing", "ready", "failed"]),
+  videoState: z.enum(["none", "uploading", "processing", "ready", "failed", "archived"]),
   video: z
     .object({
       publicId: z.string(),
@@ -51,6 +67,7 @@ export const CatalogLessonSchema = z.object({
       duration: z.number().nonnegative().optional(),
     })
     .optional(),
+  videoArchive: LessonVideoArchiveSchema.optional(),
   attachments: z.array(
     z.object({
       id: z.string().optional(),

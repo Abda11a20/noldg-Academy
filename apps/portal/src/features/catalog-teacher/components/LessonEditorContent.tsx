@@ -22,6 +22,7 @@ import { LessonBasicsSection } from "./LessonBasicsSection";
 import { LessonScheduleSection } from "./LessonScheduleSection";
 import { LessonAccessSection } from "./LessonAccessSection";
 import { LessonVideoSection } from "./LessonVideoSection";
+import type { LessonArchiveActionState } from "./LessonVideoArchiveCard";
 import { LessonChaptersSection } from "./LessonChaptersSection";
 import { LessonAttachmentsSection } from "./LessonAttachmentsSection";
 import { LessonStatusSection } from "./LessonStatusSection";
@@ -33,6 +34,7 @@ interface LessonEditorVideoProps {
   uploadState: VideoUploadState;
   replacementPending: boolean;
   maximumSize: string;
+  archive?: LessonArchiveActionState | undefined;
   onPick: (files: FileList) => void;
   onRemove: () => void;
   onStart: () => void;
@@ -161,6 +163,7 @@ export function LessonEditorContent(props: LessonEditorContentProps) {
         <EditorSectionFrame isMobile={isMobile} title={t("catalog:lessonVideo")}>
           <LessonVideoSection
             acceptedTypes={VIDEO_ACCEPTED_TYPES.join(",")}
+            archiveActions={video.archive}
             largeFileWarning={largeFileWarning}
             lesson={props.lesson}
             maximumSize={video.maximumSize}

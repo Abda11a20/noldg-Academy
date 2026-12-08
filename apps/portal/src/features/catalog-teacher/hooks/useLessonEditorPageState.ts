@@ -11,6 +11,7 @@ import { useAttachmentUploads } from "./useAttachmentUploads";
 import { useCatalogMutations } from "./useCatalogMutations";
 import { useLessonEditorSave } from "./useLessonEditorSave";
 import { useLessonEditorVideoSelection } from "./useLessonEditorVideoSelection";
+import { useLessonArchiveActions } from "./useLessonArchiveActions";
 import { catalogQueryKeys } from "../catalog-query-keys";
 import { DEFAULT_UPLOAD_LIMITS } from "../constants";
 import { isoToCairoLocal } from "../../../shared/time/time";
@@ -173,6 +174,7 @@ export function useLessonEditorPageState(): LessonEditorPageState {
   const upload = useVideoUpload();
   const attachments = useAttachmentUploads(resolvedCourseId, existingAttachmentCount(lesson));
   const mutations = useCatalogMutations(resolvedCourseId);
+  const archiveActions = useLessonArchiveActions(resolvedCourseId, lessonId);
   const video = useLessonEditorVideoSelection(resolvedCourseId, lesson, upload);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     if (allowPostSaveNavigation.current) {
@@ -241,6 +243,7 @@ export function useLessonEditorPageState(): LessonEditorPageState {
       maximumSize: t("catalog:videoSizeLimit", {
         size: formatFileSize(DEFAULT_UPLOAD_LIMITS.videoBytes),
       }),
+      archive: archiveActions,
       onPick: video.pickVideo,
       onRemove: video.removeVideo,
       onStart: () => startVideoUpload(upload, video.videoFile, resolvedCourseId),

@@ -143,5 +143,12 @@
   "removeChapter": "Remove chapter {{title}}",
   "chaptersEmpty": "No chapters added yet.",
   "chapterInvalidInput": "Enter a title (at least 2 chars) and a unique valid time like 05:30.",
-  "chapterMaxLimit": "Maximum 30 chapters per lesson."
+  "chapterMaxLimit": "Maximum 30 chapters per lesson.",
+  "videoArchived": "Stored in cold archive",
+  "videoArchiveTitle": "Backed up in cold archive",
+  "videoArchiveRestoring": "Restoring video from archive...",
+  "videoArchiveDescription": "This expired video was moved to cold archive storage to save hosting cost. Restore it back to the platform in one click or download the original MP4.",
+  "restoreArchiveVideo": "Restore to platform",
+  "downloadArchiveVideo": "Download MP4 copy",
+  "archiveRestoreStarted": "Video restoration from cold archive started; it will be ready for playback shortly."
 }

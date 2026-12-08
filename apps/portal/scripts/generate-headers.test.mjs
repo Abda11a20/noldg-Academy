@@ -21,6 +21,8 @@ test("uses configured API and upload origins in the CSP connect-src and media-sr
     headers,
     /img-src 'self' data: https:\/\/images\.example\.test https:\/\/cdn\.example\.test;/,
   );
+  assert.match(headers, /script-src 'self';/);
+  assert.match(headers, /style-src 'self' 'unsafe-inline';/);
   assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
   assert.doesNotMatch(headers, /res\.cloudinary\.com/u);
   assert.doesNotMatch(headers, /X-Robots-Tag:/u);

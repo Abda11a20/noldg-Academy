@@ -1,5 +1,6 @@
 import type { IconName } from "@noldg/ui";
 import type { PortalRole } from "../auth/auth-store";
+import { isPlayStoreApp } from "../platform/play-store";
 import { ROUTE_PATHS } from "./routes";
 
 export interface NavigationItem {
@@ -37,223 +38,122 @@ export interface NavigationItem {
 const adminRoles = ["admin", "super_admin"] as const;
 const superAdminOnly = ["super_admin"] as const;
 
+function item(
+  id: string,
+  icon: IconName,
+  labelKey: NavigationItem["labelKey"],
+  route: string,
+  allowedRoles: readonly PortalRole[],
+): NavigationItem {
+  return { id, icon, labelKey, route, allowedRoles, enabled: true };
+}
+
 const navigationItems: readonly NavigationItem[] = [
-  {
-    id: "student-home",
-    icon: "home",
-    labelKey: "navigation.studentHome",
-    route: ROUTE_PATHS.student,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-teachers",
-    icon: "users",
-    labelKey: "navigation.studentTeachers",
-    route: ROUTE_PATHS.studentTeachers,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-lessons",
-    icon: "bookMarked",
-    labelKey: "navigation.studentLessons",
-    route: ROUTE_PATHS.studentLessons,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-assessments",
-    icon: "clipboardCheck",
-    labelKey: "navigation.studentAssessments",
-    route: ROUTE_PATHS.studentAssessments,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-results",
-    icon: "award",
-    labelKey: "navigation.studentResults",
-    route: ROUTE_PATHS.studentResults,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-purchases",
-    icon: "shoppingBag",
-    labelKey: "navigation.studentPurchases",
-    route: ROUTE_PATHS.studentPurchases,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-notifications",
-    icon: "bell",
-    labelKey: "navigation.notifications",
-    route: ROUTE_PATHS.studentNotifications,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "student-account",
-    icon: "user",
-    labelKey: "navigation.account",
-    route: ROUTE_PATHS.account,
-    allowedRoles: ["student"],
-    enabled: true,
-  },
-  {
-    id: "teacher-dashboard",
-    icon: "home",
-    labelKey: "navigation.teacherDashboard",
-    route: ROUTE_PATHS.teacher,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "teacher-home",
-    icon: "bookMarked",
-    labelKey: "navigation.teacherHome",
-    route: ROUTE_PATHS.teacherCourses,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "teacher-students",
-    icon: "graduationCap",
-    labelKey: "navigation.teacherStudents",
-    route: ROUTE_PATHS.teacherStudents,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "teacher-question-bank",
-    icon: "book",
-    labelKey: "navigation.teacherQuestionBank",
-    route: ROUTE_PATHS.teacherQuestions,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "teacher-earnings",
-    icon: "wallet",
-    labelKey: "navigation.teacherEarnings",
-    route: ROUTE_PATHS.teacherEarnings,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "teacher-notifications",
-    icon: "bell",
-    labelKey: "navigation.notifications",
-    route: ROUTE_PATHS.teacherNotifications,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "teacher-account",
-    icon: "settings",
-    labelKey: "navigation.account",
-    route: ROUTE_PATHS.account,
-    allowedRoles: ["teacher"],
-    enabled: true,
-  },
-  {
-    id: "admin-home",
-    icon: "home",
-    labelKey: "navigation.adminHome",
-    route: ROUTE_PATHS.admin,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-academic",
-    icon: "book",
-    labelKey: "navigation.academic",
-    route: ROUTE_PATHS.adminAcademic,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-teachers",
-    icon: "users",
-    labelKey: "navigation.teachers",
-    route: ROUTE_PATHS.adminTeachers,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-orders",
-    icon: "wallet",
-    labelKey: "navigation.adminOrders",
-    route: ROUTE_PATHS.adminOrders,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-students",
-    icon: "graduationCap",
-    labelKey: "navigation.adminStudents",
-    route: ROUTE_PATHS.adminStudents,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-device-requests",
-    icon: "lock",
-    labelKey: "navigation.adminDeviceRequests",
-    route: ROUTE_PATHS.adminDeviceRequests,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-finance",
-    icon: "wallet",
-    labelKey: "navigation.adminFinance",
-    route: ROUTE_PATHS.adminFinance,
-    allowedRoles: superAdminOnly,
-    enabled: true,
-  },
-  {
-    id: "admin-settings",
-    icon: "settings",
-    labelKey: "navigation.adminSettings",
-    route: ROUTE_PATHS.adminSettings,
-    allowedRoles: superAdminOnly,
-    enabled: true,
-  },
-  {
-    id: "admin-audit",
-    icon: "file",
-    labelKey: "navigation.adminAudit",
-    route: ROUTE_PATHS.adminAudit,
-    allowedRoles: superAdminOnly,
-    enabled: true,
-  },
-  {
-    id: "admin-admins",
-    icon: "users",
-    labelKey: "navigation.adminAdmins",
-    route: ROUTE_PATHS.adminAdmins,
-    allowedRoles: superAdminOnly,
-    enabled: true,
-  },
-  {
-    id: "admin-notifications",
-    icon: "bell",
-    labelKey: "navigation.notifications",
-    route: ROUTE_PATHS.adminNotifications,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
-  {
-    id: "admin-account",
-    icon: "settings",
-    labelKey: "navigation.account",
-    route: ROUTE_PATHS.account,
-    allowedRoles: adminRoles,
-    enabled: true,
-  },
+  item("student-home", "home", "navigation.studentHome", ROUTE_PATHS.student, ["student"]),
+  item("student-teachers", "users", "navigation.studentTeachers", ROUTE_PATHS.studentTeachers, [
+    "student",
+  ]),
+  item("student-lessons", "bookMarked", "navigation.studentLessons", ROUTE_PATHS.studentLessons, [
+    "student",
+  ]),
+  item(
+    "student-assessments",
+    "clipboardCheck",
+    "navigation.studentAssessments",
+    ROUTE_PATHS.studentAssessments,
+    ["student"],
+  ),
+  item("student-results", "award", "navigation.studentResults", ROUTE_PATHS.studentResults, [
+    "student",
+  ]),
+  item(
+    "student-purchases",
+    "shoppingBag",
+    "navigation.studentPurchases",
+    ROUTE_PATHS.studentPurchases,
+    ["student"],
+  ),
+  item(
+    "student-notifications",
+    "bell",
+    "navigation.notifications",
+    ROUTE_PATHS.studentNotifications,
+    ["student"],
+  ),
+  item("student-account", "user", "navigation.account", ROUTE_PATHS.account, ["student"]),
+  item("teacher-dashboard", "home", "navigation.teacherDashboard", ROUTE_PATHS.teacher, [
+    "teacher",
+  ]),
+  item("teacher-home", "bookMarked", "navigation.teacherHome", ROUTE_PATHS.teacherCourses, [
+    "teacher",
+  ]),
+  item(
+    "teacher-students",
+    "graduationCap",
+    "navigation.teacherStudents",
+    ROUTE_PATHS.teacherStudents,
+    ["teacher"],
+  ),
+  item(
+    "teacher-question-bank",
+    "book",
+    "navigation.teacherQuestionBank",
+    ROUTE_PATHS.teacherQuestions,
+    ["teacher"],
+  ),
+  item("teacher-earnings", "wallet", "navigation.teacherEarnings", ROUTE_PATHS.teacherEarnings, [
+    "teacher",
+  ]),
+  item(
+    "teacher-notifications",
+    "bell",
+    "navigation.notifications",
+    ROUTE_PATHS.teacherNotifications,
+    ["teacher"],
+  ),
+  item("teacher-account", "settings", "navigation.account", ROUTE_PATHS.account, ["teacher"]),
+  item("admin-home", "home", "navigation.adminHome", ROUTE_PATHS.admin, adminRoles),
+  item("admin-academic", "book", "navigation.academic", ROUTE_PATHS.adminAcademic, adminRoles),
+  item("admin-teachers", "users", "navigation.teachers", ROUTE_PATHS.adminTeachers, adminRoles),
+  item("admin-orders", "wallet", "navigation.adminOrders", ROUTE_PATHS.adminOrders, adminRoles),
+  item(
+    "admin-students",
+    "graduationCap",
+    "navigation.adminStudents",
+    ROUTE_PATHS.adminStudents,
+    adminRoles,
+  ),
+  item(
+    "admin-device-requests",
+    "lock",
+    "navigation.adminDeviceRequests",
+    ROUTE_PATHS.adminDeviceRequests,
+    adminRoles,
+  ),
+  item(
+    "admin-finance",
+    "wallet",
+    "navigation.adminFinance",
+    ROUTE_PATHS.adminFinance,
+    superAdminOnly,
+  ),
+  item(
+    "admin-settings",
+    "settings",
+    "navigation.adminSettings",
+    ROUTE_PATHS.adminSettings,
+    superAdminOnly,
+  ),
+  item("admin-audit", "file", "navigation.adminAudit", ROUTE_PATHS.adminAudit, superAdminOnly),
+  item("admin-admins", "users", "navigation.adminAdmins", ROUTE_PATHS.adminAdmins, superAdminOnly),
+  item(
+    "admin-notifications",
+    "bell",
+    "navigation.notifications",
+    ROUTE_PATHS.adminNotifications,
+    adminRoles,
+  ),
+  item("admin-account", "settings", "navigation.account", ROUTE_PATHS.account, adminRoles),
 ];
 
 const MOBILE_TAB_IDS_BY_ROLE: Readonly<Record<PortalRole, readonly string[]>> = {
@@ -275,12 +175,15 @@ const MOBILE_TAB_IDS_BY_ROLE: Readonly<Record<PortalRole, readonly string[]>> = 
   super_admin: ["admin-home", "admin-admins", "admin-settings", "admin-audit", "admin-account"],
 };
 
-/** Selects enabled navigation entries assigned to the current user role.
- * @param role Authenticated user's role.
- * @returns Allowed navigation entries in display order.
- */
+/** Selects enabled navigation entries assigned to the current user role. */
 export function getNavigationForRole(role: PortalRole): readonly NavigationItem[] {
-  return navigationItems.filter((item) => item.enabled && item.allowedRoles.includes(role));
+  const playStoreMode = isPlayStoreApp();
+  return navigationItems.filter(
+    (item) =>
+      item.enabled &&
+      item.allowedRoles.includes(role) &&
+      (!playStoreMode || item.id !== "student-purchases"),
+  );
 }
 
 const MOBILE_ICON_OVERRIDES: Readonly<Record<string, IconName>> = {

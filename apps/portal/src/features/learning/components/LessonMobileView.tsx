@@ -17,6 +17,7 @@ import {
   getStudentLessonPath,
   ROUTE_PATHS,
 } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 import { formatCairoDateTime } from "../../../shared/time/time";
 import type { useAttachmentDownload } from "../hooks/useAttachmentDownload";
 import type { usePlaybackSession } from "../hooks/usePlaybackSession";
@@ -181,7 +182,7 @@ export function LessonMobileView({
         <p>{t("lesson.accountBoundBody")}</p>
       </EditorialNote>
 
-      {lesson.access === "not_owned" && lesson.productId ? (
+      {!isPlayStoreApp() && lesson.access === "not_owned" && lesson.productId ? (
         <Button fullWidth to={getStudentCheckoutPath(lesson.productId)} variant="secondary">
           {t("lesson.viewProduct")}
         </Button>

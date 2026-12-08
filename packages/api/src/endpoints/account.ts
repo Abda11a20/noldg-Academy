@@ -1,6 +1,8 @@
+import { z } from "zod";
 import { apiMode } from "../mocks/mode";
 import { capabilities } from "../config/capabilities";
 import { request } from "../http/client";
+import { clearNativeAuthTokens } from "../auth/native-session";
 import { tokenStore } from "../auth/token-store";
 import { AppError } from "../errors/app-error";
 import { createCapabilityError } from "../adapters/auth/errors";
@@ -131,6 +133,27 @@ export async function submitDeviceChangeRequest(reason?: string): Promise<MyDevi
       method: "POST",
       body: values,
     });
+  } catch (error) {
+    throw adaptAccountError(error);
+  }
+}
+
+const DeleteAccountResponseSchema = z.object({
+  success: z.boolean().optional(),
+  deleted: z.boolean().optional(),
+  message: z.string().optional(),
+});
+
+/** Permanently deletes and anonymizes the signed-in account after confirming the current password. */
+export async function deleteMyAccount(password: string): Promise<void> {
+  try {
+    await request("/auth/me", DeleteAccountResponseSchema, {
+      method: "DELETE",
+      body: { password },
+      preserveSessionOnUnauthorized: true,
+    });
+    tokenStore.clear();
+    clearNativeAuthTokens();
   } catch (error) {
     throw adaptAccountError(error);
   }

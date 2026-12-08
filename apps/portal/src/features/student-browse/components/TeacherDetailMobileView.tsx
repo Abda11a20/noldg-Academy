@@ -15,6 +15,7 @@ import {
 } from "@noldg/ui";
 import { formatMoney } from "../../../shared/i18n/formatting";
 import { getStudentCheckoutPath } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 import { LessonPreviewRow } from "./LessonPreviewRow";
 import { TeacherRatingCard } from "./TeacherRatingCard";
 
@@ -25,6 +26,7 @@ function getInitial(name: string): string {
 
 function MobileCourseProducts({ course }: { course: BrowseCourse }) {
   const { t } = useTranslation("browse");
+  const playStoreMode = isPlayStoreApp();
   return (
     <section>
       <SectionHeader level={3} title={t("mobileCoursesHeading")} />
@@ -42,12 +44,18 @@ function MobileCourseProducts({ course }: { course: BrowseCourse }) {
               key={product.id}
               subtitle={count}
               title={product.name}
-              {...(product.pricing.purchasable ? { to: getStudentCheckoutPath(product.id) } : {})}
-              trailing={
-                <span className="font-display text-xl font-bold tabular-nums text-foreground">
-                  {formatMoney(product.pricing.priceNow)}
-                </span>
-              }
+              {...(!playStoreMode && product.pricing.purchasable
+                ? { to: getStudentCheckoutPath(product.id) }
+                : {})}
+              {...(playStoreMode
+                ? {}
+                : {
+                    trailing: (
+                      <span className="font-display text-xl font-bold tabular-nums text-foreground">
+                        {formatMoney(product.pricing.priceNow)}
+                      </span>
+                    ),
+                  })}
             />
           );
         })
@@ -107,8 +115,8 @@ function MobileCoursesSection({
         />
       ) : null}
       <MobileCourseProducts course={activeCourse} />
-      <EditorialNote title={t("mobileBundleNoteTitle")}>
-        <p>{t("mobileBundleNoteBody")}</p>
+      <EditorialNote title={t(isPlayStoreApp() ? "playStoreNoticeTitle" : "mobileBundleNoteTitle")}>
+        <p>{t(isPlayStoreApp() ? "playStoreNoticeBody" : "mobileBundleNoteBody")}</p>
       </EditorialNote>
       {activeCourse.lessons.length > 0 ? (
         <section>
@@ -202,7 +210,7 @@ export function TeacherDetailMobileView({
 
       <TeacherRatingCard canRate={teacher.canRate} teacherId={teacher.id} />
 
-      {primaryProduct ? (
+      {!isPlayStoreApp() && primaryProduct ? (
         <StickyBottomBar>
           <Button fullWidth size="lg" to={getStudentCheckoutPath(primaryProduct.id)}>
             {t("mobileSubscribeProduct", { product: primaryProduct.name })}

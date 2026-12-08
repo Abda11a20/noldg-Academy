@@ -3,6 +3,7 @@ import type { BrowseProduct } from "@noldg/api/contracts/browse";
 import { Button, Text } from "@noldg/ui";
 import { formatMoney } from "../../../shared/i18n/formatting";
 import { getStudentCheckoutPath } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 
 interface BrowseProductCardProps {
   product: BrowseProduct;
@@ -11,6 +12,7 @@ interface BrowseProductCardProps {
 /** Editorial hairline product row with prominent display price and offset-shadow subscribe CTA. */
 export function BrowseProductCard({ product }: BrowseProductCardProps) {
   const { t } = useTranslation("browse");
+  const playStoreMode = isPlayStoreApp();
   const lessonCount =
     product.pricing.remainingCount === undefined
       ? t("announcedLessons", { announced: product.pricing.announcedCount })
@@ -26,17 +28,25 @@ export function BrowseProductCard({ product }: BrowseProductCardProps) {
         <Text size="sm" tone="muted">
           {lessonCount}
         </Text>
-        <p className="font-display text-lg font-bold text-foreground">
-          {t("studentPrice", { price: formatMoney(product.pricing.priceNow) })}
-        </p>
+        {playStoreMode ? (
+          <Text size="sm" tone="muted">
+            {t("playStoreProductNotice")}
+          </Text>
+        ) : (
+          <p className="font-display text-lg font-bold text-foreground">
+            {t("studentPrice", { price: formatMoney(product.pricing.priceNow) })}
+          </p>
+        )}
       </div>
-      <Button
-        disabled={!product.pricing.purchasable}
-        to={getStudentCheckoutPath(product.id)}
-        variant="primary"
-      >
-        {t(product.pricing.purchasable ? "subscribe" : "notPurchasable")}
-      </Button>
+      {playStoreMode ? null : (
+        <Button
+          disabled={!product.pricing.purchasable}
+          to={getStudentCheckoutPath(product.id)}
+          variant="primary"
+        >
+          {t(product.pricing.purchasable ? "subscribe" : "notPurchasable")}
+        </Button>
+      )}
     </div>
   );
 }

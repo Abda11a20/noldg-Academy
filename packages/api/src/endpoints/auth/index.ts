@@ -3,6 +3,11 @@ import { apiMode } from "../../mocks/mode";
 import { capabilities } from "../../config/capabilities";
 import { request } from "../../http/client";
 import { tokenStore } from "../../auth/token-store";
+import {
+  clearNativeAuthTokens,
+  setNativeDeviceChangeToken,
+  setNativeRefreshToken,
+} from "../../auth/native-session";
 import { AppError } from "../../errors/app-error";
 import {
   AcademicCatalogSchema,
@@ -72,6 +77,15 @@ async function postLiveStudentRegistration(path: string, body: unknown) {
   }
 }
 
+function captureNativeDeviceChangeToken(error: unknown): void {
+  if (!(error instanceof AppError) || error.code !== "DEVICE_NOT_REGISTERED") return;
+  if (typeof error.details !== "object" || error.details === null) return;
+  const candidate = (error.details as Record<string, unknown>).deviceChangeToken;
+  if (typeof candidate === "string" && candidate.length > 0) {
+    setNativeDeviceChangeToken(candidate);
+  }
+}
+
 /** Logs in with phone + password and stores the returned access token. */
 export async function login(input: LoginRequest): Promise<LoginResponse> {
   const values = safeParse(LoginRequestSchema, input);
@@ -90,6 +104,10 @@ export async function login(input: LoginRequest): Promise<LoginResponse> {
     });
     const accessToken = result.accessToken ?? result.token ?? "";
     tokenStore.setSession({ accessToken });
+    if (import.meta.env.VITE_APP_PLATFORM === "native" || import.meta.env.MODE === "test") {
+      setNativeRefreshToken(result.refreshToken);
+      setNativeDeviceChangeToken(null);
+    }
     const user = await getMe();
     return LoginResponseSchema.parse({
       accessToken,
@@ -98,6 +116,10 @@ export async function login(input: LoginRequest): Promise<LoginResponse> {
     });
   } catch (error) {
     tokenStore.clear();
+    if (import.meta.env.VITE_APP_PLATFORM === "native" || import.meta.env.MODE === "test") {
+      clearNativeAuthTokens();
+      captureNativeDeviceChangeToken(error);
+    }
     throw adaptCurrentAuthError(error, "login");
   }
 }
@@ -189,6 +211,9 @@ export async function logout(): Promise<void> {
     throw adaptCurrentAuthError(error, "profile");
   } finally {
     tokenStore.clear();
+    if (import.meta.env.VITE_APP_PLATFORM === "native" || import.meta.env.MODE === "test") {
+      clearNativeAuthTokens();
+    }
   }
 }
 

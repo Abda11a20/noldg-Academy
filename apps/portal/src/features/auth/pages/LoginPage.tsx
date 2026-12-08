@@ -29,13 +29,21 @@ export function LoginPage() {
     <AuthPanel
       brandAlt={t("brandAlt")}
       footer={
-        <div className="flex items-center justify-center gap-2 text-xs text-foreground-muted md:justify-start">
-          <Icon color="muted" name="messageCircle" size="sm" />
-          <Link
-            className="text-xs font-medium text-foreground-muted no-underline hover:text-foreground"
-            to={ROUTE_PATHS.forgotPassword}
-          >
-            {t("login.helpWhatsapp")}
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-foreground-muted md:justify-start">
+          <span className="inline-flex items-center gap-2">
+            <Icon color="muted" name="messageCircle" size="sm" />
+            <Link
+              className="text-xs font-medium text-foreground-muted no-underline hover:text-foreground"
+              to={ROUTE_PATHS.forgotPassword}
+            >
+              {t("login.helpWhatsapp")}
+            </Link>
+          </span>
+          <Link className="text-xs text-foreground-muted no-underline" to={ROUTE_PATHS.privacy}>
+            {t("login.privacy")}
+          </Link>
+          <Link className="text-xs text-foreground-muted no-underline" to={ROUTE_PATHS.terms}>
+            {t("login.terms")}
           </Link>
         </div>
       }

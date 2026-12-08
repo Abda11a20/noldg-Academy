@@ -34,6 +34,12 @@ const analysisPlugin =
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), stripMockWorkerPlugin(), ...analysisPlugin],
+  define: {
+    "import.meta.env.VITE_APP_PLATFORM": JSON.stringify(process.env.VITE_APP_PLATFORM ?? "web"),
+    "import.meta.env.VITE_PLAY_STORE_MODE": JSON.stringify(
+      process.env.VITE_PLAY_STORE_MODE ?? "false",
+    ),
+  },
   build: { manifest: true },
   server: { port: 5173 },
 });

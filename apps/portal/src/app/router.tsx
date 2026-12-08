@@ -11,26 +11,28 @@ function lazyAuthRoute(path: string, lazy: NonNullable<RouteObject["lazy"]>): Ro
   return { path, lazy, HydrateFallback: AuthHydrateFallback, errorElement: <RouteErrorPage /> };
 }
 
-type RoleSubtreeKey = "student" | "teacher" | "admin" | "account";
+type RoleSubtreeKey = "student" | "teacher" | "admin" | "account" | "legal";
 
-function matchRoleSubtree(path: string): RoleSubtreeKey | null {
-  if (path === ROUTE_PATHS.student || path.startsWith(`${ROUTE_PATHS.student}/`)) return "student";
-  if (
-    (path === ROUTE_PATHS.teacher || path.startsWith(`${ROUTE_PATHS.teacher}/`)) &&
-    path !== ROUTE_PATHS.teacherPending
-  ) {
-    return "teacher";
-  }
-  if (path === ROUTE_PATHS.admin || path.startsWith(`${ROUTE_PATHS.admin}/`)) return "admin";
-  if (path === ROUTE_PATHS.account || path.startsWith(`${ROUTE_PATHS.account}/`)) return "account";
-  return null;
+function matchesPrefix(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
 }
 
-async function loadRoleSubtree(area: RoleSubtreeKey): Promise<RouteObject> {
-  if (area === "student") return (await import("./student-routes")).studentRouteObject;
-  if (area === "teacher") return (await import("./teacher-routes")).teacherRouteObject;
-  if (area === "admin") return (await import("./admin-routes")).adminRouteObject;
-  return (await import("./account-routes")).accountRouteObject;
+function matchRoleSubtree(path: string): RoleSubtreeKey | null {
+  if (matchesPrefix(path, ROUTE_PATHS.student)) return "student";
+  if (matchesPrefix(path, ROUTE_PATHS.teacher) && path !== ROUTE_PATHS.teacherPending) {
+    return "teacher";
+  }
+  if (matchesPrefix(path, ROUTE_PATHS.admin)) return "admin";
+  if (matchesPrefix(path, ROUTE_PATHS.account)) return "account";
+  return /^\/(?:privacy|terms|delete-account)$/.test(path) ? "legal" : null;
+}
+
+async function loadRoleSubtree(area: RoleSubtreeKey): Promise<RouteObject[]> {
+  if (area === "student") return [(await import("./student-routes")).studentRouteObject];
+  if (area === "teacher") return [(await import("./teacher-routes")).teacherRouteObject];
+  if (area === "admin") return [(await import("./admin-routes")).adminRouteObject];
+  if (area === "legal") return (await import("./legal-routes")).legalRouteObjects;
+  return [(await import("./account-routes")).accountRouteObject];
 }
 
 const patchedSubtrees = new Set<RoleSubtreeKey>();
@@ -107,9 +109,9 @@ export const router = createBrowserRouter(routes, {
   async patchRoutesOnNavigation({ path, signal, patch }) {
     const area = matchRoleSubtree(path);
     if (!area || patchedSubtrees.has(area)) return;
-    const routeObject = await loadRoleSubtree(area);
+    const routeObjects = await loadRoleSubtree(area);
     if (signal.aborted || patchedSubtrees.has(area)) return;
     patchedSubtrees.add(area);
-    patch(null, [routeObject]);
+    patch(null, routeObjects);
   },
 });

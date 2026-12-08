@@ -201,6 +201,14 @@ export const authHandlers = [
     const phone = activeUserPhone ?? registrationPhone ?? AUTH_SCENARIO_PHONES.student;
     return HttpResponse.json(userForPhone(phone));
   }),
+  http.delete(`${API_BASE_URL}/auth/me`, async ({ request }) => {
+    const body = (await request.json()) as { password?: string };
+    if (!body.password || body.password === "wrong-password") {
+      return authError("PASSWORD_INCORRECT", 400);
+    }
+    activeUserPhone = undefined;
+    return HttpResponse.json({ success: true, deleted: true });
+  }),
   http.get(`${API_BASE_URL}/academic/public/catalog`, () =>
     HttpResponse.json(MOCK_ACADEMIC_CATALOG),
   ),

@@ -15,6 +15,7 @@ import {
 } from "@noldg/ui";
 import { useAuthSnapshot } from "../../../shared/auth/auth-store";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { AccountMobileHub } from "../components/AccountMobileHub";
 import { DevicesTab } from "../components/DevicesTab";
@@ -23,11 +24,14 @@ import { SecurityTab } from "../components/SecurityTab";
 
 function AccountShortcuts({ role }: { role: string }) {
   const { t } = useTranslation("common");
+  const playStoreMode = isPlayStoreApp();
   const items =
     role === "student"
       ? [
           { to: ROUTE_PATHS.studentResults, label: t("navigation.studentResults") },
-          { to: ROUTE_PATHS.studentPurchases, label: t("navigation.studentPurchases") },
+          ...(playStoreMode
+            ? []
+            : [{ to: ROUTE_PATHS.studentPurchases, label: t("navigation.studentPurchases") }]),
         ]
       : role === "teacher"
         ? [
@@ -132,6 +136,10 @@ export function AccountPage() {
             value={activeTab}
           />
         </SurfacePanel>
+        <div className="flex flex-wrap items-center gap-4 px-1 text-xs text-foreground-muted">
+          <Link to={ROUTE_PATHS.privacy}>{t("hub.privacyTitle")}</Link>
+          <Link to={ROUTE_PATHS.terms}>{t("hub.termsTitle")}</Link>
+        </div>
       </Stack>
     </Container>
   );

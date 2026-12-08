@@ -159,6 +159,18 @@ export function AccountMobileHub({
           title={t("hub.languageTitle")}
           trailing={chevron}
         />
+        <EditorialRow
+          leading={<Icon color="muted" name="fileText" size="sm" />}
+          title={t("hub.privacyTitle")}
+          to={ROUTE_PATHS.privacy}
+          trailing={chevron}
+        />
+        <EditorialRow
+          leading={<Icon color="muted" name="file" size="sm" />}
+          title={t("hub.termsTitle")}
+          to={ROUTE_PATHS.terms}
+          trailing={chevron}
+        />
       </section>
 
       <div className="pt-2">

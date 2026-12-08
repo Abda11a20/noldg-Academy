@@ -9,11 +9,20 @@ import {
 } from "../constants/http";
 import { tokenStore, setRefreshHandler } from "../auth/token-store";
 import { createAuthHeaders } from "../auth/header-strategy";
+import {
+  getNativeRefreshToken,
+  getNativeRequestHeaders,
+  isNativeApiClient,
+  setNativeRefreshToken,
+} from "../auth/native-session";
 import { AppError, normalizeAppError } from "../errors/app-error";
 import { capabilities } from "../config/capabilities";
 import { normalizeLegacyIds } from "./normalize-legacy-ids";
 
-const refreshResponseSchema = z.object({ accessToken: z.string().min(1) });
+const refreshResponseSchema = z.object({
+  accessToken: z.string().min(1),
+  refreshToken: z.string().min(1).optional(),
+});
 let refreshFlight: Promise<string | null> | undefined;
 
 interface RequestOptions extends Omit<RequestInit, "body"> {
@@ -67,11 +76,20 @@ async function retryAfterUnauthorized(
   return false;
 }
 
-function buildRequestHeaders(requestBody: unknown, initialHeaders?: HeadersInit): Headers {
+function buildRequestHeaders(
+  path: string,
+  requestBody: unknown,
+  initialHeaders?: HeadersInit,
+): Headers {
   const headers = new Headers(initialHeaders);
   headers.set("accept", "application/json");
   const isFormData = typeof FormData !== "undefined" && requestBody instanceof FormData;
   if (!isFormData && requestBody !== undefined) headers.set("content-type", "application/json");
+  if (import.meta.env.VITE_APP_PLATFORM === "native" || import.meta.env.MODE === "test") {
+    for (const [key, value] of Object.entries(getNativeRequestHeaders(path))) {
+      headers.set(key, value);
+    }
+  }
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) {
     for (const [key, value] of Object.entries(createAuthHeaders(accessToken)))
@@ -83,7 +101,7 @@ function buildRequestHeaders(requestBody: unknown, initialHeaders?: HeadersInit)
 async function sendRequest(path: string, options: RequestOptions): Promise<Response> {
   const { timeoutMs, body: requestBody, ...requestOptions } = options;
   const isFormData = typeof FormData !== "undefined" && requestBody instanceof FormData;
-  const headers = buildRequestHeaders(requestBody, options.headers);
+  const headers = buildRequestHeaders(path, requestBody, options.headers);
   return fetch(createRequestUrl(path), {
     ...requestOptions,
     ...(requestBody === undefined
@@ -121,20 +139,49 @@ function validateResponse<T>(response: Response, schema: ZodType<T>, body: unkno
   });
 }
 
+function buildRefreshRequestInit(
+  nativeClient: boolean,
+  nativeRefreshToken: string | null,
+): RequestInit {
+  return {
+    method: "POST",
+    credentials: nativeClient ? "same-origin" : "include",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      ...(nativeClient ? getNativeRequestHeaders(HTTP_REFRESH_PATH) : {}),
+    },
+    ...(nativeRefreshToken ? { body: JSON.stringify({ refreshToken: nativeRefreshToken }) } : {}),
+    signal: AbortSignal.timeout(HTTP_REFRESH_TIMEOUT_MS),
+  };
+}
+
+function persistRefreshedSession(
+  nativeClient: boolean,
+  data: { accessToken: string; refreshToken?: string | undefined },
+): string {
+  if (nativeClient && data.refreshToken) {
+    setNativeRefreshToken(data.refreshToken);
+  }
+  tokenStore.setSession({ accessToken: data.accessToken });
+  return data.accessToken;
+}
+
 setRefreshHandler(async () => {
   if (!capabilities.refreshCookie) return null;
+  const nativeClient =
+    (import.meta.env.VITE_APP_PLATFORM === "native" || import.meta.env.MODE === "test") &&
+    isNativeApiClient();
+  const nativeRefreshToken = nativeClient ? getNativeRefreshToken() : null;
+  if (nativeClient && !nativeRefreshToken) return null;
   try {
-    const response = await fetch(createRequestUrl(HTTP_REFRESH_PATH), {
-      method: "POST",
-      credentials: "include",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      signal: AbortSignal.timeout(HTTP_REFRESH_TIMEOUT_MS),
-    });
+    const response = await fetch(
+      createRequestUrl(HTTP_REFRESH_PATH),
+      buildRefreshRequestInit(nativeClient, nativeRefreshToken),
+    );
     if (!response.ok) return null;
     const parsed = refreshResponseSchema.safeParse(await readJson(response));
-    if (!parsed.success) return null;
-    tokenStore.setSession({ accessToken: parsed.data.accessToken });
-    return parsed.data.accessToken;
+    return parsed.success ? persistRefreshedSession(nativeClient, parsed.data) : null;
   } catch {
     return null;
   }

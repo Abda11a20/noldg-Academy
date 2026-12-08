@@ -20,6 +20,11 @@ export async function startPortal(): Promise<void> {
     const { startBrowserMockWorker } = await import("@noldg/api/mocks/browser");
     await startBrowserMockWorker();
   }
+  if (import.meta.env.VITE_APP_PLATFORM === "native") {
+    void import("./shared/platform/native-back").then(({ initNativeBackButton }) => {
+      initNativeBackButton(() => void router.navigate(-1));
+    });
+  }
   window.addEventListener(AUTH_LOGOUT_EVENT, () => {
     clearAuthSession();
     const requestedPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;

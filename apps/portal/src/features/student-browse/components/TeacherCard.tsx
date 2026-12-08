@@ -3,6 +3,7 @@ import { Avatar, Badge, Chip, Icon, Link, Stars, SurfacePanel, Text } from "@nol
 import type { BrowseTeacher } from "@noldg/api/contracts/browse";
 import { formatMoney } from "../../../shared/i18n/formatting";
 import { getStudentTeacherPath } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 
 interface TeacherCardProps {
   teacher: BrowseTeacher;
@@ -63,7 +64,7 @@ export function TeacherCard({ teacher, returnSearch }: TeacherCardProps) {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            {teacher.startingPrice !== null ? (
+            {!isPlayStoreApp() && teacher.startingPrice !== null ? (
               <Badge size="sm" tone="primary">
                 {t("startingPrice", { price: formatMoney(teacher.startingPrice) })}
               </Badge>

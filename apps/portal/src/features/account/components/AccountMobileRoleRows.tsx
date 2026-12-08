@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { EditorialRow, SectionHeader } from "@noldg/ui";
 import type { PortalRole } from "../../../shared/auth/auth-store";
 import { ROUTE_PATHS } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 
 export type MobileAccountSection = "profile" | "security" | "devices" | null;
 
@@ -21,11 +22,13 @@ function StudentAccountRows({ onOpenSection, chevron }: RoleRowsProps) {
         to={ROUTE_PATHS.studentResults}
         trailing={chevron}
       />
-      <EditorialRow
-        title={t("common:navigation.studentPurchases")}
-        to={ROUTE_PATHS.studentPurchases}
-        trailing={chevron}
-      />
+      {!isPlayStoreApp() ? (
+        <EditorialRow
+          title={t("common:navigation.studentPurchases")}
+          to={ROUTE_PATHS.studentPurchases}
+          trailing={chevron}
+        />
+      ) : null}
       <EditorialRow
         onClick={() => onOpenSection("profile")}
         subtitle={t("hub.profileSubtitle")}

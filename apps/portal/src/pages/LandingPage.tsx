@@ -56,8 +56,11 @@ const TRACK_ROWS = [
 
 /** Lightweight editorial web landing page (bypassed directly to /login inside the Android APK). */
 export function LandingPage() {
-  const { t } = useTranslation("auth");
+  const { t, i18n } = useTranslation("auth");
   const auth = useAuthSnapshot();
+  const deleteAccountLabel = i18n.resolvedLanguage?.startsWith("en")
+    ? "Delete Account"
+    : "حذف الحساب";
 
   if (auth.status === "authenticated" && auth.user) {
     return <Navigate replace to={authDestinationForUser(auth.user)} />;
@@ -146,6 +149,9 @@ export function LandingPage() {
         <Link to={ROUTE_PATHS.login}>{t("welcome.loginCta")}</Link>
         <Link to={ROUTE_PATHS.studentRegister}>{t("register.student")}</Link>
         <Link to={ROUTE_PATHS.teacherRegister}>{t("register.teacher")}</Link>
+        <Link to={ROUTE_PATHS.privacy}>{t("login.privacy")}</Link>
+        <Link to={ROUTE_PATHS.terms}>{t("login.terms")}</Link>
+        <Link to={ROUTE_PATHS.deleteAccount}>{deleteAccountLabel}</Link>
         <span className="ms-auto">{t("welcome.copyright")}</span>
       </footer>
     </div>

@@ -19,6 +19,7 @@ import type { OrderListQuery, OrderSummary } from "@noldg/api/contracts/orders";
 import { formatMoney } from "../../../shared/i18n/formatting";
 import { useListUrlState } from "../../../shared/navigation/useListUrlState";
 import { getStudentPurchasePath } from "../../../shared/navigation/routes";
+import { isPlayStoreApp } from "../../../shared/platform/play-store";
 import { useLayoutMode } from "../../../shared/platform/useLayoutMode";
 import { OrderCard } from "../components/OrderCard";
 import { useStudentOrders } from "../hooks/useOrders";
@@ -94,8 +95,7 @@ function MobilePurchasesList({
   );
 }
 
-/** Renders separated Mobile (`SegmentTabs` + hairline rows) and Desktop (`SurfacePanel`) purchase history. */
-export function PurchasesPage() {
+function PurchasesContent() {
   const { t } = useTranslation("orders");
   const layoutMode = useLayoutMode();
   const list = useListUrlState();
@@ -214,4 +214,19 @@ export function PurchasesPage() {
       </SurfacePanel>
     </section>
   );
+}
+
+/** Renders separated Mobile (`SegmentTabs` + hairline rows) and Desktop (`SurfacePanel`) purchase history. */
+export function PurchasesPage() {
+  const { t } = useTranslation("orders");
+  if (isPlayStoreApp()) {
+    return (
+      <EmptyState
+        description={t("playStorePurchasesDescription")}
+        icon="book"
+        title={t("playStorePurchasesTitle")}
+      />
+    );
+  }
+  return <PurchasesContent />;
 }

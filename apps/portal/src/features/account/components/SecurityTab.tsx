@@ -6,6 +6,7 @@ import { AUTH_PASSWORD_MAX_BYTES } from "@noldg/api/constants/auth";
 import { AuthPasswordSchema } from "@noldg/api/contracts/auth";
 import { changePassword } from "@noldg/api/endpoints/account";
 import { AppError } from "@noldg/api/errors";
+import { DeleteAccountSection } from "./DeleteAccountSection";
 
 function validatePasswordChange(
   currentPassword: string,
@@ -128,6 +129,7 @@ export function SecurityTab() {
           </Button>
         </div>
       </form>
+      <DeleteAccountSection />
     </Stack>
   );
 }

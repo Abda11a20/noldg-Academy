@@ -54,6 +54,7 @@
     "endedDescription": "The availability window is closed.",
     "notOwnedTitle": "This lesson is not included in your access",
     "notOwnedDescription": "Visit the teacher page to review available products.",
+    "playStoreNotOwnedDescription": "This lesson is not currently active on your account. Active lessons appear automatically under My Lessons.",
     "findTeacher": "Find teachers",
     "about": "About this lesson",
     "attachments": "Attachments",

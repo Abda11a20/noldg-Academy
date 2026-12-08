@@ -1,5 +1,21 @@
 apply plugin: 'com.android.application'
 
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { stream -> keystoreProps.load(stream) }
+}
+
+def releaseStoreFile = keystoreProps.getProperty('storeFile') ?: System.getenv('NOLDG_KEYSTORE_PATH')
+def releaseStorePassword = keystoreProps.getProperty('storePassword') ?: System.getenv('NOLDG_KEYSTORE_PASSWORD')
+def releaseKeyAlias = keystoreProps.getProperty('keyAlias') ?: System.getenv('NOLDG_KEY_ALIAS')
+def releaseKeyPassword = keystoreProps.getProperty('keyPassword') ?: System.getenv('NOLDG_KEY_PASSWORD')
+def releaseStoreFileObj = releaseStoreFile ? rootProject.file(releaseStoreFile) : null
+def hasReleaseSigning = releaseStoreFileObj != null && releaseStoreFileObj.exists() && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
+def resolvedVersionCode = (project.findProperty('noldgVersionCode') ?: System.getenv('NOLDG_ANDROID_VERSION_CODE') ?: '1').toInteger()
+def resolvedVersionName = (project.findProperty('noldgVersionName') ?: System.getenv('NOLDG_ANDROID_VERSION_NAME') ?: '1.0.0').toString()
+
 android {
     namespace = "academy.noldg.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +23,8 @@ android {
         applicationId "academy.noldg.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +32,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile releaseStoreFileObj
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled true
+            shrinkResources true
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

@@ -23,6 +23,8 @@
     "themeSubtitle": "Green / Sky · tap to switch",
     "languageTitle": "Language",
     "languageSubtitle": "العربية · Switch between English and Arabic",
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Service",
     "logout": "Sign out"
   },
   "tabsLabel": "Account sections",
@@ -103,6 +105,25 @@
       "pending": "Pending review",
       "approved": "Approved",
       "rejected": "Rejected"
+    }
+  },
+  "deleteAccount": {
+    "title": "Delete account permanently",
+    "subtitle": "You can permanently delete your account and erase your personal information at any time.",
+    "warningTitle": "This action cannot be undone",
+    "warningBody": "Confirming deletion immediately signs you out of all devices and permanently removes your name, phone number, guardian contact, devices, and push tokens. Only anonymized accounting records are retained for legal compliance.",
+    "passwordLabel": "Account password to confirm",
+    "submitButton": "Delete my account",
+    "confirmTitle": "Confirm permanent account deletion",
+    "confirmBody": "Are you sure you want to permanently delete your account? You will lose access to all lessons and cannot recover this account.",
+    "confirmAction": "Yes, delete account",
+    "cancel": "Cancel",
+    "close": "Close",
+    "errors": {
+      "passwordRequired": "Please enter your current password to confirm deletion.",
+      "incorrectPassword": "The password you entered is incorrect.",
+      "forbidden": "Super administrator accounts cannot be self-deleted here.",
+      "failed": "Could not delete your account right now. Please try again."
     }
   }
 }

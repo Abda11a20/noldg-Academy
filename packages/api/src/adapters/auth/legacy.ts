@@ -31,6 +31,7 @@ export const LegacyLoginResponseSchema = z
     success: z.literal(true),
     token: z.string().min(1).optional(),
     accessToken: z.string().min(1).optional(),
+    refreshToken: z.string().min(1).optional(),
     expiresInSeconds: z.number().int().positive().nullable().optional(),
   })
   .passthrough()
